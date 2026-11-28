@@ -1721,19 +1721,25 @@ header[data-testid="stHeader"]::before {
 .badge-pending { background: #FEF3C7; color: #0F172A; border: 1px solid #D97706; }
 .badge-rejected { background: #FEE2E2; color: #0F172A; border: 1px solid #DC2626; }
 
-[data-testid="stTabs"] button[data-baseweb="tab"],
-[data-testid="stTabs"] button[data-baseweb="tab"] * {
+.stApp [data-testid="stMain"] [data-testid="stTabs"] [data-baseweb="tab-list"] button[data-baseweb="tab"],
+.stApp [data-testid="stMain"] [data-testid="stTabs"] [data-baseweb="tab-list"] button[data-baseweb="tab"] p,
+.stApp [data-testid="stMain"] [data-testid="stTabs"] [data-baseweb="tab-list"] button[data-baseweb="tab"] span,
+.stApp [data-testid="stMain"] [data-testid="stTabs"] [data-baseweb="tab-list"] button[data-baseweb="tab"] div {
     color: #0F172A !important;
     opacity: 1 !important;
+    -webkit-text-fill-color: #0F172A !important;
 }
 
-[data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"],
-[data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] * {
+.stApp [data-testid="stMain"] [data-testid="stTabs"] [data-baseweb="tab-list"] button[data-baseweb="tab"][aria-selected="true"],
+.stApp [data-testid="stMain"] [data-testid="stTabs"] [data-baseweb="tab-list"] button[data-baseweb="tab"][aria-selected="true"] p,
+.stApp [data-testid="stMain"] [data-testid="stTabs"] [data-baseweb="tab-list"] button[data-baseweb="tab"][aria-selected="true"] span,
+.stApp [data-testid="stMain"] [data-testid="stTabs"] [data-baseweb="tab-list"] button[data-baseweb="tab"][aria-selected="true"] div {
     color: #DC2626 !important;
     opacity: 1 !important;
+    -webkit-text-fill-color: #DC2626 !important;
 }
 
-[data-testid="stTabs"] [data-baseweb="tab-highlight"] {
+.stApp [data-testid="stMain"] [data-testid="stTabs"] [data-baseweb="tab-highlight"] {
     background-color: #DC2626 !important;
 }
 </style>
