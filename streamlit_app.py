@@ -573,18 +573,21 @@ def build_balanced_106_students_df() -> pd.DataFrame:
         + ["High-Function Autism"] * 35
         + ["Severe Autism"] * 35
     )
+
     services_pool = (
         ["Speech Therapy"] * 28
         + ["ABA Therapy"] * 26
         + ["Occupational Sensory"] * 26
         + ["Early Intervention"] * 26
     )
+
     sample_names = [
         "Aisyah Humaira", "Muhammad Adam", "Nurul Izzah", "Ahmad Danial", "Siti Khadijah",
         "Wan Amirul", "Nik Sofea", "Che Muhammad Hakim", "Tengku Zara", "Muhammad Rayyan",
         "Nur Qistina", "Ahmad Harith", "Putri Damia", "Muhammad Iman", "Nur Aleesya",
     ]
     dates = ["2026-01-15", "2026-02-15", "2026-03-15", "2026-04-15", "2026-05-15", "2026-06-15"]
+
     rows = []
     for i in range(EXPECTED_TOTAL_STUDENTS):
         rec_id = f"KOD-{1000 + i}"
@@ -767,6 +770,7 @@ def init_database():
                 ),
             )
         conn.commit()
+
     conn.close()
 
 
@@ -1400,6 +1404,7 @@ def render_accessibility_donut_chart(
             {"Segment": "Covered by Centre Capacity", "Slots": total_capacity, "Color": "#0F294A"},
             {"Segment": "Unmet Student Demand (Shortage)", "Slots": unmet_demand, "Color": "#DC2626"},
         ]
+
     donut_df = pd.DataFrame(donut_rows)
     domain_labels = donut_df["Segment"].tolist()
     range_colors = donut_df["Color"].tolist()
@@ -1436,287 +1441,303 @@ def render_accessibility_donut_chart(
 
 st.markdown(
     """
-    <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-    *, *::before, *::after {
-        box-sizing: border-box;
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+:root, .stApp {
+    --text-color: #0F172A !important;
+    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    background-color: #F1F5F9 !important;
+    color: #0F172A !important;
+}
+
+[data-testid="stVerticalBlockBorderWrapper"] {
+    max-width: 100% !important;
+    background-color: #FFFFFF !important;
+    padding: 16px 18px !important;
+}
+
+.dashboard-chart-card {
+    background: #F8FAFC;
+    border: 1px solid #334155;
+    border-radius: 14px;
+    padding: 24px 24px 22px 24px;
+    margin-bottom: 18px;
+    width: 100%;
+}
+
+.dashboard-chart-title {
+    font-size: clamp(26px, 2.2vw, 32px);
+    font-weight: 800;
+    color: #0F172A;
+    line-height: 1.2;
+    margin: 0 0 6px 0;
+}
+
+.dashboard-chart-subtitle {
+    font-size: 14px;
+    font-weight: 500;
+    color: #475569;
+    line-height: 1.4;
+    margin: 0 0 18px 0;
+}
+
+.dashboard-chart-canvas {
+    background: #FFFFFF;
+    border-radius: 10px;
+    padding: 12px 14px;
+    width: 100%;
+    min-height: 416px;
+}
+
+@media (max-width: 900px) {
+    [data-testid="stHorizontalBlock"] {
+        flex-direction: column !important;
     }
-
-    :root, .stApp {
-        --text-color: #0F172A !important;
-        font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
-        background-color: #F1F5F9 !important;
-        color: #0F172A !important;
-    }
-
-    [data-testid="stVerticalBlockBorderWrapper"] {
-        max-width: 100% !important;
-        background-color: #FFFFFF !important;
-        padding: 16px 18px !important;
-    }
-
-    .dashboard-chart-card {
-        background: #F8FAFC;
-        border: 1px solid #334155;
-        border-radius: 14px;
-        padding: 24px 24px 22px 24px;
-        margin-bottom: 18px;
-        width: 100%;
-    }
-
-    .dashboard-chart-title {
-        font-size: clamp(26px, 2.2vw, 32px);
-        font-weight: 800;
-        color: #0F172A;
-        line-height: 1.2;
-        margin: 0 0 6px 0;
-    }
-
-    .dashboard-chart-subtitle {
-        font-size: 14px;
-        font-weight: 500;
-        color: #475569;
-        line-height: 1.4;
-        margin: 0 0 18px 0;
-    }
-
-    .dashboard-chart-canvas {
-        background: #FFFFFF;
-        border-radius: 10px;
-        padding: 12px 14px;
-        width: 100%;
-        min-height: 416px;
-    }
-
-    @media (max-width: 900px) {
-        [data-testid="stHorizontalBlock"] {
-            flex-direction: column !important;
-        }
-        [data-testid="column"] {
-            width: 100% !important;
-            flex: 1 1 100% !important;
-        }
-    }
-
-    header[data-testid="stHeader"] {
-        background-color: #FFFFFF !important;
-        border-bottom: 1px solid #CBD5E1 !important;
-        position: relative !important;
-        overflow: hidden !important;
-    }
-
-    header[data-testid="stHeader"] > * {
-        position: relative;
-        z-index: 2;
-    }
-
-    header[data-testid="stHeader"]::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        bottom: 0;
-        width: calc(100% - 230px);
-        height: 100%;
-        pointer-events: none;
-        z-index: 1;
-        background-color: #FFFFFF;
-        background-repeat: repeat-x;
-        background-position: left top;
-        background-size: auto 100%;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='48' viewBox='0 0 144 48'%3E%3Cpath d='M0,0 H48 V17 A7,7 0 0,0 48,31 V48 H0 Z' fill='%232563EB'/%3E%3Cpath d='M48,0 H96 V17 A7,7 0 0,1 96,31 V48 H48 V31 A7,7 0 0,1 48,17 Z' fill='%23EF4444'/%3E%3Cpath d='M96,0 H144 V48 H96 V31 A7,7 0 0,0 96,17 Z' fill='%23FACC15'/%3E%3C/svg%3E");
-    }
-
-    [data-testid="stSidebar"] {
-        background-color: #0F294A !important;
-        border-right: 1px solid #1E3A5F !important;
-    }
-
-    [data-testid="stSidebar"] * {
-        color: #F8FAFC !important;
-        opacity: 1 !important;
-    }
-
-    .sidebar-brand {
-        background: rgba(255, 255, 255, 0.06);
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        border-radius: 12px;
-        padding: 14px 12px;
-        margin-bottom: 14px;
-    }
-
-    .sidebar-section-label {
-        font-size: 11px;
-        font-weight: 800;
-        letter-spacing: 1px;
-        text-transform: uppercase;
-        color: #5EEAD4 !important;
-        margin: 14px 0 6px 4px;
-    }
-
-    [data-testid="stSidebar"] .stButton > button,
-    [data-testid="stSidebar"] .stButton > button * {
+    [data-testid="column"] {
         width: 100% !important;
-        text-align: left !important;
-        justify-content: flex-start !important;
-        background-color: rgba(255, 255, 255, 0.06) !important;
-        color: #FFFFFF !important;
-        border: 1px solid rgba(255, 255, 255, 0.16) !important;
-        border-radius: 9px !important;
-        font-size: 13.5px !important;
-        font-weight: 600 !important;
+        flex: 1 1 100% !important;
     }
+}
 
-    [data-testid="stSidebar"] .stButton > button[kind="primary"],
-    [data-testid="stSidebar"] .stButton > button[kind="primary"] * {
-        background-color: #0D9488 !important;
-        color: #FFFFFF !important;
-        font-weight: 700 !important;
-        border: 1px solid #14B8A6 !important;
-    }
+header[data-testid="stHeader"] {
+    background-color: #FFFFFF !important;
+    border-bottom: 1px solid #CBD5E1 !important;
+    position: relative !important;
+    overflow: hidden !important;
+}
 
-    [data-testid="stMain"] h1,
-    [data-testid="stMain"] h2,
-    [data-testid="stMain"] h3,
-    [data-testid="stMain"] h4,
-    [data-testid="stMain"] [data-testid="stWidgetLabel"],
-    [data-testid="stMain"] [data-testid="stWidgetLabel"] *,
-    [data-testid="stMain"] [data-testid="stMetricLabel"],
-    [data-testid="stMain"] [data-testid="stMetricLabel"] *,
-    [data-testid="stMain"] [data-testid="stMetricValue"],
-    [data-testid="stMain"] [data-testid="stMetricValue"] *,
-    [data-testid="stMain"] [data-testid="stCaptionContainer"],
-    [data-testid="stMain"] [data-testid="stCaptionContainer"] * {
-        color: #0F172A !important;
-        opacity: 1 !important;
-    }
+header[data-testid="stHeader"] > * {
+    position: relative;
+    z-index: 2;
+}
 
-    [data-testid="stMain"] .stButton > button[kind="secondary"],
-    [data-testid="stMain"] .stButton > button[kind="secondary"] * {
-        background-color: #FFFFFF !important;
-        color: #0F172A !important;
-        border: 1px solid #94A3B8 !important;
-        font-weight: 600 !important;
-        opacity: 1 !important;
-    }
+header[data-testid="stHeader"]::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: calc(100% - 230px);
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+    background-color: #FFFFFF;
+    background-repeat: repeat-x;
+    background-position: left top;
+    background-size: auto 100%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='48' viewBox='0 0 144 48'%3E%3Cpath d='M0,0 H48 V17 A7,7 0 0,0 48,31 V48 H0 Z' fill='%232563EB'/%3E%3Cpath d='M48,0 H96 V17 A7,7 0 0,1 96,31 V48 H48 V31 A7,7 0 0,1 48,17 Z' fill='%23EF4444'/%3E%3Cpath d='M96,0 H144 V48 H96 V31 A7,7 0 0,0 96,17 Z' fill='%23FACC15'/%3E%3C/svg%3E");
+}
 
-    [data-testid="stMain"] .stButton > button[kind="primary"],
-    [data-testid="stMain"] .stButton > button[kind="primary"] *,
-    [data-testid="stMain"] .stFormSubmitButton > button,
-    [data-testid="stMain"] .stFormSubmitButton > button *,
-    [data-testid="stMain"] [data-testid="stDownloadButton"] > button,
-    [data-testid="stMain"] [data-testid="stDownloadButton"] > button * {
-        background-color: #0F294A !important;
-        color: #FFFFFF !important;
-        border: 1px solid #0F294A !important;
-        font-weight: 600 !important;
-        opacity: 1 !important;
-    }
+[data-testid="stSidebar"] {
+    background-color: #0F294A !important;
+    border-right: 1px solid #1E3A5F !important;
+}
 
-    [data-testid="stMain"] [data-testid="stVegaLiteChart"],
-    [data-testid="stMain"] [data-testid="stVegaLiteChart"] > div {
-        background-color: #FFFFFF !important;
-        border-radius: 8px;
-        width: 100% !important;
-        padding: 0 !important;
-    }
+[data-testid="stSidebar"] * {
+    color: #F8FAFC !important;
+    opacity: 1 !important;
+}
 
-    .gov-header-banner {
-        position: relative;
-        overflow: hidden;
-        background-color: #FFFFFF;
-        border: 1px solid #CBD5E1;
-        border-radius: 12px;
-        padding: 16px 20px;
-        margin-bottom: 14px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 12px;
-    }
+.sidebar-brand {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    padding: 14px 12px;
+    margin-bottom: 14px;
+}
 
-    .gov-header-banner > div {
-        position: relative;
-        z-index: 2;
-    }
+.sidebar-section-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #5EEAD4 !important;
+    margin: 14px 0 6px 4px;
+}
 
-    .dark-summary-banner {
-        background: #162438;
-        color: #FFFFFF !important;
-        border-radius: 10px;
-        padding: 13px 16px;
-        margin: 10px 0;
-        font-size: 13.5px;
-        font-weight: 600;
-        line-height: 1.45;
-    }
+[data-testid="stSidebar"] .stButton > button,
+[data-testid="stSidebar"] .stButton > button * {
+    width: 100% !important;
+    text-align: left !important;
+    justify-content: flex-start !important;
+    background-color: rgba(255, 255, 255, 0.06) !important;
+    color: #FFFFFF !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    border-radius: 9px !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+}
 
-    .dark-summary-banner * {
-        color: #FFFFFF !important;
-    }
+[data-testid="stSidebar"] .stButton > button[kind="primary"],
+[data-testid="stSidebar"] .stButton > button[kind="primary"] * {
+    background-color: #0D9488 !important;
+    color: #FFFFFF !important;
+    font-weight: 700 !important;
+    border: 1px solid #14B8A6 !important;
+}
 
-    .saved-centre-pill {
-        background-color: #E6F4F1;
-        color: #0F766E;
-        border: 1px solid #0F766E;
-        border-radius: 8px;
-        padding: 9px 12px;
-        font-size: 13px;
-        font-weight: 700;
-        text-align: center;
-    }
+[data-testid="stMain"] h1,
+[data-testid="stMain"] h2,
+[data-testid="stMain"] h3,
+[data-testid="stMain"] h4,
+[data-testid="stMain"] [data-testid="stWidgetLabel"],
+[data-testid="stMain"] [data-testid="stWidgetLabel"] *,
+[data-testid="stMain"] [data-testid="stMetricLabel"],
+[data-testid="stMain"] [data-testid="stMetricLabel"] *,
+[data-testid="stMain"] [data-testid="stMetricValue"],
+[data-testid="stMain"] [data-testid="stMetricValue"] *,
+[data-testid="stMain"] [data-testid="stCaptionContainer"],
+[data-testid="stMain"] [data-testid="stCaptionContainer"] * {
+    color: #0F172A !important;
+    opacity: 1 !important;
+}
 
-    .kpi-card {
-        background: #FFFFFF;
-        border: 1px solid #CBD5E1;
-        border-top: 4px solid #0F294A;
-        border-radius: 12px;
-        padding: 16px 18px;
-        max-width: 100%;
-        overflow-wrap: anywhere;
-    }
+[data-testid="stMain"] .stButton > button[kind="secondary"],
+[data-testid="stMain"] .stButton > button[kind="secondary"] * {
+    background-color: #FFFFFF !important;
+    color: #0F172A !important;
+    border: 1px solid #94A3B8 !important;
+    font-weight: 600 !important;
+    opacity: 1 !important;
+}
 
-    .kpi-card.teal { border-top-color: #0D9488; }
-    .kpi-card.lblue { border-top-color: #0284C7; }
-    .kpi-title { font-size: 12px; font-weight: 700; text-transform: uppercase; color: #0F172A; margin-bottom: 6px; }
-    .kpi-num { font-size: 30px; font-weight: 800; color: #0F172A; line-height: 1.1; }
-    .kpi-sub { font-size: 12px; color: #334155; font-weight: 600; margin-top: 5px; }
+[data-testid="stMain"] .stButton > button[kind="primary"],
+[data-testid="stMain"] .stButton > button[kind="primary"] *,
+[data-testid="stMain"] .stFormSubmitButton > button,
+[data-testid="stMain"] .stFormSubmitButton > button *,
+[data-testid="stMain"] [data-testid="stDownloadButton"] > button,
+[data-testid="stMain"] [data-testid="stDownloadButton"] > button * {
+    background-color: #0F294A !important;
+    color: #FFFFFF !important;
+    border: 1px solid #0F294A !important;
+    font-weight: 600 !important;
+    opacity: 1 !important;
+}
 
-    .box6-kpi-card {
-        background: #FFFFFF;
-        border-radius: 10px;
-        padding: 36px 24px;
-        height: 400px;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        text-align: center;
-    }
+[data-testid="stMain"] [data-testid="stVegaLiteChart"],
+[data-testid="stMain"] [data-testid="stVegaLiteChart"] > div {
+    background-color: #FFFFFF !important;
+    border-radius: 8px;
+    width: 100% !important;
+    padding: 0 !important;
+}
 
-    .box6-kpi-number {
-        font-size: clamp(54px, 5vw, 72px);
-        font-weight: 800;
-        color: #0F294A;
-        line-height: 1.05;
-        margin-bottom: 14px;
-    }
+.gov-header-banner {
+    position: relative;
+    overflow: hidden;
+    background-color: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
 
-    .box6-kpi-label {
-        font-size: 16px;
-        font-weight: 600;
-        color: #334155;
-        line-height: 1.45;
-    }
+.gov-header-banner > div {
+    position: relative;
+    z-index: 2;
+}
 
-    .status-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
-    .badge-approved { background: #CCFBF1; color: #0F172A; border: 1px solid #0D9488; }
-    .badge-pending { background: #FEF3C7; color: #0F172A; border: 1px solid #D97706; }
-    .badge-rejected { background: #FEE2E2; color: #0F172A; border: 1px solid #DC2626; }
-    </style>
-    """,
+.dark-summary-banner {
+    background: #162438;
+    color: #FFFFFF !important;
+    border-radius: 10px;
+    padding: 13px 16px;
+    margin: 10px 0;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.45;
+}
+
+.dark-summary-banner * {
+    color: #FFFFFF !important;
+}
+
+.saved-centre-pill {
+    background-color: #E6F4F1;
+    color: #0F766E;
+    border: 1px solid #0F766E;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.kpi-card {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-top: 4px solid #0F294A;
+    border-radius: 12px;
+    padding: 16px 18px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+.kpi-card.teal { border-top-color: #0D9488; }
+.kpi-card.lblue { border-top-color: #0284C7; }
+.kpi-title { font-size: 12px; font-weight: 700; text-transform: uppercase; color: #0F172A; margin-bottom: 6px; }
+.kpi-num { font-size: 30px; font-weight: 800; color: #0F172A; line-height: 1.1; }
+.kpi-sub { font-size: 12px; color: #334155; font-weight: 600; margin-top: 5px; }
+
+.box6-kpi-card {
+    background: #FFFFFF;
+    border-radius: 10px;
+    padding: 36px 24px;
+    height: 400px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+.box6-kpi-number {
+    font-size: clamp(54px, 5vw, 72px);
+    font-weight: 800;
+    color: #0F294A;
+    line-height: 1.05;
+    margin-bottom: 14px;
+}
+
+.box6-kpi-label {
+    font-size: 16px;
+    font-weight: 600;
+    color: #334155;
+    line-height: 1.45;
+}
+
+.status-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+.badge-approved { background: #CCFBF1; color: #0F172A; border: 1px solid #0D9488; }
+.badge-pending { background: #FEF3C7; color: #0F172A; border: 1px solid #D97706; }
+.badge-rejected { background: #FEE2E2; color: #0F172A; border: 1px solid #DC2626; }
+
+[data-testid="stTabs"] button[data-baseweb="tab"],
+[data-testid="stTabs"] button[data-baseweb="tab"] * {
+    color: #0F172A !important;
+    opacity: 1 !important;
+}
+
+[data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"],
+[data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] * {
+    color: #DC2626 !important;
+    opacity: 1 !important;
+}
+
+[data-testid="stTabs"] [data-baseweb="tab-highlight"] {
+    background-color: #DC2626 !important;
+}
+</style>
+""",
     unsafe_allow_html=True,
 )
 
@@ -1770,9 +1791,9 @@ with st.sidebar:
     st.markdown(
         f"""
         <div class="sidebar-brand">
-            <div style="font-size: 15px;font-weight:800; line-height:1.25;color:#FFFFFF;">Kelantan Autism GIS Portal</div>
-            <div style="font-size: 11.5px;color:#99F6E4;font-weight:600;margin-top:2px;">Healthcare Service Management</div>
-            <div style="margin-top:10px;padding-top:8px;border-top: 1px solid rgba(255,255,255,0.14); font-size: 11.5px; color:#FFFFFF;">
+            <div style="font-size:15px;font-weight:800;line-height:1.25;color:#FFFFFF;">Kelantan Autism GIS Portal</div>
+            <div style="font-size:11.5px;color:#99F6E4;font-weight:600;margin-top:2px;">Healthcare Service Management</div>
+            <div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.14);font-size:11.5px;color:#FFFFFF;">
                 Active Role: <strong>{html.escape(st.session_state['user_role'])}</strong>
             </div>
         </div>
@@ -1790,7 +1811,7 @@ with st.sidebar:
     ]
     for btn_txt, page_target in admin_nav:
         is_active = (st.session_state["active_page"] == page_target) and not st.session_state["logged_out"]
-        if st.button(btn_txt, key=f"nav_{page_target}", type="primary" if is_active else "secondary"):
+        if st.button(btn_txt, key=f"nav_{page_target}", type="primary" if is_active else "secondary", use_container_width=True):
             navigate_to(page_target, "Administrator")
             st.rerun()
 
@@ -1804,18 +1825,19 @@ with st.sidebar:
     ]
     for btn_txt, page_target in parent_nav:
         is_active = (st.session_state["active_page"] == page_target) and not st.session_state["logged_out"]
-        if st.button(btn_txt, key=f"nav_{page_target}", type="primary" if is_active else "secondary"):
+        if st.button(btn_txt, key=f"nav_{page_target}", type="primary" if is_active else "secondary", use_container_width=True):
             navigate_to(page_target, "Parent / Guardian")
             st.rerun()
 
     st.markdown("<hr style='border-color:rgba(255,255,255,0.15);margin:14px 0 10px 0;'>", unsafe_allow_html=True)
     is_settings = (st.session_state["active_page"] == "Settings") and not st.session_state["logged_out"]
-    if st.button("Settings", key="nav_Settings", type="primary" if is_settings else "secondary"):
+    if st.button("Settings", key="nav_Settings", type="primary" if is_settings else "secondary", use_container_width=True):
         navigate_to("Settings")
         st.rerun()
-    if st.button("Logout", key="nav_Logout", type="secondary"):
+    if st.button("Logout", key="nav_Logout", type="secondary", use_container_width=True):
         st.session_state["logged_out"] = True
         st.rerun()
+
 
 if st.session_state["logged_out"]:
     st.markdown(
@@ -1896,7 +1918,7 @@ html, body {{
         <div class="lg-item"><span class="lg-swatch" style="background:#0D9488;"></span>Green: Good Accessibility</div>
         <div class="lg-item"><span class="lg-swatch" style="background:#EAB308;"></span>Yellow: Moderate Accessibility</div>
         <div class="lg-item"><span class="lg-swatch" style="background:#DC2626;"></span>Red: Poor Accessibility</div>
-        <div class="lg-item"><span class="lg-swatch" style="background:#0F294A; border-radius:999px;"></span>Autism Centre</div>
+        <div class="lg-item"><span class="lg-swatch" style="background:#0F294A;border-radius:999px;"></span>Autism Centre</div>
     </div>
     <div style="color:#0F172A;">Scope: Kelantan State (10 Districts)</div>
 </div>
@@ -1905,6 +1927,7 @@ const kelantanGeo = {geojson_str};
 const accessData = {access_json};
 const centres = {centres_json};
 const selectedDist = {sel_dist_json};
+
 const kelantanBounds = L.latLngBounds([4.50, 101.40], [6.32, 102.62]);
 const map = L.map('map', {{
     maxBounds: kelantanBounds,
@@ -1912,9 +1935,11 @@ const map = L.map('map', {{
     minZoom: 8,
     maxZoom: 16
 }});
+
 L.tileLayer('https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{
     attribution: '&copy; OpenStreetMap contributors'
 }}).addTo(map);
+
 let targetLayer = null;
 const geoLayer = L.geoJSON(kelantanGeo, {{
     style: function(feature) {{
@@ -1936,7 +1961,7 @@ const geoLayer = L.geoJSON(kelantanGeo, {{
             targetLayer = layer;
         }}
         layer.bindPopup(
-            `<div style="font-family:Inter,sans-serif; min-width:210px;line-height:1.45;color:#0F172A;">` +
+            `<div style="font-family:Inter,sans-serif;min-width:210px;line-height:1.45;color:#0F172A;">` +
             `<div style="font-size:14px;font-weight:800;border-bottom:1px solid #CBD5E1;padding-bottom:4px;margin-bottom:6px;">${{dName}} District</div>` +
             `<div><strong>Accessibility:</strong> ${{info.status_label || "N/A"}}</div>` +
             `<div><strong>Registered Students:</strong> ${{info.students ?? 0}}</div>` +
@@ -1957,11 +1982,13 @@ const geoLayer = L.geoJSON(kelantanGeo, {{
         }}).addTo(map);
     }}
 }}).addTo(map);
+
 if (targetLayer) {{
     map.fitBounds(targetLayer.getBounds(), {{ padding: [35, 35] }});
 }} else {{
     map.fitBounds(geoLayer.getBounds(), {{ padding: [15, 15] }});
 }}
+
 centres.forEach(c => {{
     if (selectedDist !== "All Districts" && c.district !== selectedDist) return;
     const markerIcon = L.divIcon({{
@@ -2045,7 +2072,7 @@ html, body {{
 <body>
 <div id="recMap"></div>
 <div class="legend-strip">
-    <div style="display: flex; gap:14px; flex-wrap:wrap; color:#0F172A;">
+    <div style="display:flex;gap:14px;flex-wrap:wrap;color:#0F172A;">
         <span><strong>H = Child's Home</strong></span>
         <span><span style="display:inline-block;width:12px;height:12px;border-radius:999px;background:#0D9488;vertical-align:middle;"></span> <strong>#1 Best Match</strong></span>
         <span><span style="display:inline-block;width:12px;height:12px;border-radius:999px;background:#0284C7;vertical-align:middle;"></span> <strong>#2 Second Match</strong></span>
@@ -2057,6 +2084,7 @@ html, body {{
 const kelantanGeo = {geojson_str};
 const accessData = {access_json};
 const ctx = {ctx_json};
+
 const kelantanBounds = L.latLngBounds([4.50, 101.40], [6.32, 102.62]);
 const map = L.map('recMap', {{
     maxBounds: kelantanBounds,
@@ -2064,9 +2092,11 @@ const map = L.map('recMap', {{
     minZoom: 8,
     maxZoom: 16
 }});
+
 L.tileLayer('https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{
     attribution: '&copy; OpenStreetMap contributors'
 }}).addTo(map);
+
 L.geoJSON(kelantanGeo, {{
     style: function(feature) {{
         const dName = feature.properties.district;
@@ -2081,6 +2111,7 @@ L.geoJSON(kelantanGeo, {{
         }};
     }}
 }}).addTo(map);
+
 const homeLatLng = [ctx.home_lat, ctx.home_lon];
 const houseIcon = L.divIcon({{
     className: "",
@@ -2090,7 +2121,7 @@ const houseIcon = L.divIcon({{
 }});
 const homeMarker = L.marker(homeLatLng, {{ icon: houseIcon, zIndexOffset: 1000 }}).addTo(map);
 homeMarker.bindPopup(
-    `<div style="font-family:Inter,sans-serif;min-width:210px;line-height:1.45; color:#0F172A;">` +
+    `<div style="font-family:Inter,sans-serif;min-width:210px;line-height:1.45;color:#0F172A;">` +
     `<div style="font-size:13.5px;font-weight:800;">Child's Residential Location</div>` +
     `<div style="font-size:12.5px;font-weight:700;margin:3px 0;">${{ctx.child_name}} (Age ${{ctx.age}})</div>` +
     `<div style="font-size:12px;"><strong>District:</strong> ${{ctx.district}}</div>` +
@@ -2098,14 +2129,17 @@ homeMarker.bindPopup(
     `<div style="font-size:12px;"><strong>Required:</strong> ${{(ctx.required_services || []).join(", ")}}</div>` +
     `</div>`
 );
+
 const rankColors = {{ 1: "#0D9488", 2: "#0284C7", 3: "#0F294A" }};
 const allPoints = [homeLatLng];
 const centreMarkers = {{}};
+
 (ctx.top3 || []).forEach(c => {{
     const cLatLng = [c.lat, c.lon];
     allPoints.push(cLatLng);
     const col = rankColors[c.rank] || "#0D9488";
     const isFocused = (ctx.focused_rank === c.rank);
+
     L.polyline([homeLatLng, cLatLng], {{
         color: col,
         weight: isFocused ? 4.5 : 3,
@@ -2113,17 +2147,19 @@ const centreMarkers = {{}};
         dashArray: "10, 8",
         className: "animated-route"
     }}).addTo(map);
+
     const midLat = (homeLatLng[0] + cLatLng[0]) / 2;
     const midLon = (homeLatLng[1] + cLatLng[1]) / 2;
     L.marker([midLat, midLon], {{
         interactive: false,
         icon: L.divIcon({{
             className: "",
-            html: `<div style="background:#FFFFFF;border:1.5px solid ${{col}}; color:#0F172A; border-radius:999px; padding:1px 7px; font-size:10.5px; font-weight:800; white-space:nowrap;">#${{c.rank}}: ${{c.distance_km}} km</div>`,
+            html: `<div style="background:#FFFFFF;border:1.5px solid ${{col}};color:#0F172A;border-radius:999px;padding:1px 7px;font-size:10.5px;font-weight:800;white-space:nowrap;">#${{c.rank}}: ${{c.distance_km}} km</div>`,
             iconSize: [78, 20],
             iconAnchor: [39, 10]
         }})
     }}).addTo(map);
+
     const focusClass = isFocused ? "active-focus" : "";
     const numIcon = L.divIcon({{
         className: "",
@@ -2134,7 +2170,7 @@ const centreMarkers = {{}};
     const m = L.marker(cLatLng, {{ icon: numIcon, zIndexOffset: 900 - c.rank }}).addTo(map);
     m.bindPopup(
         `<div style="font-family:Inter,sans-serif;min-width:240px;line-height:1.45;color:#0F172A;">` +
-        `<div style="display:inline-block;background:${{col}}; color:#FFFFFF; font-size:11px; font-weight:800; padding:2px 8px; border-radius:999px; margin-bottom:4px;">#${{c.rank}} - ${{c.suitability_pct}}% Suitability</div>` +
+        `<div style="display:inline-block;background:${{col}};color:#FFFFFF;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;margin-bottom:4px;">#${{c.rank}} - ${{c.suitability_pct}}% Suitability</div>` +
         `<div style="font-size:14px;font-weight:800;">${{c.centre_name}}</div>` +
         `<div style="font-size:12px;font-weight:700;margin:3px 0;">Distance from Home: ${{c.distance_km}} km</div>` +
         `<div style="font-size:12px;"><strong>Address:</strong> ${{c.address}}</div>` +
@@ -2145,6 +2181,7 @@ const centreMarkers = {{}};
     );
     centreMarkers[c.rank] = m;
 }});
+
 if (ctx.focused_rank && centreMarkers[ctx.focused_rank]) {{
     const targetC = ctx.top3.find(x => x.rank === ctx.focused_rank);
     map.setView(homeLatLng, 11);
@@ -2168,6 +2205,7 @@ centres_df = load_centres_df()
 regs_df = load_registrations_df()
 access_df = compute_district_accessibility(students_df, centres_df)
 therapy_dist_df = build_therapy_demand_by_district(students_df)
+
 active_page = st.session_state["active_page"]
 
 if active_page == "Admin Dashboard":
@@ -2180,10 +2218,10 @@ if active_page == "Admin Dashboard":
         """
         <div class="gov-header-banner">
             <div>
-                <div style="font-size:21px;font-weight:800; color:#0F172A;">Executive Healthcare GIS Analytics Dashboard</div>
+                <div style="font-size:21px;font-weight:800;color:#0F172A;">Executive Healthcare GIS Analytics Dashboard</div>
                 <div style="font-size:13px;color:#334155;">State of Kelantan, Malaysia Real-Time Student Registry &amp; Autism Service Centre Intelligence</div>
             </div>
-            <div style="background:#E0F2FE; color:#0F172A;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;border:1px solid #0284C7;">
+            <div style="background:#E0F2FE;color:#0F172A;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;border:1px solid #0284C7;">
                 10 Kelantan Districts Monitored
             </div>
         </div>
@@ -2476,7 +2514,8 @@ elif active_page == "Student Registry":
                                 """,
                                 (
                                     new_rid.strip(), new_sname.strip(), int(new_sage),
-                                    normalize_district_name(new_sdist), normalize_diagnosis_name(new_sdiag),
+                                    normalize_district_name(new_sdist),
+                                    normalize_diagnosis_name(new_sdiag),
                                     normalize_service_name(new_sserv), new_sdate.strip(), new_sstat,
                                 ),
                             )
@@ -2566,7 +2605,7 @@ elif active_page == "Student Registration Records":
         """
         <div class="gov-header-banner">
             <div>
-                <div style="font-size:21px;font-weight:800; color:#0F172A;">Parent Registration Submissions &amp; Verification</div>
+                <div style="font-size:21px;font-weight:800;color:#0F172A;">Parent Registration Submissions &amp; Verification</div>
                 <div style="font-size:13px;color:#334155;">Review parent-submitted child profiles, contact details, therapy requirements, and approve or reject placements.</div>
             </div>
         </div>
@@ -2655,7 +2694,8 @@ elif active_page == "Student Registration Records":
                                 """,
                                 (
                                     rec_student_id, r["child_name"], int(r["age"]),
-                                    normalize_district_name(r["district"]), normalize_diagnosis_name(r["diagnosis"]),
+                                    normalize_district_name(r["district"]),
+                                    normalize_diagnosis_name(r["diagnosis"]),
                                     primary_serv, datetime.now().strftime("%Y-%m-%d"), "Verified Active",
                                 ),
                             )
@@ -2677,7 +2717,7 @@ elif active_page == "GIS Accessibility Map":
         """
         <div class="gov-header-banner">
             <div>
-                <div style="font-size:21px;font-weight:800; color:#0F172A;">Kelantan District GIS Accessibility Choropleth Map</div>
+                <div style="font-size:21px;font-weight:800;color:#0F172A;">Kelantan District GIS Accessibility Choropleth Map</div>
                 <div style="font-size:13px;color:#334155;">District-level boundary choropleth across all 10 Kelantan districts with live autism service centre markers.</div>
             </div>
         </div>
@@ -2748,6 +2788,7 @@ elif active_page == "Autism Centre Management":
         )
 
     c_tab1, c_tab2, c_tab3 = st.tabs(["Add New Autism Centre", "Edit Centre Details", "Delete Centre"])
+
     with c_tab1:
         with st.container(border=True):
             with st.form("add_centre_form", clear_on_submit=True):
@@ -2788,7 +2829,8 @@ elif active_page == "Autism Centre Management":
                             """,
                             (
                                 cname.strip(), ccat, caddr.strip(), cdist, float(clat), float(clon),
-                                ccontact.strip() or "+609-000 0000", ", ".join(cservs), chours.strip(), int(ccap),
+                                ccontact.strip() or "+609-000 0000", ", ".join(cservs), chours.strip(),
+                                int(ccap),
                             ),
                         )
                         conn.commit()
@@ -2872,7 +2914,7 @@ elif active_page == "Accessibility Analytics":
                 <div style="font-size:21px;font-weight:800;color:#0F172A;">Autism Service Accessibility Analysis</div>
                 <div style="font-size:13px;color:#334155;">Interactive district-level spatial capacity evaluation comparing registered autism students against autism service centre slot capacity across Kelantan.</div>
             </div>
-            <div style="background:#E0F2FE; color:#0F172A;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;border:1px solid #0284C7;">
+            <div style="background:#E0F2FE;color:#0F172A;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;border:1px solid #0284C7;">
                 Interactive District Drill-Down
             </div>
         </div>
@@ -2902,6 +2944,7 @@ elif active_page == "Accessibility Analytics":
         )
 
     st.markdown("<div style='height:12px;'></div>", unsafe_allow_html=True)
+
     with st.container(border=True):
         sel_top_l, sel_top_r = st.columns([1.4, 2.6], vertical_alignment="center")
         with sel_top_l:
@@ -3008,14 +3051,14 @@ elif active_page == "Accessibility Analytics":
                 st.markdown(
                     f"""
                     <div style="text-align:right;">
-                        <span style="display:inline-block;background:{badge_bg};color:#0F172A; border:1.5px solid {badge_border};
-                        padding:5px 12px; border-radius:999px;font-size:12px;font-weight:800;">
+                        <span style="display:inline-block;background:{badge_bg};color:#0F172A;border:1.5px solid {badge_border};padding:5px 12px;border-radius:999px;font-size:12px;font-weight:800;">
                             {class_title} ({d_level})
                         </span>
                     </div>
                     """,
                     unsafe_allow_html=True,
                 )
+
             m1, m2, m3 = st.columns(3, gap="small")
             with m1:
                 st.markdown(
@@ -3033,12 +3076,12 @@ elif active_page == "Accessibility Analytics":
                 )
             with m3:
                 st.markdown(
-                    f'<div class="kpi-card" style="border-top-color:{accent_hex};padding:12px 12px;">'
-                    f'<div class="kpi-title">Service Coverage</div>'
+                    f'<div class="kpi-card" style="border-top-color:{accent_hex};padding:12px 12px;"><div class="kpi-title">Service Coverage</div>'
                     f'<div class="kpi-num" style="font-size:clamp(18px, 1.6vw, 24px);">{coverage_pct}%</div>'
                     f'<div class="kpi-sub">Capacity vs. Demand</div></div>',
                     unsafe_allow_html=True,
                 )
+
             st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
             balance_label = (
                 f"+{surplus_or_deficit} Available Buffer Slots"
@@ -3047,15 +3090,11 @@ elif active_page == "Accessibility Analytics":
             )
             st.markdown(
                 f"""
-                <div style="box-sizing: border-box;width:100%;max-width:100%;background:#F8FAFC;
-                border:1px solid #CBD5E1;border-left:5px solid {accent_hex};
-                border-radius:10px;padding:12px 14px; color:#0F172A;
-                overflow-wrap:anywhere;word-break:break-word;">
-                    <div style="font-size: 12px; font-weight:800;text-transform:uppercase;
-                    color:#0F172A;margin-bottom: 6px;line-height:1.35;">
+                <div style="box-sizing:border-box;width:100%;max-width:100%;background:#F8FAFC;border:1px solid #CBD5E1;border-left:5px solid {accent_hex};border-radius:10px;padding:12px 14px;color:#0F172A;overflow-wrap:anywhere;word-break:break-word;">
+                    <div style="font-size:12px;font-weight:800;text-transform:uppercase;color:#0F172A;margin-bottom:6px;line-height:1.35;">
                         Why {html.escape(selected_district)} Is Classified as {class_title} ({balance_label})
                     </div>
-                    <div style="font-size: 13px;line-height:1.5;color:#0F172A;">
+                    <div style="font-size:13px;line-height:1.5;color:#0F172A;">
                         {explanation_text}
                     </div>
                 </div>
@@ -3081,6 +3120,7 @@ elif active_page == "Accessibility Analytics":
             "Yellow": "Moderate Coverage (Yellow)",
             "Green": "Good Coverage (Green)",
         })
+
         f_col1, f_col2 = st.columns([2, 1.3])
         tbl_search = f_col1.text_input(
             "Search District or Classification in Table",
@@ -3098,6 +3138,7 @@ elif active_page == "Accessibility Analytics":
             ],
             key="analytics_table_sort",
         )
+
         if tbl_search.strip():
             q_txt = tbl_search.strip().lower()
             tbl_df = tbl_df[
@@ -3105,6 +3146,7 @@ elif active_page == "Accessibility Analytics":
                 | tbl_df["Coverage Classification"].str.lower().str.contains(q_txt, na=False)
                 | tbl_df["gap_status"].str.lower().str.contains(q_txt, na=False)
             ]
+
         if tbl_sort == "Highest Registered Students":
             tbl_df = tbl_df.sort_values(by="students", ascending=False)
         elif tbl_sort == "Highest Centre Slot Capacity":
@@ -3253,12 +3295,14 @@ elif active_page == "Child Registration":
                 else:
                     home_lat, home_lon = estimate_home_coordinates(district_in, res_address)
                     top3 = compute_top_3_centres(home_lat, home_lon, req_services, centres_df)
+
                     conn = get_conn()
                     cur = conn.cursor()
                     cur.execute("SELECT COUNT(*) FROM parent_registrations")
                     next_reg_num = cur.fetchone()[0] + 1
                     reg_code = f"REG-2026-{next_reg_num:03d}"
                     now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
+
                     cur.execute(
                         """
                         INSERT INTO parent_registrations
@@ -3318,7 +3362,7 @@ elif active_page == "Find Suitable Centres":
                     ({html.escape(rec_ctx['district'])})
                 </div>
             </div>
-            <div style="background:#CCFBF1; color:#0F172A; padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;border:1px solid #0D9488;">
+            <div style="background:#CCFBF1;color:#0F172A;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;border:1px solid #0D9488;">
                 Registration ID: {html.escape(rec_ctx['reg_code'])}
             </div>
         </div>
@@ -3363,24 +3407,24 @@ elif active_page == "Find Suitable Centres":
                 with st.container(border=True):
                     st.markdown(
                         f"""
-                        <div style="display: flex; justify-content:space-between; align-items:center;gap:8px;margin-bottom:4px;">
-                            <span style="background:{b_col};color:#FFFFFF;font-size:11px;font-weight:800;padding:3px 10px; border-radius:999px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+                            <span style="background:{b_col};color:#FFFFFF;font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;">
                                 Recommendation #{c['rank']} - {c['suitability_pct']}% Suitability
                             </span>
-                            <span style="font-size:12.5px;font-weight:800; color:#0F172A;">
+                            <span style="font-size:12.5px;font-weight:800;color:#0F172A;">
                                 {c['distance_km']} km
                             </span>
                         </div>
-                        <div style="font-size: 15.5px;font-weight:800;color:#0F172A;margin-bottom:4px;overflow-wrap:anywhere;">
+                        <div style="font-size:15.5px;font-weight:800;color:#0F172A;margin-bottom:4px;overflow-wrap:anywhere;">
                             {html.escape(c['centre_name'])}
                         </div>
-                        <div style="font-size:12px; color:#0F172A;line-height:1.45;">
+                        <div style="font-size:12px;color:#0F172A;line-height:1.45;">
                             <strong>Address:</strong> {html.escape(c['address'])}<br>
                             <strong>Available Services:</strong> {html.escape(c['services'])}<br>
                             <strong>Contact:</strong> {html.escape(c['contact'])} &nbsp;|&nbsp;
                             <strong>Hours:</strong> {html.escape(c['hours'])}
                         </div>
-                        <div style="margin-top:6px;background:#E6F4F1; border-left:3px solid {b_col};padding:6px 9px;border-radius:6px;font-size: 11.8px;color:#0F172A;">
+                        <div style="margin-top:6px;background:#E6F4F1;border-left:3px solid {b_col};padding:6px 9px;border-radius:6px;font-size:11.8px;color:#0F172A;">
                             {html.escape(c['reason'])}
                         </div>
                         """,
@@ -3411,13 +3455,14 @@ elif active_page == "Learning Modules":
         """
         <div class="gov-header-banner">
             <div>
-                <div style="font-size:21px;font-weight:800; color:#0F172A;">Parents Learning Interactive Flipbooks</div>
+                <div style="font-size:21px;font-weight:800;color:#0F172A;">Parents Learning Interactive Flipbooks</div>
                 <div style="font-size:13px;color:#334155;">Click any module cover to open its interactive page-turning flipbook guide for home routine support.</div>
             </div>
         </div>
         """,
         unsafe_allow_html=True,
     )
+
     open_key = st.session_state["open_flipbook_key"]
     if open_key is None:
         cols = st.columns(2, gap="large")
@@ -3426,17 +3471,17 @@ elif active_page == "Learning Modules":
                 with st.container(border=True):
                     st.markdown(
                         f"""
-                        <div style="background:linear-gradient(135deg, {mod['color']} 0%, {mod['accent']} 100%); color:#FFFFFF;border-radius: 10px;padding:22px 20px;margin-bottom:12px;">
-                            <div style="font-size: 11px;font-weight:800;letter-spacing:1px;text-transform:uppercase; color:#FFFFFF;">
+                        <div style="background:linear-gradient(135deg, {mod['color']} 0%, {mod['accent']} 100%);color:#FFFFFF;border-radius:10px;padding:22px 20px;margin-bottom:12px;">
+                            <div style="font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#FFFFFF;">
                                 {html.escape(mod['code'])} - {html.escape(mod['domain'])}
                             </div>
                             <div style="font-size:20px;font-weight:800;margin:8px 0 6px 0;line-height:1.25;color:#FFFFFF;">
                                 {html.escape(mod['title'])}
                             </div>
-                            <div style="font-size: 12.5px; color:#FFFFFF;line-height:1.45;">
+                            <div style="font-size:12.5px;color:#FFFFFF;line-height:1.45;">
                                 {html.escape(mod['cover_desc'])}
                             </div>
-                            <div style="margin-top:14px;font-size: 11.5px;font-weight:700;background:rgba(255,255,255,0.2); color:#FFFFFF;display:inline-block;padding:4px 10px;border-radius:999px;">
+                            <div style="margin-top:14px;font-size:11.5px;font-weight:700;background:rgba(255,255,255,0.2);color:#FFFFFF;display:inline-block;padding:4px 10px;border-radius:999px;">
                                 4 Interactive Pages: Cover + Step-by-Step Guide
                             </div>
                         </div>
@@ -3452,9 +3497,11 @@ elif active_page == "Learning Modules":
         p_key = f"fb_page_{mod['key']}"
         cur_p = st.session_state[p_key]
         total_p = len(mod["pages"]) + 1
+
         if st.button("Back to All 4 Module Covers", type="secondary"):
             st.session_state["open_flipbook_key"] = None
             st.rerun()
+
         with st.container(border=True):
             if cur_p == 0:
                 page_title = f"Cover Page - {mod['title']}"
@@ -3467,6 +3514,7 @@ elif active_page == "Learning Modules":
                 page_sub = f"{mod['code']} - {mod['title']}"
                 page_body = summary
                 page_bullets = steps
+
             bullets_html = "<br>".join(html.escape(line) for line in page_bullets.split("\n"))
             flipbook_visual = f"""<!DOCTYPE html>
 <html>
@@ -3509,12 +3557,13 @@ body {{ margin:0; padding:4px; font-family: 'Inter', 'Segoe UI', Arial, sans-ser
 </body>
 </html>"""
             components.html(flipbook_visual, height=295, scrolling=False)
+
             nav_l, nav_m, nav_r = st.columns([1, 1.5, 1])
             if nav_l.button("Previous Page", disabled=(cur_p == 0), type="secondary", use_container_width=True):
                 st.session_state[p_key] = cur_p - 1
                 st.rerun()
             nav_m.markdown(
-                f"<div style='text-align:center;padding-top:8px;font-weight:700; color:#0F172A;'>Page {cur_p + 1} of {total_p}</div>",
+                f"<div style='text-align:center;padding-top:8px;font-weight:700;color:#0F172A;'>Page {cur_p + 1} of {total_p}</div>",
                 unsafe_allow_html=True,
             )
             if nav_r.button("Next Page", disabled=(cur_p == total_p - 1), type="primary", use_container_width=True):
@@ -3526,7 +3575,7 @@ elif active_page == "Registration History":
         """
         <div class="gov-header-banner">
             <div>
-                <div style="font-size:21px;font-weight:800; color:#0F172A;">Parent Registration History &amp; Status Tracking</div>
+                <div style="font-size:21px;font-weight:800;color:#0F172A;">Parent Registration History &amp; Status Tracking</div>
                 <div style="font-size:13px;color:#334155;">Track whether your child's registration is Pending, Approved, or Rejected and review your selected autism centre.</div>
             </div>
         </div>
@@ -3585,7 +3634,7 @@ elif active_page == "Settings":
         """
         <div class="gov-header-banner">
             <div>
-                <div style="font-size:21px;font-weight:800; color:#0F172A;">System Settings &amp; Database Maintenance</div>
+                <div style="font-size:21px;font-weight:800;color:#0F172A;">System Settings &amp; Database Maintenance</div>
                 <div style="font-size:13px;color:#334155;">Manage user portal permissions and export backups.</div>
             </div>
         </div>
