@@ -3,6 +3,7 @@ import json
 import math
 import sqlite3
 from datetime import datetime
+
 import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
@@ -566,27 +567,23 @@ def build_balanced_106_students_df() -> pd.DataFrame:
     districts_pool = []
     for d_name, cnt in district_targets:
         districts_pool.extend([d_name] * cnt)
-
     diagnosis_pool = (
         ["Mild Autism"] * 36
         + ["High-Function Autism"] * 35
         + ["Severe Autism"] * 35
     )
-
     services_pool = (
         ["Speech Therapy"] * 28
         + ["ABA Therapy"] * 26
         + ["Occupational Sensory"] * 26
         + ["Early Intervention"] * 26
     )
-
     sample_names = [
         "Aisyah Humaira", "Muhammad Adam", "Nurul Izzah", "Ahmad Danial", "Siti Khadijah",
         "Wan Amirul", "Nik Sofea", "Che Muhammad Hakim", "Tengku Zara", "Muhammad Rayyan",
         "Nur Qistina", "Ahmad Harith", "Putri Damia", "Muhammad Iman", "Nur Aleesya",
     ]
     dates = ["2026-01-15", "2026-02-15", "2026-03-15", "2026-04-15", "2026-05-15", "2026-06-15"]
-
     rows = []
     for i in range(EXPECTED_TOTAL_STUDENTS):
         rec_id = f"KOD-{1000 + i}"
@@ -768,7 +765,6 @@ def init_database():
                 ),
             )
         conn.commit()
-
     conn.close()
 
 
@@ -1502,6 +1498,7 @@ st.markdown(
     }
 }
 
+/* Updated Top Header Border: White strip with scattered multi-colored puzzle pieces */
 header[data-testid="stHeader"] {
     background-color: #FFFFFF !important;
     border-bottom: 1px solid #CBD5E1 !important;
@@ -1526,9 +1523,9 @@ header[data-testid="stHeader"]::before {
     z-index: 1;
     background-color: #FFFFFF;
     background-repeat: repeat-x;
-    background-position: left top;
+    background-position: left center;
     background-size: auto 100%;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='48' viewBox='0 0 144 48'%3E%3Cpath d='M0,0 H48 V17 A7,7 0 0,0 48,31 V48 H0 Z' fill='%232563EB'/%3E%3Cpath d='M48,0 H96 V17 A7,7 0 0,1 96,31 V48 H48 V31 A7,7 0 0,1 48,17 Z' fill='%23EF4444'/%3E%3Cpath d='M96,0 H144 V48 H96 V31 A7,7 0 0,0 96,17 Z' fill='%23FACC15'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='52' viewBox='0 0 260 52'%3E%3Cg transform='translate(14,8) rotate(-14)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%230EA5E9'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%230EA5E9'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%230EA5E9'/%3E%3C/g%3E%3Cg transform='translate(48,4) rotate(12)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23EC4899'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%23EC4899'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23EC4899'/%3E%3C/g%3E%3Cg transform='translate(84,14) rotate(-8)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23F97316'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%23F97316'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23F97316'/%3E%3C/g%3E%3Cg transform='translate(122,5) rotate(18)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%2384CC16'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%2384CC16'/%3E%3Ccircle cx='0' cy='9' r='3.2' fill='%2384CC16'/%3E%3C/g%3E%3Cg transform='translate(160,12) rotate(-18)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23FACC15'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23FACC15'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%23FACC15'/%3E%3C/g%3E%3Cg transform='translate(198,6) rotate(9)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23A855F7'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%23A855F7'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23A855F7'/%3E%3C/g%3E%3Cg transform='translate(232,15) rotate(-11)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%2310B981'/%3E%3Ccircle cx='0' cy='9' r='3.2' fill='%2310B981'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%2310B981'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 [data-testid="stSidebar"] {
@@ -1719,7 +1716,6 @@ header[data-testid="stHeader"]::before {
 .badge-pending { background: #FEF3C7; color: #000000; border: 1px solid #D97706; }
 .badge-rejected { background: #FEE2E2; color: #000000; border: 1px solid #DC2626; }
 
-/* Force PURE BLACK (#000000) on ALL inactive tabs and every child node inside them */
 [data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="false"],
 [data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="false"] *,
 [data-testid="stTabs"] [data-baseweb="tab-list"] button[data-baseweb="tab"][aria-selected="false"],
@@ -1730,7 +1726,6 @@ header[data-testid="stHeader"]::before {
     fill: #000000 !important;
 }
 
-/* Active / selected tab in crisp red with underline */
 [data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="true"],
 [data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="true"] *,
 [data-testid="stTabs"] [data-baseweb="tab-list"] button[data-baseweb="tab"][aria-selected="true"],
@@ -1845,7 +1840,6 @@ with st.sidebar:
         st.session_state["logged_out"] = True
         st.rerun()
 
-
 if st.session_state["logged_out"]:
     st.markdown(
         """
@@ -1934,8 +1928,8 @@ const kelantanGeo = {geojson_str};
 const accessData = {access_json};
 const centres = {centres_json};
 const selectedDist = {sel_dist_json};
-
 const kelantanBounds = L.latLngBounds([4.50, 101.40], [6.32, 102.62]);
+
 const map = L.map('map', {{
     maxBounds: kelantanBounds,
     maxBoundsViscosity: 0.9,
@@ -1982,7 +1976,7 @@ const geoLayer = L.geoJSON(kelantanGeo, {{
             interactive: false,
             icon: L.divIcon({{
                 className: "",
-                html: `<div class="dist-label">dName({{info.students ?? 0}}s / ${{info.centres ?? 0}}c)</div>`,
+                html: `<div class="dist-label">${{dName}} (${{info.students ?? 0}}s / ${{info.centres ?? 0}}c)</div>`,
                 iconSize: [125, 20],
                 iconAnchor: [62, 10]
             }})
@@ -2091,8 +2085,8 @@ html, body {{
 const kelantanGeo = {geojson_str};
 const accessData = {access_json};
 const ctx = {ctx_json};
-
 const kelantanBounds = L.latLngBounds([4.50, 101.40], [6.32, 102.62]);
+
 const map = L.map('recMap', {{
     maxBounds: kelantanBounds,
     maxBoundsViscosity: 0.9,
@@ -2161,7 +2155,7 @@ const centreMarkers = {{}};
         interactive: false,
         icon: L.divIcon({{
             className: "",
-            html: `<div style="background:#FFFFFF;border:1.5px solid col;color:#000000;border-radius:999px;padding:1px7px;font-size:10.5px;font-weight:800;white-space:nowrap;">#{{c.rank}}: ${{c.distance_km}} km</div>`,
+            html: `<div style="background:#FFFFFF;border:1.5px solid ${{col}};color:#000000;border-radius:999px;padding:1px 7px;font-size:10.5px;font-weight:800;white-space:nowrap;">#${{c.rank}}: ${{c.distance_km}} km</div>`,
             iconSize: [78, 20],
             iconAnchor: [39, 10]
         }})
@@ -2170,14 +2164,14 @@ const centreMarkers = {{}};
     const focusClass = isFocused ? "active-focus" : "";
     const numIcon = L.divIcon({{
         className: "",
-        html: `<div class="num-pin focusClass"style="background:{{col}};">${{c.rank}}</div>`,
+        html: `<div class="num-pin ${{focusClass}}" style="background:${{col}};">${{c.rank}}</div>`,
         iconSize: [34, 34],
         iconAnchor: [17, 17]
     }});
     const m = L.marker(cLatLng, {{ icon: numIcon, zIndexOffset: 900 - c.rank }}).addTo(map);
     m.bindPopup(
         `<div style="font-family:Inter,sans-serif;min-width:240px;line-height:1.45;color:#000000;">` +
-        `<div style="display:inline-block;background:col;color:#FFFFFF;font-size:11px;font-weight:800;padding:2px8px;border-radius:999px;margin-bottom:4px;">#{{c.rank}} - ${{c.suitability_pct}}% Suitability</div>` +
+        `<div style="display:inline-block;background:${{col}};color:#FFFFFF;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;margin-bottom:4px;">#${{c.rank}} - ${{c.suitability_pct}}% Suitability</div>` +
         `<div style="font-size:14px;font-weight:800;">${{c.centre_name}}</div>` +
         `<div style="font-size:12px;font-weight:700;margin:3px 0;">Distance from Home: ${{c.distance_km}} km</div>` +
         `<div style="font-size:12px;"><strong>Address:</strong> ${{c.address}}</div>` +
@@ -2212,7 +2206,6 @@ centres_df = load_centres_df()
 regs_df = load_registrations_df()
 access_df = compute_district_accessibility(students_df, centres_df)
 therapy_dist_df = build_therapy_demand_by_district(students_df)
-
 active_page = st.session_state["active_page"]
 
 if active_page == "Admin Dashboard":
@@ -2482,7 +2475,7 @@ elif active_page == "Student Registry":
                     f"""
                     <div class="dark-summary-banner">
                         Diagnosis Category: {html.escape(str(s_row['diagnosis']))} &nbsp;|&nbsp;
-                        Registered Therapy Requirement: {html.escape(str(s_row['required_service']))} &nbsp;|&nbsp;
+                        Required Therapy Service: {html.escape(str(s_row['required_service']))} &nbsp;|&nbsp;
                         Date Registered: {html.escape(str(s_row['registered_date']))}
                     </div>
                     """,
@@ -2738,8 +2731,7 @@ elif active_page == "GIS Accessibility Map":
         with m2:
             st.caption(
                 "Click any district boundary polygon to view registered students, available centres, "
-                "slot capacity, and accessibility status. "
-                "Click any marker to inspect centre operating hours, services, and contact details."
+                "slot capacity, and accessibility status. Click any marker to inspect centre operating hours, services, and contact details."
             )
         render_kelantan_choropleth_map(access_df, centres_df, selected_district=sel_map_dist, map_height=530)
 
@@ -2835,7 +2827,8 @@ elif active_page == "Autism Centre Management":
                             """,
                             (
                                 cname.strip(), ccat, caddr.strip(), cdist, float(clat), float(clon),
-                                ccontact.strip() or "+609-000 0000", ", ".join(cservs), chours.strip(), int(ccap),
+                                ccontact.strip() or "+609-000 0000", ", ".join(cservs), chours.strip(),
+                                int(ccap),
                             ),
                         )
                         conn.commit()
@@ -2948,6 +2941,7 @@ elif active_page == "Accessibility Analytics":
         )
 
     st.markdown("<div style='height:12px;'></div>", unsafe_allow_html=True)
+
     with st.container(border=True):
         sel_top_l, sel_top_r = st.columns([1.4, 2.6], vertical_alignment="center")
         with sel_top_l:
@@ -3061,6 +3055,7 @@ elif active_page == "Accessibility Analytics":
                     """,
                     unsafe_allow_html=True,
                 )
+
             m1, m2, m3 = st.columns(3, gap="small")
             with m1:
                 st.markdown(
@@ -3083,6 +3078,7 @@ elif active_page == "Accessibility Analytics":
                     f'<div class="kpi-sub">Capacity vs. Demand</div></div>',
                     unsafe_allow_html=True,
                 )
+
             st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
             balance_label = (
                 f"+{surplus_or_deficit} Available Buffer Slots"
@@ -3121,6 +3117,7 @@ elif active_page == "Accessibility Analytics":
             "Yellow": "Moderate Coverage (Yellow)",
             "Green": "Good Coverage (Green)",
         })
+
         f_col1, f_col2 = st.columns([2, 1.3])
         tbl_search = f_col1.text_input(
             "Search District or Classification in Table",
@@ -3138,6 +3135,7 @@ elif active_page == "Accessibility Analytics":
             ],
             key="analytics_table_sort",
         )
+
         if tbl_search.strip():
             q_txt = tbl_search.strip().lower()
             tbl_df = tbl_df[
@@ -3145,6 +3143,7 @@ elif active_page == "Accessibility Analytics":
                 | tbl_df["Coverage Classification"].str.lower().str.contains(q_txt, na=False)
                 | tbl_df["gap_status"].str.lower().str.contains(q_txt, na=False)
             ]
+
         if tbl_sort == "Highest Registered Students":
             tbl_df = tbl_df.sort_values(by="students", ascending=False)
         elif tbl_sort == "Highest Centre Slot Capacity":
@@ -3271,69 +3270,71 @@ elif active_page == "Child Registration":
             parent_contact = p2.text_input("Parent Contact Number *", placeholder="e.g., 012-987 6543")
 
             submitted = st.form_submit_button("Submit and Find Suitable Centres", type="primary", use_container_width=True)
-            if submitted:
-                errors = []
-                if not child_name.strip():
-                    errors.append("Child's full name is required.")
-                if not res_address.strip():
-                    errors.append("Residential address is required.")
-                if not req_services:
-                    errors.append("Please select at least one required therapy service.")
-                if not parent_name.strip():
-                    errors.append("Parent's name is required.")
-                if not parent_contact.strip() or len(parent_contact.strip()) < 8:
-                    errors.append("Please enter a valid parent contact number.")
-                if errors:
-                    for err in errors:
-                        st.error(err)
-                elif centres_df.empty:
-                    st.error("Insufficient autism centre data in the database. Please ask an administrator to add centre records first.")
-                else:
-                    home_lat, home_lon = estimate_home_coordinates(district_in, res_address)
-                    top3 = compute_top_3_centres(home_lat, home_lon, req_services, centres_df)
-                    conn = get_conn()
-                    cur = conn.cursor()
-                    cur.execute("SELECT COUNT(*) FROM parent_registrations")
-                    next_reg_num = cur.fetchone()[0] + 1
-                    reg_code = f"REG-2026-{next_reg_num:03d}"
-                    now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
-                    cur.execute(
-                        """
-                        INSERT INTO parent_registrations
-                        (reg_code, child_name, age, diagnosis, residential_address, district, home_lat, home_lon,
-                         required_services, parent_name, parent_contact, recommended_centres_json,
-                         selected_centre, status, submitted_at)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', ?)
-                        """,
-                        (
-                            reg_code, child_name.strip(), int(child_age), diagnosis_cat,
-                            res_address.strip(), district_in, home_lat, home_lon,
-                            ", ".join(req_services), parent_name.strip(), parent_contact.strip(),
-                            json.dumps(top3), top3[0]["centre_name"] if top3 else "", now_str,
-                        ),
-                    )
-                    conn.commit()
-                    conn.close()
 
-                    st.session_state["latest_recommendation_context"] = {
-                        "reg_code": reg_code,
-                        "child_name": child_name.strip(),
-                        "age": int(child_age),
-                        "diagnosis": diagnosis_cat,
-                        "residential_address": res_address.strip(),
-                        "district": district_in,
-                        "home_lat": home_lat,
-                        "home_lon": home_lon,
-                        "required_services": req_services,
-                        "parent_name": parent_name.strip(),
-                        "parent_contact": parent_contact.strip(),
-                        "top3": top3,
-                        "focused_rank": 0,
-                        "selected_centre": top3[0]["centre_name"] if top3 else "",
-                        "just_submitted": True,
-                    }
-                    navigate_to("Find Suitable Centres", "Parent / Guardian")
-                    st.rerun()
+        if submitted:
+            errors = []
+            if not child_name.strip():
+                errors.append("Child's full name is required.")
+            if not res_address.strip():
+                errors.append("Residential address is required.")
+            if not req_services:
+                errors.append("Please select at least one required therapy service.")
+            if not parent_name.strip():
+                errors.append("Parent's name is required.")
+            if not parent_contact.strip() or len(parent_contact.strip()) < 8:
+                errors.append("Please enter a valid parent contact number.")
+
+            if errors:
+                for err in errors:
+                    st.error(err)
+            elif centres_df.empty:
+                st.error("Insufficient autism centre data in the database. Please ask an administrator to add centre records first.")
+            else:
+                home_lat, home_lon = estimate_home_coordinates(district_in, res_address)
+                top3 = compute_top_3_centres(home_lat, home_lon, req_services, centres_df)
+                conn = get_conn()
+                cur = conn.cursor()
+                cur.execute("SELECT COUNT(*) FROM parent_registrations")
+                next_reg_num = cur.fetchone()[0] + 1
+                reg_code = f"REG-2026-{next_reg_num:03d}"
+                now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
+                cur.execute(
+                    """
+                    INSERT INTO parent_registrations
+                    (reg_code, child_name, age, diagnosis, residential_address, district, home_lat, home_lon,
+                     required_services, parent_name, parent_contact, recommended_centres_json,
+                     selected_centre, status, submitted_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', ?)
+                    """,
+                    (
+                        reg_code, child_name.strip(), int(child_age), diagnosis_cat,
+                        res_address.strip(), district_in, home_lat, home_lon,
+                        ", ".join(req_services), parent_name.strip(), parent_contact.strip(),
+                        json.dumps(top3), top3[0]["centre_name"] if top3 else "", now_str,
+                    ),
+                )
+                conn.commit()
+                conn.close()
+
+                st.session_state["latest_recommendation_context"] = {
+                    "reg_code": reg_code,
+                    "child_name": child_name.strip(),
+                    "age": int(child_age),
+                    "diagnosis": diagnosis_cat,
+                    "residential_address": res_address.strip(),
+                    "district": district_in,
+                    "home_lat": home_lat,
+                    "home_lon": home_lon,
+                    "required_services": req_services,
+                    "parent_name": parent_name.strip(),
+                    "parent_contact": parent_contact.strip(),
+                    "top3": top3,
+                    "focused_rank": 0,
+                    "selected_centre": top3[0]["centre_name"] if top3 else "",
+                    "just_submitted": True,
+                }
+                navigate_to("Find Suitable Centres", "Parent / Guardian")
+                st.rerun()
 
 elif active_page == "Find Suitable Centres":
     rec_ctx = st.session_state["latest_recommendation_context"]
@@ -3352,8 +3353,7 @@ elif active_page == "Find Suitable Centres":
                 <div style="font-size:21px;font-weight:800;color:#000000;">Kelantan GIS Spatial Centre Recommendation</div>
                 <div style="font-size:13px;color:#334155;">
                     Showing residential location and Top 3 matched autism centres for
-                    <strong>{html.escape(rec_ctx['child_name'])}</strong>
-                    ({html.escape(rec_ctx['district'])})
+                    <strong>{html.escape(rec_ctx['child_name'])}</strong> ({html.escape(rec_ctx['district'])})
                 </div>
             </div>
             <div style="background:#CCFBF1;color:#000000;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;border:1px solid #0D9488;">
@@ -3475,7 +3475,7 @@ elif active_page == "Learning Modules":
                                 {html.escape(mod['cover_desc'])}
                             </div>
                             <div style="margin-top:14px;font-size:11.5px;font-weight:700;background:rgba(255,255,255,0.2);color:#FFFFFF;display:inline-block;padding:4px 10px;border-radius:999px;">
-                                4 Interactive Pages: Cover + Step-by-Step Guide
+                                5 Interactive Pages: Cover + 4 Step Guides
                             </div>
                         </div>
                         """,
@@ -3490,7 +3490,6 @@ elif active_page == "Learning Modules":
         p_key = f"fb_page_{mod['key']}"
         cur_p = st.session_state[p_key]
         total_p = len(mod["pages"]) + 1
-
         if st.button("Back to All 4 Module Covers", type="secondary"):
             st.session_state["open_flipbook_key"] = None
             st.rerun()
