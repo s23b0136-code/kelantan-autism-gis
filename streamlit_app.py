@@ -3814,9 +3814,8 @@ elif active_page == "Settings":
             use_container_width=True,
         )
         d3.download_button(
-            "Export Parent Registrations (CSV)",
-            data=regs_df.to_csv(index=False).encode("utf-8"),
-            file_name="kelantan_parent_registrations.csv",
-            mime="text/csv",
-            use_container_width=True,
-       
+    label="Download data",
+    data=csv_data,
+    file_name="kelantan_autism_registry.csv",
+    mime="text/csv",
+)
