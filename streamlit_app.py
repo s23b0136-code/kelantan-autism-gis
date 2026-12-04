@@ -1,15 +1,17 @@
+import base64
 import html
 import json
 import math
 import sqlite3
 from datetime import datetime
+
 import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
 
 st.set_page_config(
-    page_title="Kelantan Autism GIS Healthcare Service Management Platform",
-    page_icon="",
+    page_title="KASIP — Kelantan Autism Service Intelligence Platform",
+    page_icon="🧩",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -194,7 +196,7 @@ INITIAL_CENTRES = [
     },
     {
         "centre_name": "Hospital Raja Perempuan Zainab II (Pediatric Rehab)",
-        "category": "Government Specialist Hospital",
+        "category": "Specialist Hospital Rehab",
         "address": "Jalan Hospital, Bandar Kota Bharu, 15586 Kota Bharu, Kelantan",
         "district": "Kota Bharu",
         "lat": 6.1258,
@@ -254,7 +256,7 @@ INITIAL_CENTRES = [
     },
     {
         "centre_name": "Pasir Mas Early Intervention & Therapy Centre",
-        "category": "Government Health Clinic Rehab",
+        "category": "Regional Health Clinic Rehab",
         "address": "Jalan Hospital, Bandar Pasir Mas, 17000 Pasir Mas, Kelantan",
         "district": "Pasir Mas",
         "lat": 6.0436,
@@ -278,7 +280,7 @@ INITIAL_CENTRES = [
     },
     {
         "centre_name": "Tumpat Pediatric Speech & Play Therapy Unit",
-        "category": "Government Health Clinic Rehab",
+        "category": "Regional Health Clinic Rehab",
         "address": "Jalan Kelaboran, 16200 Tumpat, Kelantan",
         "district": "Tumpat",
         "lat": 6.1972,
@@ -314,7 +316,7 @@ INITIAL_CENTRES = [
     },
     {
         "centre_name": "Machang Community Autism & Child Rehab Unit",
-        "category": "Government Hospital Rehab",
+        "category": "District Hospital Rehab",
         "address": "Jalan Pasir Puteh, 18500 Machang, Kelantan",
         "district": "Machang",
         "lat": 5.7688,
@@ -326,7 +328,7 @@ INITIAL_CENTRES = [
     },
     {
         "centre_name": "Tanah Merah Integrated Pediatric Therapy Centre",
-        "category": "Government Hospital Rehab",
+        "category": "District Hospital Rehab",
         "address": "Jalan Hospital, 17500 Tanah Merah, Kelantan",
         "district": "Tanah Merah",
         "lat": 5.8065,
@@ -338,7 +340,7 @@ INITIAL_CENTRES = [
     },
     {
         "centre_name": "Kuala Krai Specialist Child Development Unit",
-        "category": "Government Specialist Hospital",
+        "category": "Specialist Hospital Rehab",
         "address": "Lebuhraya Kuala Krai - Gua Musang, 18000 Kuala Krai, Kelantan",
         "district": "Kuala Krai",
         "lat": 5.5332,
@@ -362,7 +364,7 @@ INITIAL_CENTRES = [
     },
     {
         "centre_name": "Gua Musang Southern Pediatric Rehab Unit",
-        "category": "Government Hospital Rehab",
+        "category": "District Hospital Rehab",
         "address": "Bandar Baru Gua Musang, 18300 Gua Musang, Kelantan",
         "district": "Gua Musang",
         "lat": 4.8855,
@@ -506,6 +508,54 @@ MODULES_4 = [
 ]
 
 
+def _make_puzzle_banner_uri() -> str:
+    """Generates a crisp puzzle-piece header banner SVG data URI for KASIP."""
+    puzzle_colors = [
+        "#E11D48", "#2563EB", "#10B981", "#F59E0B", "#8B5CF6",
+        "#06B6D4", "#EC4899", "#84CC16", "#F97316", "#6366F1",
+    ]
+    pieces = []
+    cols = 14
+    rows = 3
+    w = 960
+    h = 150
+    cell_w = w / cols
+    cell_h = h / rows
+    for r in range(rows):
+        for c in range(cols):
+            color = puzzle_colors[(r * 5 + c * 3) % len(puzzle_colors)]
+            x = c * cell_w + (r % 2) * 8 - 10
+            y = r * cell_h + ((c * 7) % 11) - 8
+            s = 34
+            knob_r = 6.5
+            d = (
+                f"M {x:.1f},{y:.1f} "
+                f"L {x + s*0.35:.1f},{y:.1f} "
+                f"A {knob_r:.1f},{knob_r:.1f} 0 0,1 {x + s*0.65:.1f},{y:.1f} "
+                f"L {x + s:.1f},{y:.1f} "
+                f"L {x + s:.1f},{y + s*0.35:.1f} "
+                f"A {knob_r:.1f},{knob_r:.1f} 0 0,1 {x + s:.1f},{y + s*0.65:.1f} "
+                f"L {x + s:.1f},{y + s:.1f} "
+                f"L {x + s*0.65:.1f},{y + s:.1f} "
+                f"A {knob_r:.1f},{knob_r:.1f} 0 0,0 {x + s*0.35:.1f},{y + s:.1f} "
+                f"L {x:.1f},{y + s:.1f} "
+                f"L {x:.1f},{y + s*0.65:.1f} "
+                f"A {knob_r:.1f},{knob_r:.1f} 0 0,0 {x:.1f},{y + s*0.35:.1f} Z"
+            )
+            pieces.append(f'<path d="{d}" fill="{color}" fill-opacity="0.92" stroke="#FFFFFF" stroke-width="1.5"/>')
+    svg = (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">'
+        f'<rect width="{w}" height="{h}" fill="#FFFFFF"/>'
+        + "".join(pieces)
+        + '</svg>'
+    )
+    b64 = base64.b64encode(svg.encode("utf-8")).decode("ascii")
+    return f"data:image/svg+xml;base64,{b64}"
+
+
+PUZZLE_BANNER_URI = _make_puzzle_banner_uri()
+
+
 def get_conn():
     conn = sqlite3.connect(DB_PATH, check_same_thread=False)
     conn.row_factory = sqlite3.Row
@@ -572,21 +622,18 @@ def build_balanced_106_students_df() -> pd.DataFrame:
         + ["High-Function Autism"] * 35
         + ["Severe Autism"] * 35
     )
-
     services_pool = (
         ["Speech Therapy"] * 28
         + ["ABA Therapy"] * 26
         + ["Occupational Sensory"] * 26
         + ["Early Intervention"] * 26
     )
-
     sample_names = [
         "Aisyah Humaira", "Muhammad Adam", "Nurul Izzah", "Ahmad Danial", "Siti Khadijah",
         "Wan Amirul", "Nik Sofea", "Che Muhammad Hakim", "Tengku Zara", "Muhammad Rayyan",
         "Nur Qistina", "Ahmad Harith", "Putri Damia", "Muhammad Iman", "Nur Aleesya",
     ]
     dates = ["2026-01-15", "2026-02-15", "2026-03-15", "2026-04-15", "2026-05-15", "2026-06-15"]
-
     rows = []
     for i in range(EXPECTED_TOTAL_STUDENTS):
         rec_id = f"KOD-{1000 + i}"
@@ -768,7 +815,6 @@ def init_database():
                 ),
             )
         conn.commit()
-
     conn.close()
 
 
@@ -1402,7 +1448,6 @@ def render_accessibility_donut_chart(
             {"Segment": "Covered by Centre Capacity", "Slots": total_capacity, "Color": "#0F294A"},
             {"Segment": "Unmet Student Demand (Shortage)", "Slots": unmet_demand, "Color": "#DC2626"},
         ]
-
     donut_df = pd.DataFrame(donut_rows)
     domain_labels = donut_df["Segment"].tolist()
     range_colors = donut_df["Color"].tolist()
@@ -1439,314 +1484,359 @@ def render_accessibility_donut_chart(
 
 st.markdown(
     """
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-*, *::before, *::after {
-    box-sizing: border-box;
-}
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
 
-:root, .stApp {
-    --text-color: #000000 !important;
-    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
-    background-color: #F1F5F9 !important;
-    color: #000000 !important;
-}
+        :root, .stApp {
+            --text-color: #000000 !important;
+            font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+            background-color: #F4F2FA !important;
+            color: #000000 !important;
+        }
 
-[data-testid="stVerticalBlockBorderWrapper"] {
-    max-width: 100% !important;
-    background-color: #FFFFFF !important;
-    padding: 16px 18px !important;
-}
+        [data-testid="stVerticalBlockBorderWrapper"] {
+            max-width: 100% !important;
+            background-color: #FFFFFF !important;
+            border-radius: 14px !important;
+        }
 
-.dashboard-chart-card {
-    background: #F8FAFC;
-    border: 1px solid #334155;
-    border-radius: 14px;
-    padding: 24px 24px 22px 24px;
-    margin-bottom: 18px;
-    width: 100%;
-}
+        .kasip-hero-card {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 6px 24px rgba(15, 41, 74, 0.06);
+            margin-bottom: 16px;
+        }
 
-.dashboard-chart-title {
-    font-size: clamp(26px, 2.2vw, 32px);
-    font-weight: 800;
-    color: #000000;
-    line-height: 1.2;
-    margin: 0 0 6px 0;
-}
+        .kasip-hero-banner-img {
+            width: 100%;
+            height: 128px;
+            object-fit: cover;
+            display: block;
+            border-bottom: 1px solid #F1F5F9;
+        }
 
-.dashboard-chart-subtitle {
-    font-size: 14px;
-    font-weight: 500;
-    color: #475569;
-    line-height: 1.4;
-    margin: 0 0 18px 0;
-}
+        .kasip-hero-body {
+            padding: 18px 24px 20px 24px;
+        }
 
-.dashboard-chart-canvas {
-    background: #FFFFFF;
-    border-radius: 10px;
-    padding: 12px 14px;
-    width: 100%;
-    min-height: 416px;
-}
+        .kasip-hero-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
 
-@media (max-width: 900px) {
-    [data-testid="stHorizontalBlock"] {
-        flex-direction: column !important;
-    }
-    [data-testid="column"] {
-        width: 100% !important;
-        flex: 1 1 100% !important;
-    }
-}
+        .kasip-brand-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
 
-header[data-testid="stHeader"] {
-    background-color: #FFFFFF !important;
-    border-bottom: 1px solid #CBD5E1 !important;
-    position: relative !important;
-    overflow: hidden !important;
-}
+        .kasip-brand-title {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            color: #0F172A;
+            line-height: 1.15;
+        }
 
-header[data-testid="stHeader"] > * {
-    position: relative;
-    z-index: 2;
-}
+        .kasip-brand-sub {
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.9px;
+            text-transform: uppercase;
+            color: #64748B;
+            margin-top: 2px;
+        }
 
-header[data-testid="stHeader"]::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    width: calc(100% - 230px);
-    height: 100%;
-    pointer-events: none;
-    z-index: 1;
-    background-color: #FFFFFF;
-    background-repeat: repeat-x;
-    background-position: left top;
-    background-size: auto 100%;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='48' viewBox='0 0 144 48'%3E%3Cpath d='M0,0 H48 V17 A7,7 0 0,0 48,31 V48 H0 Z' fill='%232563EB'/%3E%3Cpath d='M48,0 H96 V17 A7,7 0 0,1 96,31 V48 H48 V31 A7,7 0 0,1 48,17 Z' fill='%23EF4444'/%3E%3Cpath d='M96,0 H144 V48 H96 V31 A7,7 0 0,0 96,17 Z' fill='%23FACC15'/%3E%3C/svg%3E");
-}
+        .kasip-pill-badge {
+            background: #ECFDF5;
+            color: #047857;
+            border: 1px solid #A7F3D0;
+            border-radius: 999px;
+            padding: 4px 12px;
+            font-size: 12px;
+            font-weight: 700;
+        }
 
-[data-testid="stSidebar"] {
-    background-color: #0F294A !important;
-    border-right: 1px solid #1E3A5F !important;
-}
+        .kasip-hero-headline {
+            font-size: 24px;
+            font-weight: 800;
+            color: #0F172A;
+            margin: 12px 0 4px 0;
+            line-height: 1.25;
+        }
 
-[data-testid="stSidebar"] * {
-    color: #F8FAFC !important;
-    opacity: 1 !important;
-}
+        .kasip-hero-tagline {
+            font-size: 14px;
+            color: #475569;
+            margin: 0 0 12px 0;
+        }
 
-.sidebar-brand {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 12px;
-    padding: 14px 12px;
-    margin-bottom: 14px;
-}
+        .kasip-dots-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
 
-.sidebar-section-label {
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    color: #5EEAD4 !important;
-    margin: 14px 0 6px 4px;
-}
+        .kasip-dots {
+            display: flex;
+            gap: 7px;
+            align-items: center;
+        }
 
-[data-testid="stSidebar"] .stButton > button,
-[data-testid="stSidebar"] .stButton > button * {
-    width: 100% !important;
-    text-align: left !important;
-    justify-content: flex-start !important;
-    background-color: rgba(255, 255, 255, 0.06) !important;
-    color: #FFFFFF !important;
-    border: 1px solid rgba(255, 255, 255, 0.16) !important;
-    border-radius: 9px !important;
-    font-size: 13.5px !important;
-    font-weight: 600 !important;
-}
+        .kasip-dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 999px;
+            display: inline-block;
+        }
 
-[data-testid="stSidebar"] .stButton > button[kind="primary"],
-[data-testid="stSidebar"] .stButton > button[kind="primary"] * {
-    background-color: #0D9488 !important;
-    color: #FFFFFF !important;
-    font-weight: 700 !important;
-    border: 1px solid #14B8A6 !important;
-}
+        .kasip-nav-heading {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.1px;
+            text-transform: uppercase;
+            color: #64748B;
+            margin: 6px 0 8px 2px;
+        }
 
-[data-testid="stMain"] h1,
-[data-testid="stMain"] h2,
-[data-testid="stMain"] h3,
-[data-testid="stMain"] h4,
-[data-testid="stMain"] [data-testid="stWidgetLabel"],
-[data-testid="stMain"] [data-testid="stWidgetLabel"] *,
-[data-testid="stMain"] [data-testid="stMetricLabel"],
-[data-testid="stMain"] [data-testid="stMetricLabel"] *,
-[data-testid="stMain"] [data-testid="stMetricValue"],
-[data-testid="stMain"] [data-testid="stMetricValue"] *,
-[data-testid="stMain"] [data-testid="stCaptionContainer"],
-[data-testid="stMain"] [data-testid="stCaptionContainer"] * {
-    color: #000000 !important;
-    opacity: 1 !important;
-}
+        .dashboard-chart-card {
+            background: #F8FAFC;
+            border: 1px solid #334155;
+            border-radius: 14px;
+            padding: 24px 24px 22px 24px;
+            margin-bottom: 18px;
+            width: 100%;
+        }
 
-[data-testid="stMain"] .stButton > button[kind="secondary"],
-[data-testid="stMain"] .stButton > button[kind="secondary"] * {
-    background-color: #FFFFFF !important;
-    color: #000000 !important;
-    border: 1px solid #94A3B8 !important;
-    font-weight: 600 !important;
-    opacity: 1 !important;
-}
+        .dashboard-chart-title {
+            font-size: clamp(24px, 2.1vw, 30px);
+            font-weight: 800;
+            color: #000000;
+            line-height: 1.2;
+            margin: 0 0 6px 0;
+        }
 
-[data-testid="stMain"] .stButton > button[kind="primary"],
-[data-testid="stMain"] .stButton > button[kind="primary"] *,
-[data-testid="stMain"] .stFormSubmitButton > button,
-[data-testid="stMain"] .stFormSubmitButton > button *,
-[data-testid="stMain"] [data-testid="stDownloadButton"] > button,
-[data-testid="stMain"] [data-testid="stDownloadButton"] > button * {
-    background-color: #0F294A !important;
-    color: #FFFFFF !important;
-    border: 1px solid #0F294A !important;
-    font-weight: 600 !important;
-    opacity: 1 !important;
-}
+        .dashboard-chart-subtitle {
+            font-size: 14px;
+            font-weight: 500;
+            color: #475569;
+            line-height: 1.4;
+            margin: 0 0 18px 0;
+        }
 
-[data-testid="stMain"] [data-testid="stVegaLiteChart"],
-[data-testid="stMain"] [data-testid="stVegaLiteChart"] > div {
-    background-color: #FFFFFF !important;
-    border-radius: 8px;
-    width: 100% !important;
-    padding: 0 !important;
-}
+        @media (max-width: 900px) {
+            [data-testid="stHorizontalBlock"] {
+                flex-direction: column !important;
+            }
+            [data-testid="column"] {
+                width: 100% !important;
+                flex: 1 1 100% !important;
+            }
+        }
 
-.gov-header-banner {
-    position: relative;
-    overflow: hidden;
-    background-color: #FFFFFF;
-    border: 1px solid #CBD5E1;
-    border-radius: 12px;
-    padding: 16px 20px;
-    margin-bottom: 14px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-}
+        header[data-testid="stHeader"] {
+            background-color: #FFFFFF !important;
+            border-bottom: 1px solid #E2E8F0 !important;
+        }
 
-.gov-header-banner > div {
-    position: relative;
-    z-index: 2;
-}
+        [data-testid="stSidebar"] {
+            background-color: #0F294A !important;
+            border-right: 1px solid #1E3A5F !important;
+        }
 
-.dark-summary-banner {
-    background: #162438;
-    color: #FFFFFF !important;
-    border-radius: 10px;
-    padding: 13px 16px;
-    margin: 10px 0;
-    font-size: 13.5px;
-    font-weight: 600;
-    line-height: 1.45;
-}
+        [data-testid="stSidebar"] * {
+            color: #F8FAFC !important;
+            opacity: 1 !important;
+        }
 
-.dark-summary-banner * {
-    color: #FFFFFF !important;
-}
+        .sidebar-brand {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 12px;
+            padding: 14px 12px;
+            margin-bottom: 14px;
+        }
 
-.saved-centre-pill {
-    background-color: #E6F4F1;
-    color: #0F766E;
-    border: 1px solid #0F766E;
-    border-radius: 8px;
-    padding: 9px 12px;
-    font-size: 13px;
-    font-weight: 700;
-    text-align: center;
-}
+        .sidebar-section-label {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #5EEAD4 !important;
+            margin: 14px 0 6px 4px;
+        }
 
-.kpi-card {
-    background: #FFFFFF;
-    border: 1px solid #CBD5E1;
-    border-top: 4px solid #0F294A;
-    border-radius: 12px;
-    padding: 16px 18px;
-    max-width: 100%;
-    overflow-wrap: anywhere;
-}
+        [data-testid="stMain"] h1,
+        [data-testid="stMain"] h2,
+        [data-testid="stMain"] h3,
+        [data-testid="stMain"] h4,
+        [data-testid="stMain"] [data-testid="stWidgetLabel"],
+        [data-testid="stMain"] [data-testid="stWidgetLabel"] *,
+        [data-testid="stMain"] [data-testid="stMetricLabel"],
+        [data-testid="stMain"] [data-testid="stMetricLabel"] *,
+        [data-testid="stMain"] [data-testid="stMetricValue"],
+        [data-testid="stMain"] [data-testid="stMetricValue"] *,
+        [data-testid="stMain"] [data-testid="stCaptionContainer"],
+        [data-testid="stMain"] [data-testid="stCaptionContainer"] * {
+            color: #000000 !important;
+            opacity: 1 !important;
+        }
 
-.kpi-card.teal { border-top-color: #0D9488; }
-.kpi-card.lblue { border-top-color: #0284C7; }
-.kpi-title { font-size: 12px; font-weight: 700; text-transform: uppercase; color: #000000; margin-bottom: 6px; }
-.kpi-num { font-size: 30px; font-weight: 800; color: #000000; line-height: 1.1; }
-.kpi-sub { font-size: 12px; color: #334155; font-weight: 600; margin-top: 5px; }
+        [data-testid="stMain"] .stButton > button[kind="secondary"],
+        [data-testid="stMain"] .stButton > button[kind="secondary"] * {
+            background-color: #FFFFFF !important;
+            color: #000000 !important;
+            border: 1px solid #CBD5E1 !important;
+            font-weight: 600 !important;
+            opacity: 1 !important;
+        }
 
-.box6-kpi-card {
-    background: #FFFFFF;
-    border-radius: 10px;
-    padding: 36px 24px;
-    height: 400px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-}
+        [data-testid="stMain"] .stButton > button[kind="primary"],
+        [data-testid="stMain"] .stButton > button[kind="primary"] *,
+        [data-testid="stMain"] .stFormSubmitButton > button,
+        [data-testid="stMain"] .stFormSubmitButton > button *,
+        [data-testid="stMain"] [data-testid="stDownloadButton"] > button,
+        [data-testid="stMain"] [data-testid="stDownloadButton"] > button * {
+            background-color: #0F294A !important;
+            color: #FFFFFF !important;
+            border: 1px solid #0F294A !important;
+            font-weight: 600 !important;
+            opacity: 1 !important;
+        }
 
-.box6-kpi-number {
-    font-size: clamp(54px, 5vw, 72px);
-    font-weight: 800;
-    color: #0F294A;
-    line-height: 1.05;
-    margin-bottom: 14px;
-}
+        [data-testid="stMain"] [data-testid="stVegaLiteChart"],
+        [data-testid="stMain"] [data-testid="stVegaLiteChart"] > div {
+            background-color: #FFFFFF !important;
+            border-radius: 8px;
+            width: 100% !important;
+            padding: 0 !important;
+        }
 
-.box6-kpi-label {
-    font-size: 16px;
-    font-weight: 600;
-    color: #334155;
-    line-height: 1.45;
-}
+        .section-header-banner {
+            background-color: #FFFFFF;
+            border: 1px solid #CBD5E1;
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
 
-.status-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
-.badge-approved { background: #CCFBF1; color: #000000; border: 1px solid #0D9488; }
-.badge-pending { background: #FEF3C7; color: #000000; border: 1px solid #D97706; }
-.badge-rejected { background: #FEE2E2; color: #000000; border: 1px solid #DC2626; }
+        .dark-summary-banner {
+            background: #162438;
+            color: #FFFFFF !important;
+            border-radius: 10px;
+            padding: 13px 16px;
+            margin: 10px 0;
+            font-size: 13.5px;
+            font-weight: 600;
+            line-height: 1.45;
+        }
 
-/* Force PURE BLACK (#000000) on ALL inactive tabs and every child node inside them */
-[data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="false"],
-[data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="false"] *,
-[data-testid="stTabs"] [data-baseweb="tab-list"] button[data-baseweb="tab"][aria-selected="false"],
-[data-testid="stTabs"] [data-baseweb="tab-list"] button[data-baseweb="tab"][aria-selected="false"] * {
-    color: #000000 !important;
-    -webkit-text-fill-color: #000000 !important;
-    opacity: 1 !important;
-    fill: #000000 !important;
-}
+        .dark-summary-banner * {
+            color: #FFFFFF !important;
+        }
 
-/* Active / selected tab in crisp red with underline */
-[data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="true"],
-[data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="true"] *,
-[data-testid="stTabs"] [data-baseweb="tab-list"] button[data-baseweb="tab"][aria-selected="true"],
-[data-testid="stTabs"] [data-baseweb="tab-list"] button[data-baseweb="tab"][aria-selected="true"] * {
-    color: #DC2626 !important;
-    -webkit-text-fill-color: #DC2626 !important;
-    opacity: 1 !important;
-}
+        .saved-centre-pill {
+            background-color: #E6F4F1;
+            color: #0F766E;
+            border: 1px solid #0F766E;
+            border-radius: 8px;
+            padding: 9px 12px;
+            font-size: 13px;
+            font-weight: 700;
+            text-align: center;
+        }
 
-[data-testid="stTabs"] [data-baseweb="tab-highlight"] {
-    background-color: #DC2626 !important;
-}
-</style>
-""",
+        .kpi-card {
+            background: #FFFFFF;
+            border: 1px solid #CBD5E1;
+            border-top: 4px solid #0F294A;
+            border-radius: 12px;
+            padding: 16px 18px;
+            max-width: 100%;
+            overflow-wrap: anywhere;
+        }
+
+        .kpi-card.teal { border-top-color: #0D9488; }
+        .kpi-card.lblue { border-top-color: #0284C7; }
+        .kpi-title { font-size: 12px; font-weight: 700; text-transform: uppercase; color: #000000; margin-bottom: 6px; }
+        .kpi-num { font-size: 30px; font-weight: 800; color: #000000; line-height: 1.1; }
+        .kpi-sub { font-size: 12px; color: #334155; font-weight: 600; margin-top: 5px; }
+
+        .box6-kpi-card {
+            background: #FFFFFF;
+            border-radius: 10px;
+            padding: 36px 24px;
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .box6-kpi-number {
+            font-size: clamp(54px, 5vw, 72px);
+            font-weight: 800;
+            color: #0F294A;
+            line-height: 1.05;
+            margin-bottom: 14px;
+        }
+
+        .box6-kpi-label {
+            font-size: 16px;
+            font-weight: 600;
+            color: #334155;
+            line-height: 1.45;
+        }
+
+        .status-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+        .badge-approved { background: #CCFBF1; color: #000000; border: 1px solid #0D9488; }
+        .badge-pending { background: #FEF3C7; color: #000000; border: 1px solid #D97706; }
+        .badge-rejected { background: #FEE2E2; color: #000000; border: 1px solid #DC2626; }
+
+        /* Force PURE BLACK (#000000) on ALL inactive tabs and every child node inside them */
+        [data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="false"],
+        [data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="false"] *,
+        [data-testid="stTabs"] [data-baseweb="tab-list"] button[data-baseweb="tab"][aria-selected="false"],
+        [data-testid="stTabs"] [data-baseweb="tab-list"] button[data-baseweb="tab"][aria-selected="false"] * {
+            color: #000000 !important;
+            -webkit-text-fill-color: #000000 !important;
+            opacity: 1 !important;
+            fill: #000000 !important;
+        }
+
+        /* Active / selected tab in crisp red with underline */
+        [data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="true"],
+        [data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="true"] *,
+        [data-testid="stTabs"] [data-baseweb="tab-list"] button[data-baseweb="tab"][aria-selected="true"],
+        [data-testid="stTabs"] [data-baseweb="tab-list"] button[data-baseweb="tab"][aria-selected="true"] * {
+            color: #DC2626 !important;
+            -webkit-text-fill-color: #DC2626 !important;
+            opacity: 1 !important;
+        }
+
+        [data-testid="stTabs"] [data-baseweb="tab-highlight"] {
+            background-color: #DC2626 !important;
+        }
+    </style>
+    """,
     unsafe_allow_html=True,
 )
+
 
 if "active_page" not in st.session_state:
     st.session_state["active_page"] = "Admin Dashboard"
@@ -1794,14 +1884,75 @@ def navigate_to(page_name: str, role_hint: str | None = None):
         st.session_state["user_role"] = role_hint
 
 
+def render_kasip_top_banner():
+    """Renders the KASIP puzzle hero header and 2-portal navigation switcher (Admin & Parent Portal only)."""
+    st.markdown(
+        f"""
+        <div class="kasip-hero-card">
+            <img class="kasip-hero-banner-img" src="{PUZZLE_BANNER_URI}" alt="KASIP Puzzle Banner" />
+            <div class="kasip-hero-body">
+                <div class="kasip-hero-top">
+                    <div class="kasip-brand-row">
+                        <span style="font-size:22px;">🧩</span>
+                        <div>
+                            <div class="kasip-brand-title">KASIP</div>
+                            <div class="kasip-brand-sub">KELANTAN AUTISM SERVICE INTELLIGENCE PLATFORM</div>
+                        </div>
+                    </div>
+                    <span class="kasip-pill-badge">FYP Prototype</span>
+                </div>
+                <div class="kasip-hero-headline">Every Piece Matters</div>
+                <div class="kasip-hero-tagline">Connecting families, services and communities across Kelantan.</div>
+                <div class="kasip-dots-row">
+                    <div class="kasip-dots">
+                        <span class="kasip-dot" style="background:#F59E0B;"></span>
+                        <span class="kasip-dot" style="background:#EF4444;"></span>
+                        <span class="kasip-dot" style="background:#10B981;"></span>
+                        <span class="kasip-dot" style="background:#3B82F6;"></span>
+                        <span class="kasip-dot" style="background:#8B5CF6;"></span>
+                    </div>
+                    <div class="kasip-dots">
+                        <span class="kasip-dot" style="background:#6366F1;width:9px;height:9px;"></span>
+                        <span class="kasip-dot" style="background:#6366F1;width:9px;height:9px;"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    st.markdown('<div class="kasip-nav-heading">DASHBOARD NAVIGATION</div>', unsafe_allow_html=True)
+    is_parent_portal = (st.session_state["user_role"] == "Parent / Guardian")
+    n_col1, n_col2 = st.columns(2, gap="medium")
+    with n_col1:
+        if st.button(
+            "⊞  Admin",
+            key="top_switch_admin",
+            type="primary" if not is_parent_portal else "secondary",
+            use_container_width=True,
+        ):
+            navigate_to("Admin Dashboard", "Administrator")
+            st.rerun()
+    with n_col2:
+        if st.button(
+            "👥  Parent Portal",
+            key="top_switch_parent",
+            type="primary" if is_parent_portal else "secondary",
+            use_container_width=True,
+        ):
+            navigate_to("Parents Dashboard", "Parent / Guardian")
+            st.rerun()
+    st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
+
+
 with st.sidebar:
     st.markdown(
         f"""
         <div class="sidebar-brand">
-            <div style="font-size:15px;font-weight:800;line-height:1.25;color:#FFFFFF;">Kelantan Autism GIS Portal</div>
-            <div style="font-size:11.5px;color:#99F6E4;font-weight:600;margin-top:2px;">Healthcare Service Management</div>
+            <div style="font-size:15px;font-weight:800;line-height:1.25;color:#FFFFFF;">KASIP — Kelantan Autism GIS</div>
+            <div style="font-size:11.5px;color:#99F6E4;font-weight:600;margin-top:2px;">Service Intelligence Platform</div>
             <div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.14);font-size:11.5px;color:#FFFFFF;">
-                Active Role: <strong>{html.escape(st.session_state['user_role'])}</strong>
+                Active Portal: <strong>{html.escape(st.session_state['user_role'])}</strong>
             </div>
         </div>
         """,
@@ -1845,14 +1996,14 @@ with st.sidebar:
         st.session_state["logged_out"] = True
         st.rerun()
 
-
 if st.session_state["logged_out"]:
+    render_kasip_top_banner()
     st.markdown(
         """
-        <div class="gov-header-banner">
+        <div class="section-header-banner">
             <div>
-                <div style="font-size:20px;font-weight:800;color:#000000;">Kelantan Autism GIS Session Signed Out</div>
-                <div style="font-size:13px;color:#334155;">Select a portal role below to sign back into the Kelantan Healthcare GIS Management System.</div>
+                <div style="font-size:20px;font-weight:800;color:#000000;">KASIP Session Signed Out</div>
+                <div style="font-size:13px;color:#334155;">Select Admin or Parent Portal below to sign back into the platform.</div>
             </div>
         </div>
         """,
@@ -1861,16 +2012,16 @@ if st.session_state["logged_out"]:
     c1, c2 = st.columns(2, gap="large")
     with c1:
         with st.container(border=True):
-            st.subheader("Administrator Portal Sign-In")
+            st.subheader("Admin Portal Sign-In")
             st.write("Manage student registries, verify parent registration submissions, update autism centres, and analyze district accessibility gaps.")
-            if st.button("Sign In as Administrator", type="primary", use_container_width=True):
+            if st.button("Sign In to Admin Portal", type="primary", use_container_width=True):
                 navigate_to("Admin Dashboard", "Administrator")
                 st.rerun()
     with c2:
         with st.container(border=True):
-            st.subheader("Parents & Guardian Portal Sign-In")
+            st.subheader("Parent Portal Sign-In")
             st.write("Register your child, automatically locate the 3 most suitable autism centres on the Kelantan GIS map, and access interactive flipbook guides.")
-            if st.button("Sign In as Parent / Guardian", type="primary", use_container_width=True):
+            if st.button("Sign In to Parent Portal", type="primary", use_container_width=True):
                 navigate_to("Parents Dashboard", "Parent / Guardian")
                 st.rerun()
     st.stop()
@@ -2207,12 +2358,13 @@ if (ctx.focused_rank && centreMarkers[ctx.focused_rank]) {{
     components.html(html_code, height=map_height, scrolling=False)
 
 
+render_kasip_top_banner()
+
 students_df = load_students_df()
 centres_df = load_centres_df()
 regs_df = load_registrations_df()
 access_df = compute_district_accessibility(students_df, centres_df)
 therapy_dist_df = build_therapy_demand_by_district(students_df)
-
 active_page = st.session_state["active_page"]
 
 if active_page == "Admin Dashboard":
@@ -2223,10 +2375,10 @@ if active_page == "Admin Dashboard":
 
     st.markdown(
         """
-        <div class="gov-header-banner">
+        <div class="section-header-banner">
             <div>
-                <div style="font-size:21px;font-weight:800;color:#000000;">Executive Healthcare GIS Analytics Dashboard</div>
-                <div style="font-size:13px;color:#334155;">State of Kelantan, Malaysia Real-Time Student Registry &amp; Autism Service Centre Intelligence</div>
+                <div style="font-size:21px;font-weight:800;color:#000000;">KASIP Service Intelligence Dashboard</div>
+                <div style="font-size:13px;color:#334155;">Kelantan Real-Time Student Registry &amp; Autism Service Centre Intelligence</div>
             </div>
             <div style="background:#E0F2FE;color:#000000;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;border:1px solid #0284C7;">
                 10 Kelantan Districts Monitored
@@ -2255,7 +2407,7 @@ if active_page == "Admin Dashboard":
         )
     with k4:
         st.markdown(
-            f'<div class="kpi-card teal"><div class="kpi-title">Total Districts Covered</div><div class="kpi-num">{districts_covered} / 10</div><div class="kpi-sub">Kelantan State Districts</div></div>',
+            f'<div class="kpi-card teal"><div class="kpi-title">Total Districts Covered</div><div class="kpi-num">{districts_covered} / 10</div><div class="kpi-sub">Kelantan Districts</div></div>',
             unsafe_allow_html=True,
         )
 
@@ -2413,7 +2565,7 @@ if active_page == "Admin Dashboard":
 elif active_page == "Student Registry":
     st.markdown(
         """
-        <div class="gov-header-banner">
+        <div class="section-header-banner">
             <div>
                 <div style="font-size:21px;font-weight:800;color:#000000;">Student Registry Management</div>
                 <div style="font-size:13px;color:#334155;">Search, filter, inspect, add, edit, and delete registered autism student records.</div>
@@ -2610,7 +2762,7 @@ elif active_page == "Student Registry":
 elif active_page == "Student Registration Records":
     st.markdown(
         """
-        <div class="gov-header-banner">
+        <div class="section-header-banner">
             <div>
                 <div style="font-size:21px;font-weight:800;color:#000000;">Parent Registration Submissions &amp; Verification</div>
                 <div style="font-size:13px;color:#334155;">Review parent-submitted child profiles, contact details, therapy requirements, and approve or reject placements.</div>
@@ -2722,7 +2874,7 @@ elif active_page == "Student Registration Records":
 elif active_page == "GIS Accessibility Map":
     st.markdown(
         """
-        <div class="gov-header-banner">
+        <div class="section-header-banner">
             <div>
                 <div style="font-size:21px;font-weight:800;color:#000000;">Kelantan District GIS Accessibility Choropleth Map</div>
                 <div style="font-size:13px;color:#334155;">District-level boundary choropleth across all 10 Kelantan districts with live autism service centre markers.</div>
@@ -2763,7 +2915,7 @@ elif active_page == "GIS Accessibility Map":
 elif active_page == "Autism Centre Management":
     st.markdown(
         """
-        <div class="gov-header-banner">
+        <div class="section-header-banner">
             <div>
                 <div style="font-size:21px;font-weight:800;color:#000000;">Autism Service Centre Management</div>
                 <div style="font-size:13px;color:#334155;">Add, edit, and remove autism therapy centres. All updates immediately reflect on the Kelantan GIS Map and recommendation engine.</div>
@@ -2801,9 +2953,9 @@ elif active_page == "Autism Centre Management":
                 r1a, r1b, r1c = st.columns(3)
                 cname = r1a.text_input("Centre Name", placeholder="e.g., Machang Pediatric Therapy Clinic")
                 ccat = r1b.selectbox("Centre Category", [
-                    "Government Specialist Hospital",
-                    "Government Hospital Rehab",
-                    "Government Health Clinic Rehab",
+                    "Specialist Hospital Rehab",
+                    "District Hospital Rehab",
+                    "Regional Health Clinic Rehab",
                     "University Teaching Hospital",
                     "NGO Special Education & Therapy",
                     "Community-Based Rehabilitation (PDK)",
@@ -2865,7 +3017,6 @@ elif active_page == "Autism Centre Management":
                     e_caddr = ec4.text_input("Full Address", value=crow["address"])
                     e_clat = ec5.number_input("Latitude", min_value=4.50, max_value=6.30, value=float(crow["lat"]), format="%.5f")
                     e_clon = ec6.number_input("Longitude", min_value=101.40, max_value=102.60, value=float(crow["lon"]), format="%.5f")
-
                     ec7, ec8, ec9 = st.columns([1.2, 1.8, 1])
                     e_ccontact = ec7.text_input("Contact Number", value=crow["contact"])
                     cur_serv_list = [s.strip() for s in str(crow["services"]).split(",") if s.strip() in THERAPY_SERVICES]
@@ -2878,8 +3029,7 @@ elif active_page == "Autism Centre Management":
                         conn.execute(
                             """
                             UPDATE autism_centres
-                            SET centre_name=?, category=?, address=?, district=?, lat=?, lon=?,
-                                contact=?, services=?, hours=?, capacity=?
+                            SET centre_name=?, category=?, address=?, district=?, lat=?, lon=?, contact=?, services=?, hours=?, capacity=?
                             WHERE id=?
                             """,
                             (
@@ -2914,7 +3064,7 @@ elif active_page == "Autism Centre Management":
 elif active_page == "Accessibility Analytics":
     st.markdown(
         """
-        <div class="gov-header-banner">
+        <div class="section-header-banner">
             <div>
                 <div style="font-size:21px;font-weight:800;color:#000000;">Autism Service Accessibility Analysis</div>
                 <div style="font-size:13px;color:#334155;">Interactive district-level spatial capacity evaluation comparing registered autism students against autism service centre slot capacity across Kelantan.</div>
@@ -2926,6 +3076,7 @@ elif active_page == "Accessibility Analytics":
         """,
         unsafe_allow_html=True,
     )
+
     critical_df = access_df[access_df["level"] == "Red"]
     moderate_df = access_df[access_df["level"] == "Yellow"]
     good_df = access_df[access_df["level"] == "Green"]
@@ -2948,6 +3099,7 @@ elif active_page == "Accessibility Analytics":
         )
 
     st.markdown("<div style='height:12px;'></div>", unsafe_allow_html=True)
+
     with st.container(border=True):
         sel_top_l, sel_top_r = st.columns([1.4, 2.6], vertical_alignment="center")
         with sel_top_l:
@@ -2992,6 +3144,7 @@ elif active_page == "Accessibility Analytics":
         coverage_pct = 100.0
     else:
         coverage_pct = 0.0
+
     utilization_pct = round((d_students / d_capacity) * 100.0, 1) if d_capacity > 0 else 0.0
     surplus_or_deficit = d_capacity - d_students
 
@@ -3044,7 +3197,6 @@ elif active_page == "Accessibility Analytics":
                 level=d_level,
                 height=285,
             )
-
     with analysis_col:
         with st.container(border=True):
             hdr_l, hdr_r = st.columns([2.2, 1.2], vertical_alignment="center")
@@ -3188,7 +3340,7 @@ elif active_page == "Accessibility Analytics":
 elif active_page == "Parents Dashboard":
     st.markdown(
         """
-        <div class="gov-header-banner">
+        <div class="section-header-banner">
             <div>
                 <div style="font-size:21px;font-weight:800;color:#000000;">Parents &amp; Guardian Support Portal</div>
                 <div style="font-size:13px;color:#334155;">Register your child, locate the 3 most suitable autism centres in Kelantan, track application status, and explore home learning modules.</div>
@@ -3244,7 +3396,7 @@ elif active_page == "Parents Dashboard":
 elif active_page == "Child Registration":
     st.markdown(
         """
-        <div class="gov-header-banner">
+        <div class="section-header-banner">
             <div>
                 <div style="font-size:21px;font-weight:800;color:#000000;">Child Registration &amp; Automatic GIS Centre Matching</div>
                 <div style="font-size:13px;color:#334155;">Complete your child's registration below. Upon submission, the system will save your record and zoom to your home on the Kelantan GIS map with your top 3 recommended centres.</div>
@@ -3283,6 +3435,7 @@ elif active_page == "Child Registration":
                     errors.append("Parent's name is required.")
                 if not parent_contact.strip() or len(parent_contact.strip()) < 8:
                     errors.append("Please enter a valid parent contact number.")
+
                 if errors:
                     for err in errors:
                         st.error(err)
@@ -3291,6 +3444,7 @@ elif active_page == "Child Registration":
                 else:
                     home_lat, home_lon = estimate_home_coordinates(district_in, res_address)
                     top3 = compute_top_3_centres(home_lat, home_lon, req_services, centres_df)
+
                     conn = get_conn()
                     cur = conn.cursor()
                     cur.execute("SELECT COUNT(*) FROM parent_registrations")
@@ -3347,7 +3501,7 @@ elif active_page == "Find Suitable Centres":
 
     st.markdown(
         f"""
-        <div class="gov-header-banner">
+        <div class="section-header-banner">
             <div>
                 <div style="font-size:21px;font-weight:800;color:#000000;">Kelantan GIS Spatial Centre Recommendation</div>
                 <div style="font-size:13px;color:#334155;">
@@ -3391,7 +3545,6 @@ elif active_page == "Find Suitable Centres":
                     "matching score based on therapy availability, distance from home, and centre slot "
                     "capacity - not a clinical or medical assessment."
                 )
-
         with cards_col:
             st.subheader("Top 3 Recommended Centres")
             rank_badge_colors = {1: "#0D9488", 2: "#0284C7", 3: "#0F294A"}
@@ -3447,7 +3600,7 @@ elif active_page == "Find Suitable Centres":
 elif active_page == "Learning Modules":
     st.markdown(
         """
-        <div class="gov-header-banner">
+        <div class="section-header-banner">
             <div>
                 <div style="font-size:21px;font-weight:800;color:#000000;">Parents Learning Interactive Flipbooks</div>
                 <div style="font-size:13px;color:#334155;">Click any module cover to open its interactive page-turning flipbook guide for home routine support.</div>
@@ -3490,11 +3643,9 @@ elif active_page == "Learning Modules":
         p_key = f"fb_page_{mod['key']}"
         cur_p = st.session_state[p_key]
         total_p = len(mod["pages"]) + 1
-
         if st.button("Back to All 4 Module Covers", type="secondary"):
             st.session_state["open_flipbook_key"] = None
             st.rerun()
-
         with st.container(border=True):
             if cur_p == 0:
                 page_title = f"Cover Page - {mod['title']}"
@@ -3507,7 +3658,6 @@ elif active_page == "Learning Modules":
                 page_sub = f"{mod['code']} - {mod['title']}"
                 page_body = summary
                 page_bullets = steps
-
             bullets_html = "<br>".join(html.escape(line) for line in page_bullets.split("\n"))
             flipbook_visual = f"""<!DOCTYPE html>
 <html>
@@ -3550,7 +3700,6 @@ body {{ margin:0; padding:4px; font-family: 'Inter', 'Segoe UI', Arial, sans-ser
 </body>
 </html>"""
             components.html(flipbook_visual, height=295, scrolling=False)
-
             nav_l, nav_m, nav_r = st.columns([1, 1.5, 1])
             if nav_l.button("Previous Page", disabled=(cur_p == 0), type="secondary", use_container_width=True):
                 st.session_state[p_key] = cur_p - 1
@@ -3566,7 +3715,7 @@ body {{ margin:0; padding:4px; font-family: 'Inter', 'Segoe UI', Arial, sans-ser
 elif active_page == "Registration History":
     st.markdown(
         """
-        <div class="gov-header-banner">
+        <div class="section-header-banner">
             <div>
                 <div style="font-size:21px;font-weight:800;color:#000000;">Parent Registration History &amp; Status Tracking</div>
                 <div style="font-size:13px;color:#334155;">Track whether your child's registration is Pending, Approved, or Rejected and review your selected autism centre.</div>
@@ -3625,10 +3774,10 @@ elif active_page == "Registration History":
 elif active_page == "Settings":
     st.markdown(
         """
-        <div class="gov-header-banner">
+        <div class="section-header-banner">
             <div>
                 <div style="font-size:21px;font-weight:800;color:#000000;">System Settings &amp; Database Maintenance</div>
-                <div style="font-size:13px;color:#334155;">Manage user portal permissions and export backups.</div>
+                <div style="font-size:13px;color:#334155;">Manage portal access and export backups.</div>
             </div>
         </div>
         """,
@@ -3670,5 +3819,4 @@ elif active_page == "Settings":
             file_name="kelantan_parent_registrations.csv",
             mime="text/csv",
             use_container_width=True,
-        )
-        
+       
