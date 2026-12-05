@@ -1,8 +1,8 @@
+from datetime import datetime
 import html
 import json
 import math
 import sqlite3
-from datetime import datetime
 import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
@@ -765,7 +765,6 @@ def init_database():
                 ),
             )
         conn.commit()
-
     conn.close()
 
 
@@ -877,9 +876,8 @@ def compute_top_3_centres(
         cap_score = min(1.0, cap / 45.0)
         raw_score = (0.55 * service_ratio + 0.35 * dist_score + 0.10 * cap_score) * 100.0
         suitability_pct = min(99, max(45, int(round(raw_score))))
-        matched_joined = ", ".join(matched_services)
         match_txt = (
-            f"Matches {matched_joined}"
+            f"Matches {', '.join(matched_services)}"
             if matched_services
             else "General developmental & referral support"
         )
@@ -1195,7 +1193,6 @@ def render_diagnosis_donut_with_legend(diag_counts_df: pd.DataFrame, height: int
                 rows.append({"category": cat, "count": cnt})
     else:
         rows = [{"category": cat, "count": 0} for cat in ordered_cats]
-
     df_d = pd.DataFrame(rows)
     total_students = int(df_d["count"].sum())
     legend_labels = []
@@ -1206,7 +1203,6 @@ def render_diagnosis_donut_with_legend(diag_counts_df: pd.DataFrame, height: int
         legend_labels.append(f"{c_name}: {c_val} ({pct:.1f}%)")
     df_d["legend_label"] = legend_labels
     color_range = [palette.get(c, "#64748B") for c in df_d["category"]]
-
     spec = {
         "width": "container",
         "height": height,
@@ -1404,11 +1400,9 @@ def render_accessibility_donut_chart(
             {"Segment": "Covered by Centre Capacity", "Slots": total_capacity, "Color": "#0F294A"},
             {"Segment": "Unmet Student Demand (Shortage)", "Slots": unmet_demand, "Color": "#DC2626"},
         ]
-
     donut_df = pd.DataFrame(donut_rows)
     domain_labels = donut_df["Segment"].tolist()
     range_colors = donut_df["Color"].tolist()
-
     spec = {
         "width": "container",
         "background": "#FFFFFF",
@@ -1444,18 +1438,26 @@ st.markdown(
     """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
 *, *::before, *::after {
     box-sizing: border-box;
 }
+
 :root, .stApp {
     --text-color: #000000 !important;
     font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
     background-color: #F1F5F9 !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='140' viewBox='0 0 260 140'%3E%3Cg opacity='0.22'%3E%3Cg transform='translate(18,16) rotate(-14)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%230EA5E9'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%230EA5E9'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%230EA5E9'/%3E%3C/g%3E%3Cg transform='translate(74,42) rotate(12)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23EC4899'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%23EC4899'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23EC4899'/%3E%3C/g%3E%3Cg transform='translate(132,18) rotate(-8)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23F97316'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%23F97316'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23F97316'/%3E%3C/g%3E%3Cg transform='translate(188,52) rotate(18)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%2384CC16'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%2384CC16'/%3E%3Ccircle cx='0' cy='9' r='3.2' fill='%2384CC16'/%3E%3C/g%3E%3Cg transform='translate(42,88) rotate(-18)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23FACC15'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23FACC15'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%23FACC15'/%3E%3C/g%3E%3Cg transform='translate(115,96) rotate(9)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23A855F7'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%23A855F7'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23A855F7'/%3E%3C/g%3E%3Cg transform='translate(212,92) rotate(-11)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%2310B981'/%3E%3Ccircle cx='0' cy='9' r='3.2' fill='%2310B981'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%2310B981'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") !important;
+    background-repeat: repeat !important;
+    background-size: 260px 140px !important;
     color: #000000 !important;
 }
+
 [data-testid="stMain"] .block-container {
     background: transparent !important;
 }
+
+/* Solid white card surfaces */
 [data-testid="stVerticalBlockBorderWrapper"] {
     max-width: 100% !important;
     background-color: #FFFFFF !important;
@@ -1465,6 +1467,7 @@ st.markdown(
     box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04) !important;
     margin-bottom: 14px !important;
 }
+
 .inspect-section-header {
     display: flex;
     align-items: center;
@@ -1484,6 +1487,7 @@ st.markdown(
     letter-spacing: -0.3px;
     margin: 0;
 }
+
 .dashboard-chart-card {
     background: #F8FAFC;
     border: 1px solid #334155;
@@ -1506,6 +1510,43 @@ st.markdown(
     line-height: 1.4;
     margin: 0 0 18px 0;
 }
+.dashboard-chart-canvas {
+    background: #FFFFFF;
+    border-radius: 10px;
+    padding: 12px 14px;
+    width: 100%;
+    min-height: 416px;
+}
+
+/* Top Header Border */
+header[data-testid="stHeader"] {
+    background-color: #FFFFFF !important;
+    border-bottom: 1px solid #CBD5E1 !important;
+    position: relative !important;
+    overflow: hidden !important;
+}
+header[data-testid="stHeader"] > * {
+    position: relative;
+    z-index: 2;
+}
+header[data-testid="stHeader"]::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: calc(100% - 230px);
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+    background-color: #FFFFFF;
+    background-repeat: repeat-x;
+    background-position: left center;
+    background-size: auto 100%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='52' viewBox='0 0 260 52'%3E%3Cg transform='translate(14,8) rotate(-14)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%230EA5E9'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%230EA5E9'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%230EA5E9'/%3E%3C/g%3E%3Cg transform='translate(48,4) rotate(12)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23EC4899'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%23EC4899'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23EC4899'/%3E%3C/g%3E%3Cg transform='translate(84,14) rotate(-8)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23F97316'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%23F97316'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23F97316'/%3E%3C/g%3E%3Cg transform='translate(122,5) rotate(18)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%2384CC16'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%2384CC16'/%3E%3Ccircle cx='0' cy='9' r='3.2' fill='%2384CC16'/%3E%3C/g%3E%3Cg transform='translate(160,12) rotate(-18)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23FACC15'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23FACC15'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%23FACC15'/%3E%3C/g%3E%3Cg transform='translate(198,6) rotate(9)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23A855F7'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%23A855F7'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23A855F7'/%3E%3C/g%3E%3Cg transform='translate(232,15) rotate(-11)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%2310B981'/%3E%3Ccircle cx='0' cy='9' r='3.2' fill='%2310B981'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%2310B981'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Sidebar */
 [data-testid="stSidebar"] {
     background-color: #0F294A !important;
     border-right: 1px solid #1E3A5F !important;
@@ -1529,6 +1570,216 @@ st.markdown(
     color: #5EEAD4 !important;
     margin: 14px 0 6px 4px;
 }
+
+/* =========================================================
+   UNIFIED HIGH-VISIBILITY BUTTON STYLING (ALL PORTALS)
+   ========================================================= */
+[data-testid="stSidebar"] .stButton > button {
+    width: 100% !important;
+    text-align: left !important;
+    justify-content: flex-start !important;
+    background-color: #1E3A5F !important;
+    color: #FFFFFF !important;
+    border: 1.5px solid #60A5FA !important;
+    border-radius: 8px !important;
+    font-size: 14.5px !important;
+    font-weight: 700 !important;
+    padding: 10px 14px !important;
+    min-height: 42px !important;
+    line-height: 1.3 !important;
+    opacity: 1 !important;
+    transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease !important;
+}
+[data-testid="stSidebar"] .stButton > button *,
+[data-testid="stSidebar"] .stButton > button p,
+[data-testid="stSidebar"] .stButton > button span,
+[data-testid="stSidebar"] .stButton > button div {
+    color: #FFFFFF !important;
+    font-size: 14.5px !important;
+    font-weight: 700 !important;
+    opacity: 1 !important;
+}
+[data-testid="stSidebar"] .stButton > button:hover:not(:disabled) {
+    background-color: #2563EB !important;
+    border-color: #FFFFFF !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25) !important;
+}
+[data-testid="stSidebar"] .stButton > button[kind="primary"] {
+    background-color: #0D9488 !important;
+    color: #FFFFFF !important;
+    border: 1.5px solid #99F6E4 !important;
+    font-weight: 700 !important;
+}
+[data-testid="stSidebar"] .stButton > button[kind="primary"]:hover:not(:disabled) {
+    background-color: #0F766E !important;
+    border-color: #FFFFFF !important;
+}
+
+/* Main Content Headings & Labels */
+[data-testid="stMain"] h1,
+[data-testid="stMain"] h2,
+[data-testid="stMain"] h3,
+[data-testid="stMain"] h4,
+[data-testid="stMain"] [data-testid="stWidgetLabel"],
+[data-testid="stMain"] [data-testid="stWidgetLabel"] *,
+[data-testid="stMain"] [data-testid="stMetricLabel"],
+[data-testid="stMain"] [data-testid="stMetricLabel"] *,
+[data-testid="stMain"] [data-testid="stMetricValue"],
+[data-testid="stMain"] [data-testid="stMetricValue"] *,
+[data-testid="stMain"] [data-testid="stCaptionContainer"],
+[data-testid="stMain"] [data-testid="stCaptionContainer"] * {
+    color: #000000 !important;
+    opacity: 1 !important;
+}
+
+/* Base Main Buttons, Form Submit Buttons & Download Buttons */
+[data-testid="stMain"] .stButton > button,
+[data-testid="stMain"] .stFormSubmitButton > button,
+[data-testid="stMain"] [data-testid="stDownloadButton"] > button {
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    padding: 11px 16px !important;
+    min-height: 44px !important;
+    border-radius: 8px !important;
+    line-height: 1.3 !important;
+    opacity: 1 !important;
+    cursor: pointer !important;
+    transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease !important;
+}
+[data-testid="stMain"] .stButton > button *,
+[data-testid="stMain"] .stFormSubmitButton > button *,
+[data-testid="stMain"] [data-testid="stDownloadButton"] > button * {
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    line-height: 1.3 !important;
+    opacity: 1 !important;
+}
+
+/* Secondary Buttons: Solid Light Surface + Dark High-Contrast Text + Strong Border */
+[data-testid="stMain"] .stButton > button[kind="secondary"] {
+    background-color: #E2E8F0 !important;
+    color: #0F172A !important;
+    border: 1.5px solid #334155 !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12) !important;
+}
+[data-testid="stMain"] .stButton > button[kind="secondary"] * {
+    color: #0F172A !important;
+}
+[data-testid="stMain"] .stButton > button[kind="secondary"]:hover:not(:disabled) {
+    background-color: #CBD5E1 !important;
+    color: #000000 !important;
+    border-color: #0F172A !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18) !important;
+}
+[data-testid="stMain"] .stButton > button[kind="secondary"]:hover:not(:disabled) * {
+    color: #000000 !important;
+}
+
+/* Primary Buttons & Download Buttons: Solid Navy (#0F294A) + White Text */
+[data-testid="stMain"] .stButton > button[kind="primary"],
+[data-testid="stMain"] .stFormSubmitButton > button,
+[data-testid="stMain"] [data-testid="stDownloadButton"] > button {
+    background-color: #0F294A !important;
+    color: #FFFFFF !important;
+    border: 1.5px solid #0F294A !important;
+    box-shadow: 0 2px 5px rgba(15, 41, 74, 0.22) !important;
+}
+[data-testid="stMain"] .stButton > button[kind="primary"] *,
+[data-testid="stMain"] .stFormSubmitButton > button *,
+[data-testid="stMain"] [data-testid="stDownloadButton"] > button * {
+    color: #FFFFFF !important;
+}
+[data-testid="stMain"] .stButton > button[kind="primary"]:hover:not(:disabled),
+[data-testid="stMain"] .stFormSubmitButton > button:hover:not(:disabled),
+[data-testid="stMain"] [data-testid="stDownloadButton"] > button:hover:not(:disabled) {
+    background-color: #1E40AF !important;
+    border-color: #1E3A8A !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 4px 12px rgba(30, 64, 175, 0.3) !important;
+}
+
+/* Semantic Action Buttons: Add (#2563EB), Edit (#16A34A), Delete (#DC2626) */
+.btn-action-add [data-testid="stFormSubmitButton"] > button,
+.btn-action-add .stButton > button {
+    background-color: #2563EB !important;
+    color: #FFFFFF !important;
+    border: 1.5px solid #1D4ED8 !important;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28) !important;
+}
+.btn-action-add [data-testid="stFormSubmitButton"] > button *,
+.btn-action-add .stButton > button * {
+    color: #FFFFFF !important;
+}
+.btn-action-add [data-testid="stFormSubmitButton"] > button:hover:not(:disabled),
+.btn-action-add .stButton > button:hover:not(:disabled) {
+    background-color: #1D4ED8 !important;
+    border-color: #1E3A8A !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 4px 12px rgba(29, 78, 216, 0.38) !important;
+}
+
+.btn-action-edit [data-testid="stFormSubmitButton"] > button,
+.btn-action-edit .stButton > button {
+    background-color: #16A34A !important;
+    color: #FFFFFF !important;
+    border: 1.5px solid #15803D !important;
+    box-shadow: 0 2px 6px rgba(22, 163, 74, 0.28) !important;
+}
+.btn-action-edit [data-testid="stFormSubmitButton"] > button *,
+.btn-action-edit .stButton > button * {
+    color: #FFFFFF !important;
+}
+.btn-action-edit [data-testid="stFormSubmitButton"] > button:hover:not(:disabled),
+.btn-action-edit .stButton > button:hover:not(:disabled) {
+    background-color: #15803D !important;
+    border-color: #166534 !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 4px 12px rgba(21, 128, 61, 0.38) !important;
+}
+
+.btn-action-delete .stButton > button,
+.btn-action-delete [data-testid="stFormSubmitButton"] > button {
+    background-color: #DC2626 !important;
+    color: #FFFFFF !important;
+    border: 1.5px solid #B91C1C !important;
+    box-shadow: 0 2px 6px rgba(220, 38, 38, 0.28) !important;
+}
+.btn-action-delete .stButton > button *,
+.btn-action-delete [data-testid="stFormSubmitButton"] > button * {
+    color: #FFFFFF !important;
+}
+.btn-action-delete .stButton > button:hover:not(:disabled),
+.btn-action-delete [data-testid="stFormSubmitButton"] > button:hover:not(:disabled) {
+    background-color: #B91C1C !important;
+    border-color: #991B1B !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 4px 12px rgba(185, 28, 28, 0.38) !important;
+}
+
+/* Disabled Button State: Still Solid & Legible */
+button:disabled {
+    background-color: #CBD5E1 !important;
+    color: #475569 !important;
+    border: 1.5px solid #94A3B8 !important;
+    opacity: 0.85 !important;
+    cursor: not-allowed !important;
+    transform: none !important;
+    box-shadow: none !important;
+}
+button:disabled * {
+    color: #475569 !important;
+}
+
+[data-testid="stMain"] [data-testid="stVegaLiteChart"],
+[data-testid="stMain"] [data-testid="stVegaLiteChart"] > div {
+    background-color: #FFFFFF !important;
+    border-radius: 8px;
+    width: 100% !important;
+    padding: 0 !important;
+}
+
 .gov-header-banner {
     position: relative;
     overflow: hidden;
@@ -1543,6 +1794,11 @@ st.markdown(
     flex-wrap: wrap;
     gap: 12px;
 }
+.gov-header-banner > div {
+    position: relative;
+    z-index: 2;
+}
+
 .dark-summary-banner {
     background: #162438;
     color: #FFFFFF !important;
@@ -1556,6 +1812,7 @@ st.markdown(
 .dark-summary-banner * {
     color: #FFFFFF !important;
 }
+
 .saved-centre-pill {
     background-color: #E6F4F1;
     color: #0F766E;
@@ -1566,6 +1823,7 @@ st.markdown(
     font-weight: 700;
     text-align: center;
 }
+
 .kpi-card {
     background: #FFFFFF;
     border: 1px solid #CBD5E1;
@@ -1580,6 +1838,7 @@ st.markdown(
 .kpi-title { font-size: 12px; font-weight: 700; text-transform: uppercase; color: #000000; margin-bottom: 6px; }
 .kpi-num { font-size: 30px; font-weight: 800; color: #000000; line-height: 1.1; }
 .kpi-sub { font-size: 12px; color: #334155; font-weight: 600; margin-top: 5px; }
+
 .box6-kpi-card {
     background: #FFFFFF;
     border-radius: 10px;
@@ -1604,6 +1863,8 @@ st.markdown(
     color: #334155;
     line-height: 1.45;
 }
+
+/* Status Pill Badges */
 .status-badge {
     display: inline-block;
     padding: 3px 12px;
@@ -1627,6 +1888,66 @@ st.markdown(
     background: #FEE2E2 !important;
     color: #991B1B !important;
     border: 1px solid #FCA5A5 !important;
+}
+
+/* Tabs Styling */
+[data-testid="stTabs"] [role="tablist"] button[role="tab"],
+[data-testid="stTabs"] [data-baseweb="tab-list"] button[role="tab"] {
+    font-size: 14.5px !important;
+    font-weight: 700 !important;
+    padding: 10px 14px !important;
+    opacity: 1 !important;
+}
+
+[data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="false"],
+[data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="false"] *,
+[data-testid="stTabs"] [data-baseweb="tab-list"] button[role="tab"][aria-selected="false"],
+[data-testid="stTabs"] [data-baseweb="tab-list"] button[role="tab"][aria-selected="false"] * {
+    color: #0F172A !important;
+    -webkit-text-fill-color: #0F172A !important;
+    opacity: 1 !important;
+    fill: #0F172A !important;
+}
+
+[data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="false"]:hover,
+[data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="false"]:hover *,
+[data-testid="stTabs"] [data-baseweb="tab-list"] button[role="tab"][aria-selected="false"]:hover,
+[data-testid="stTabs"] [data-baseweb="tab-list"] button[role="tab"][aria-selected="false"]:hover * {
+    color: #000000 !important;
+    -webkit-text-fill-color: #000000 !important;
+    opacity: 1 !important;
+}
+
+[data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="true"],
+[data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="true"] *,
+[data-testid="stTabs"] [data-baseweb="tab-list"] button[role="tab"][aria-selected="true"],
+[data-testid="stTabs"] [data-baseweb="tab-list"] button[role="tab"][aria-selected="true"] * {
+    color: #DC2626 !important;
+    -webkit-text-fill-color: #DC2626 !important;
+    opacity: 1 !important;
+}
+
+[data-testid="stTabs"] [data-baseweb="tab-highlight"] {
+    background-color: #DC2626 !important;
+}
+
+/* Mobile & Tablet Responsiveness */
+@media (max-width: 900px) {
+    [data-testid="stHorizontalBlock"] {
+        flex-direction: column !important;
+    }
+    [data-testid="column"] {
+        width: 100% !important;
+        flex: 1 1 100% !important;
+    }
+    [data-testid="stMain"] .stButton > button,
+    [data-testid="stMain"] .stFormSubmitButton > button,
+    [data-testid="stMain"] [data-testid="stDownloadButton"] > button {
+        width: 100% !important;
+        min-height: 44px !important;
+        padding: 11px 14px !important;
+        font-size: 14.5px !important;
+    }
 }
 </style>
 """,
@@ -1667,7 +1988,7 @@ if "latest_recommendation_context" not in st.session_state:
 if "open_flipbook_key" not in st.session_state:
     st.session_state["open_flipbook_key"] = None
 for m in MODULES_4:
-    pk = "fb_page_" + m["key"]
+    pk = f"fb_page_{m['key']}"
     if pk not in st.session_state:
         st.session_state[pk] = 0
 
@@ -1731,7 +2052,7 @@ with st.sidebar:
             navigate_to(page_target, "Parent / Guardian")
             st.rerun()
 
-    st.markdown("<hr style='border-color:rgba(255,255,255,0.15);margin:14px 0 10px 0;'>", unsafe_allow_html=True)
+    st.markdown("<hr style='border-color:rgba(255,255,255,0.15); margin:14px 0 10px 0;'>", unsafe_allow_html=True)
     is_settings = (st.session_state["active_page"] == "Settings") and not st.session_state["logged_out"]
     if st.button(
         "Settings",
@@ -1741,6 +2062,7 @@ with st.sidebar:
     ):
         navigate_to("Settings")
         st.rerun()
+
     if st.button("Logout", key="nav_Logout", type="secondary", use_container_width=True):
         st.session_state["logged_out"] = True
         st.rerun()
@@ -1751,7 +2073,7 @@ if st.session_state["logged_out"]:
         """
         <div class="gov-header-banner">
             <div>
-                <div style="font-size:21px;font-weight:800;color:#000000;">Kelantan Autism GIS Session Signed Out</div>
+                <div style="font-size:20px;font-weight:800;color:#000000;">Kelantan Autism GIS Session Signed Out</div>
                 <div style="font-size:13px;color:#334155;">Select a portal role below to sign back into the Kelantan Healthcare GIS Management System.</div>
             </div>
         </div>
@@ -1868,7 +2190,7 @@ const geoLayer = L.geoJSON(kelantanGeo, {{
             targetLayer = layer;
         }}
         layer.bindPopup(
-            '<div style="font-family:Inter,sans-serif;min-width:210px;line-height:1.45;color:#000000;">' +
+            '<div style="font-family:Inter,sans-serif; min-width:210px; line-height:1.45; color:#000000;">' +
             `<div style="font-size:14px;font-weight:800;border-bottom:1px solid #CBD5E1;padding-bottom:4px;margin-bottom:6px;">${{dName}} District</div>` +
             `<div><strong>Accessibility:</strong> ${{info.status_label || "N/A"}}</div>` +
             `<div><strong>Registered Students:</strong> ${{info.students ?? 0}}</div>` +
@@ -1906,7 +2228,7 @@ centres.forEach(c => {{
     }});
     const m = L.marker([c.lat, c.lon], {{ icon: markerIcon }}).addTo(map);
     m.bindPopup(
-        '<div style="font-family:Inter,sans-serif;min-width:230px;line-height:1.45;color:#000000;">' +
+        '<div style="font-family:Inter,sans-serif; min-width:230px; line-height:1.45; color:#000000;">' +
         `<div style="font-size:13.5px;font-weight:800;margin-bottom:4px;">${{c.centre_name}}</div>` +
         `<div style="font-size:11.5px;font-weight:700;margin-bottom:6px;">${{c.category}} - ${{c.district}}</div>` +
         `<div style="font-size:12px;"><strong>Address:</strong> ${{c.address}}</div>` +
@@ -1979,7 +2301,7 @@ html, body {{
 <body>
 <div id="recMap"></div>
 <div class="legend-strip">
-    <div style="display:flex;gap:14px;flex-wrap:wrap;color:#000000;">
+    <div style="display:flex; gap:14px; flex-wrap:wrap; color:#000000;">
         <span><strong>H = Child's Home</strong></span>
         <span><span style="display:inline-block;width:12px;height:12px;border-radius:999px;background:#0D9488;vertical-align:middle;"></span> <strong>#1 Best Match</strong></span>
         <span><span style="display:inline-block;width:12px;height:12px;border-radius:999px;background:#0284C7;vertical-align:middle;"></span> <strong>#2 Second Match</strong></span>
@@ -2028,7 +2350,7 @@ const houseIcon = L.divIcon({{
 }});
 const homeMarker = L.marker(homeLatLng, {{ icon: houseIcon, zIndexOffset: 1000 }}).addTo(map);
 homeMarker.bindPopup(
-    '<div style="font-family:Inter,sans-serif;min-width:210px;line-height:1.45;color:#000000;">' +
+    '<div style="font-family:Inter,sans-serif; min-width:210px; line-height:1.45; color:#000000;">' +
     '<div style="font-size:13.5px;font-weight:800;">Child\'s Residential Location</div>' +
     `<div style="font-size:12.5px;font-weight:700;margin:3px 0;">${{ctx.child_name}} (Age ${{ctx.age}})</div>` +
     `<div style="font-size:12px;"><strong>District:</strong> ${{ctx.district}}</div>` +
@@ -2076,7 +2398,7 @@ const centreMarkers = {{}};
     }});
     const m = L.marker(cLatLng, {{ icon: numIcon, zIndexOffset: 900 - c.rank }}).addTo(map);
     m.bindPopup(
-        '<div style="font-family:Inter,sans-serif;min-width:240px;line-height:1.45;color:#000000;">' +
+        '<div style="font-family:Inter,sans-serif; min-width:240px; line-height:1.45; color:#000000;">' +
         `<div style="display:inline-block;background:${{col}};color:#FFFFFF;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;margin-bottom:4px;">#${{c.rank}} - ${{c.suitability_pct}}% Suitability</div>` +
         `<div style="font-size:14px;font-weight:800;">${{c.centre_name}}</div>` +
         `<div style="font-size:12px;font-weight:700;margin:3px 0;">Distance from Home: ${{c.distance_km}} km</div>` +
@@ -2369,60 +2691,16 @@ elif active_page == "Student Registry":
     with tab_view:
         with st.container(border=True):
             if not filtered_df.empty:
-                rec_options = filtered_df["record_id"].tolist()
-                name_lookup = dict(zip(filtered_df["record_id"], filtered_df["student_name"]))
-
-                if (
-                    "registry_inspected_id" not in st.session_state
-                    or st.session_state["registry_inspected_id"] not in rec_options
-                ):
-                    st.session_state["registry_inspected_id"] = rec_options[0]
-
                 sel_rec_id = st.selectbox(
                     "Select Student Record to Inspect",
-                    options=rec_options,
-                    index=rec_options.index(st.session_state["registry_inspected_id"]),
-                    format_func=lambda rid: f"{rid} - {name_lookup.get(rid, '')}",
-                    key="view_student_selector",
+                    options=filtered_df["record_id"].tolist(),
+                    format_func=lambda rid: f"{rid} - {filtered_df[filtered_df['record_id'] == rid]['student_name'].values[0]}",
                 )
-                st.session_state["registry_inspected_id"] = sel_rec_id
-
                 s_row = filtered_df[filtered_df["record_id"] == sel_rec_id].iloc[0]
-                is_verified = str(s_row["status"]) == "Verified Active"
-                badge_cls = "badge-approved" if is_verified else "badge-pending"
-
-                v1, v2, v3 = st.columns([1.4, 1.1, 1.2], gap="medium")
-                with v1:
-                    st.markdown(
-                        f"""
-                        <div style="background:#F8FAFC;border:1px solid #CBD5E1;border-radius:10px;padding:12px 14px;min-height:84px;">
-                            <div style="font-size:12px;font-weight:700;color:#475569;text-transform:uppercase;margin-bottom:4px;">Student Name ({html.escape(str(s_row['record_id']))})</div>
-                            <div style="font-size:17px;font-weight:800;color:#0F172A;line-height:1.35;overflow-wrap:anywhere;">{html.escape(str(s_row['student_name']))}</div>
-                        </div>
-                        """,
-                        unsafe_allow_html=True,
-                    )
-                with v2:
-                    st.markdown(
-                        f"""
-                        <div style="background:#F8FAFC;border:1px solid #CBD5E1;border-radius:10px;padding:12px 14px;min-height:84px;">
-                            <div style="font-size:12px;font-weight:700;color:#475569;text-transform:uppercase;margin-bottom:4px;">District &amp; Age</div>
-                            <div style="font-size:17px;font-weight:800;color:#0F172A;line-height:1.35;">{html.escape(str(s_row['district']))} &bull; Age {int(s_row['age'])}</div>
-                        </div>
-                        """,
-                        unsafe_allow_html=True,
-                    )
-                with v3:
-                    st.markdown(
-                        f"""
-                        <div style="background:#F8FAFC;border:1px solid #CBD5E1;border-radius:10px;padding:12px 14px;min-height:84px;">
-                            <div style="font-size:12px;font-weight:700;color:#475569;text-transform:uppercase;margin-bottom:6px;">Verification Status</div>
-                            <span class="status-badge {badge_cls}" style="margin-left:0;font-size:12.5px;">{html.escape(str(s_row['status']))}</span>
-                        </div>
-                        """,
-                        unsafe_allow_html=True,
-                    )
-
+                v1, v2, v3 = st.columns(3)
+                v1.metric("Student Name", s_row["student_name"])
+                v2.metric("District & Age", f"{s_row['district']} - Age {s_row['age']}")
+                v3.metric("Verification Status", s_row["status"])
                 st.markdown(
                     f"""
                     <div class="dark-summary-banner">
@@ -2433,21 +2711,6 @@ elif active_page == "Student Registry":
                     """,
                     unsafe_allow_html=True,
                 )
-
-                next_status = "Pending Verification" if is_verified else "Verified Active"
-                toggle_label = (
-                    "Mark as Pending Verification" if is_verified else "Verify Student Record"
-                )
-                if st.button(toggle_label, key=f"toggle_verify_{sel_rec_id}", type="secondary"):
-                    conn = get_conn()
-                    conn.execute(
-                        "UPDATE students SET status=? WHERE record_id=?",
-                        (next_status, sel_rec_id),
-                    )
-                    conn.commit()
-                    conn.close()
-                    st.success(f"{sel_rec_id} status updated to {next_status}.")
-                    st.rerun()
             else:
                 st.warning("No student matches the current search/filter criteria.")
 
@@ -2467,7 +2730,9 @@ elif active_page == "Student Registry":
                 new_sdate = a7.text_input("Registered Date", value=datetime.now().strftime("%Y-%m-%d"))
                 new_sstat = a8.selectbox("Status", ["Verified Active", "Pending Verification"])
 
+                st.markdown('<div class="btn-action-add">', unsafe_allow_html=True)
                 save_student_clicked = st.form_submit_button("Save New Student Record", type="primary")
+                st.markdown('</div>', unsafe_allow_html=True)
 
                 if save_student_clicked:
                     if not new_sname.strip() or not new_rid.strip():
@@ -2475,7 +2740,6 @@ elif active_page == "Student Registry":
                     else:
                         conn = get_conn()
                         try:
-                            clean_rid = new_rid.strip()
                             conn.execute(
                                 """
                                 INSERT INTO students
@@ -2483,19 +2747,14 @@ elif active_page == "Student Registry":
                                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                                 """,
                                 (
-                                    clean_rid,
-                                    new_sname.strip(),
-                                    int(new_sage),
+                                    new_rid.strip(), new_sname.strip(), int(new_sage),
                                     normalize_district_name(new_sdist),
                                     normalize_diagnosis_name(new_sdiag),
-                                    normalize_service_name(new_sserv),
-                                    new_sdate.strip(),
-                                    new_sstat,
+                                    normalize_service_name(new_sserv), new_sdate.strip(), new_sstat,
                                 ),
                             )
                             conn.commit()
-                            st.session_state["registry_inspected_id"] = clean_rid
-                            st.success(f"Student record {clean_rid} added to database!")
+                            st.success(f"Student record {new_rid.strip()} added to database!")
                             st.rerun()
                         except sqlite3.IntegrityError:
                             st.error("Record ID already exists. Please use a unique Record ID.")
@@ -2505,22 +2764,13 @@ elif active_page == "Student Registry":
     with tab_edit:
         with st.container(border=True):
             if not students_df.empty:
-                all_rids = students_df["record_id"].tolist()
-                default_edit_idx = (
-                    all_rids.index(st.session_state["registry_inspected_id"])
-                    if st.session_state.get("registry_inspected_id") in all_rids
-                    else 0
-                )
                 edit_rid = st.selectbox(
                     "Choose Record to Edit",
-                    options=all_rids,
-                    index=default_edit_idx,
+                    options=students_df["record_id"].tolist(),
                     format_func=lambda rid: f"{rid} - {students_df[students_df['record_id'] == rid]['student_name'].values[0]}",
                     key="edit_student_select",
                 )
-                st.session_state["registry_inspected_id"] = edit_rid
                 cur_s = students_df[students_df["record_id"] == edit_rid].iloc[0]
-
                 with st.form("edit_student_form"):
                     e1, e2, e3 = st.columns(3)
                     ed_name = e1.text_input("Student Name", value=cur_s["student_name"])
@@ -2549,7 +2799,9 @@ elif active_page == "Student Registry":
                         index=stat_opts.index(cur_s["status"]) if cur_s["status"] in stat_opts else 0,
                     )
 
+                    st.markdown('<div class="btn-action-edit">', unsafe_allow_html=True)
                     upd_student_clicked = st.form_submit_button("Update Student Record", type="primary")
+                    st.markdown('</div>', unsafe_allow_html=True)
 
                     if upd_student_clicked:
                         conn = get_conn()
@@ -2560,51 +2812,35 @@ elif active_page == "Student Registry":
                             WHERE record_id=?
                             """,
                             (
-                                ed_name.strip(),
-                                int(ed_age),
-                                normalize_district_name(ed_dist),
-                                normalize_diagnosis_name(ed_diag),
-                                normalize_service_name(ed_serv),
-                                ed_stat,
-                                edit_rid,
+                                ed_name.strip(), int(ed_age), normalize_district_name(ed_dist),
+                                normalize_diagnosis_name(ed_diag), normalize_service_name(ed_serv),
+                                ed_stat, edit_rid,
                             ),
                         )
                         conn.commit()
                         conn.close()
-                        st.session_state["registry_inspected_id"] = edit_rid
                         st.success(f"Updated record {edit_rid}!")
                         st.rerun()
 
     with tab_del:
         with st.container(border=True):
             if not students_df.empty:
-                all_del_rids = students_df["record_id"].tolist()
-                default_del_idx = (
-                    all_del_rids.index(st.session_state["registry_inspected_id"])
-                    if st.session_state.get("registry_inspected_id") in all_del_rids
-                    else 0
-                )
                 del_rid = st.selectbox(
                     "Select Student Record to Delete",
-                    options=all_del_rids,
-                    index=default_del_idx,
+                    options=students_df["record_id"].tolist(),
                     format_func=lambda rid: f"{rid} - {students_df[students_df['record_id'] == rid]['student_name'].values[0]}",
                     key="del_student_select",
                 )
-                del_row = students_df[students_df["record_id"] == del_rid].iloc[0]
-                st.caption(
-                    f"Selected: {del_rid} | {del_row['student_name']} ({del_row['district']}, Age {del_row['age']}) - {del_row['status']}"
-                )
                 confirm_del = st.checkbox(f"I confirm that I want to permanently delete student record {del_rid}.")
+                st.markdown('<div class="btn-action-delete">', unsafe_allow_html=True)
                 del_student_clicked = st.button("Delete Selected Student Record", type="primary", disabled=not confirm_del)
+                st.markdown('</div>', unsafe_allow_html=True)
 
                 if del_student_clicked:
                     conn = get_conn()
                     conn.execute("DELETE FROM students WHERE record_id=?", (del_rid,))
                     conn.commit()
                     conn.close()
-                    if st.session_state.get("registry_inspected_id") == del_rid:
-                        st.session_state.pop("registry_inspected_id", None)
                     st.success(f"Deleted record {del_rid}.")
                     st.rerun()
 
@@ -2651,6 +2887,34 @@ elif active_page == "Student Registration Records":
                 hide_index=True,
             )
 
+        st.markdown(
+            """
+            <div class="inspect-section-header">
+                <div class="inspect-header-left">
+                    <svg width="38" height="38" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M6 10h11a3 3 0 0 1 6 0h1v11a3 3 0 0 1 0 6v3H13a3 3 0 0 1-6 0H6V10z" fill="#3B82F6" opacity="0.85"/>
+                        <path d="M20 6h12v12h-4a3 3 0 0 0-6 0h-2V6z" fill="#EF4444" opacity="0.85"/>
+                        <path d="M20 20h14v14H20v-4a3 3 0 0 0 0-6v-4z" fill="#F59E0B" opacity="0.9"/>
+                        <path d="M8 22h12v12H8V22z" fill="#10B981" opacity="0.85"/>
+                    </svg>
+                    <div class="inspect-header-title">Inspect Submission &amp; Update Approval Status</div>
+                </div>
+                <svg width="46" height="42" viewBox="0 0 48 44" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="14" y="16" width="18" height="18" rx="4" fill="#3B82F6"/>
+                    <circle cx="23" cy="16" r="3.5" fill="#3B82F6"/>
+                    <circle cx="32" cy="25" r="3.5" fill="#FACC15"/>
+                    <path d="M10 22c-2 4-1 10 3 13l5 3v-6l-4-3c-2-2-2-5-1-7h-3z" fill="#F97316"/>
+                    <path d="M36 22c2 4 1 10-3 13l-5 3v-6l4-3c2-2 2-5 1-7h3z" fill="#EF4444"/>
+                    <line x1="15" y1="11" x2="12" y2="6" stroke="#3B82F6" stroke-width="2.2" stroke-linecap="round"/>
+                    <line x1="20" y1="9" x2="19" y2="4" stroke="#10B981" stroke-width="2.2" stroke-linecap="round"/>
+                    <line x1="26" y1="9" x2="27" y2="4" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round"/>
+                    <line x1="31" y1="11" x2="34" y2="6" stroke="#EF4444" stroke-width="2.2" stroke-linecap="round"/>
+                </svg>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
         for _, r in view_regs.iterrows():
             badge_cls = (
                 "badge-approved"
@@ -2659,14 +2923,27 @@ elif active_page == "Student Registration Records":
             )
             rec_list = []
             try:
-                rec_list = json.loads(r["recommended_centres_json"]) if r["recommended_centres_json"] else []
+                rec_list = (
+                    json.loads(r["recommended_centres_json"])
+                    if r["recommended_centres_json"]
+                    else []
+                )
             except Exception:
                 rec_list = []
             if not rec_list:
-                req_s = [x.strip() for x in str(r["required_services"]).split(",") if x.strip()]
-                rec_list = compute_top_3_centres(float(r["home_lat"]), float(r["home_lon"]), req_s, centres_df)
+                req_s = [
+                    x.strip()
+                    for x in str(r["required_services"]).split(",")
+                    if x.strip()
+                ]
+                rec_list = compute_top_3_centres(
+                    float(r["home_lat"]), float(r["home_lon"]), req_s, centres_df
+                )
             rec_summary = " | ".join(
-                [f"#{x['rank']} {x['centre_name']} ({x['distance_km']} km, {x['suitability_pct']}%)" for x in rec_list]
+                [
+                    f"#{x['rank']} {x['centre_name']} ({x['distance_km']} km, {x['suitability_pct']}%)"
+                    for x in rec_list
+                ]
             )
             with st.container(border=True):
                 h1, h2 = st.columns([3.6, 1], vertical_alignment="center")
@@ -2697,7 +2974,9 @@ elif active_page == "Student Registration Records":
                         unsafe_allow_html=True,
                     )
                 with h2:
+                    st.markdown('<div class="btn-action-edit">', unsafe_allow_html=True)
                     app_clicked = st.button("Approve", key=f"app_{r['id']}", type="primary", use_container_width=True)
+                    st.markdown('</div>', unsafe_allow_html=True)
                     if app_clicked:
                         conn = get_conn()
                         conn.execute("UPDATE parent_registrations SET status='Approved' WHERE id=?", (int(r["id"]),))
@@ -2724,7 +3003,10 @@ elif active_page == "Student Registration Records":
                         st.success(f"{r['reg_code']} approved and synced to Student Registry!")
                         st.rerun()
 
+                    st.markdown("<div style='height:6px;'></div>", unsafe_allow_html=True)
+                    st.markdown('<div class="btn-action-delete">', unsafe_allow_html=True)
                     rej_clicked = st.button("Reject", key=f"rej_{r['id']}", type="secondary", use_container_width=True)
+                    st.markdown('</div>', unsafe_allow_html=True)
                     if rej_clicked:
                         conn = get_conn()
                         conn.execute("UPDATE parent_registrations SET status='Rejected' WHERE id=?", (int(r["id"]),))
@@ -2745,6 +3027,7 @@ elif active_page == "GIS Accessibility Map":
         """,
         unsafe_allow_html=True,
     )
+
     with st.container(border=True):
         m1, m2 = st.columns([1.4, 2.6], vertical_alignment="center")
         with m1:
@@ -2786,6 +3069,7 @@ elif active_page == "Autism Centre Management":
         """,
         unsafe_allow_html=True,
     )
+
     with st.container(border=True):
         st.subheader(f"Registered Autism Centres in Kelantan ({len(centres_df)} Centres)")
         st.dataframe(
@@ -2809,6 +3093,7 @@ elif active_page == "Autism Centre Management":
         )
 
     c_tab1, c_tab2, c_tab3 = st.tabs(["Add New Autism Centre", "Edit Centre Details", "Delete Centre"])
+
     with c_tab1:
         with st.container(border=True):
             with st.form("add_centre_form", clear_on_submit=True):
@@ -2834,9 +3119,11 @@ elif active_page == "Autism Centre Management":
                 ccontact = r3a.text_input("Contact Number", placeholder="+609-744 0000")
                 cservs = r3b.multiselect("Available Therapy Services", THERAPY_SERVICES, default=["Speech Therapy", "Early Intervention"])
                 ccap = r3c.number_input("Centre Capacity (Slots)", min_value=1, max_value=500, value=25)
-
                 chours = st.text_input("Operating Hours", value="Sun-Thu: 8:30 AM - 4:30 PM")
+
+                st.markdown('<div class="btn-action-add">', unsafe_allow_html=True)
                 add_centre_submitted = st.form_submit_button("Add New Autism Centre", type="primary")
+                st.markdown('</div>', unsafe_allow_html=True)
 
                 if add_centre_submitted:
                     if not cname.strip() or not caddr.strip() or not cservs:
@@ -2889,9 +3176,11 @@ elif active_page == "Autism Centre Management":
                     cur_serv_list = [s.strip() for s in str(crow["services"]).split(",") if s.strip() in THERAPY_SERVICES]
                     e_cservs = ec8.multiselect("Available Therapy Services", THERAPY_SERVICES, default=cur_serv_list or ["Early Intervention"])
                     e_ccap = ec9.number_input("Capacity", min_value=1, max_value=500, value=int(crow["capacity"]))
-
                     e_chours = st.text_input("Operating Hours", value=crow["hours"])
+
+                    st.markdown('<div class="btn-action-edit">', unsafe_allow_html=True)
                     edit_centre_submitted = st.form_submit_button("Edit Centre Details", type="primary")
+                    st.markdown('</div>', unsafe_allow_html=True)
 
                     if edit_centre_submitted:
                         conn = get_conn()
@@ -2923,7 +3212,9 @@ elif active_page == "Autism Centre Management":
                     key="del_centre_sel",
                 )
                 confirm_cdel = st.checkbox(f"Confirm permanent deletion of Centre #{del_cid}")
+                st.markdown('<div class="btn-action-delete">', unsafe_allow_html=True)
                 del_centre_clicked = st.button("Delete Centre", type="primary", disabled=not confirm_cdel)
+                st.markdown('</div>', unsafe_allow_html=True)
 
                 if del_centre_clicked:
                     conn = get_conn()
@@ -2970,19 +3261,47 @@ elif active_page == "Accessibility Analytics":
             unsafe_allow_html=True,
         )
 
+    st.markdown("<div style='height:12px;'></div>", unsafe_allow_html=True)
+
     with st.container(border=True):
-        current_dist = st.session_state["analytics_selected_district"]
-        if current_dist not in KELANTAN_DISTRICTS:
-            current_dist = KELANTAN_DISTRICTS[0]
-        chosen_dist = st.selectbox(
-            "Select Kelantan District to Analyze",
-            options=KELANTAN_DISTRICTS,
-            index=KELANTAN_DISTRICTS.index(current_dist),
-            key="analytics_district_selectbox",
-        )
-        if chosen_dist != st.session_state["analytics_selected_district"]:
-            st.session_state["analytics_selected_district"] = chosen_dist
-            st.rerun()
+        sel_top_l, sel_top_r = st.columns([1.4, 2.6], vertical_alignment="center")
+        with sel_top_l:
+            current_dist = st.session_state["analytics_selected_district"]
+            if current_dist not in KELANTAN_DISTRICTS:
+                current_dist = KELANTAN_DISTRICTS[0]
+            chosen_dist = st.selectbox(
+                "Select Kelantan District to Analyze",
+                options=KELANTAN_DISTRICTS,
+                index=KELANTAN_DISTRICTS.index(current_dist),
+                key="analytics_district_selectbox",
+            )
+            if chosen_dist != st.session_state["analytics_selected_district"]:
+                st.session_state["analytics_selected_district"] = chosen_dist
+                st.rerun()
+        with sel_top_r:
+            st.caption("Or click any district button below to dynamically update the donut chart, KPIs, classification badge, analytical explanation, and highlighted table row:")
+            row1_cols = st.columns(5)
+            for idx, d_name in enumerate(KELANTAN_DISTRICTS[:5]):
+                is_sel = (d_name == st.session_state["analytics_selected_district"])
+                if row1_cols[idx].button(
+                    d_name,
+                    key=f"dist_chip_{d_name}",
+                    type="primary" if is_sel else "secondary",
+                    use_container_width=True,
+                ):
+                    st.session_state["analytics_selected_district"] = d_name
+                    st.rerun()
+            row2_cols = st.columns(5)
+            for idx, d_name in enumerate(KELANTAN_DISTRICTS[5:]):
+                is_sel = (d_name == st.session_state["analytics_selected_district"])
+                if row2_cols[idx].button(
+                    d_name,
+                    key=f"dist_chip_{d_name}",
+                    type="primary" if is_sel else "secondary",
+                    use_container_width=True,
+                ):
+                    st.session_state["analytics_selected_district"] = d_name
+                    st.rerun()
 
     selected_district = st.session_state["analytics_selected_district"]
     dist_row = access_df[access_df["district"] == selected_district].iloc[0]
@@ -2992,10 +3311,57 @@ elif active_page == "Accessibility Analytics":
     d_ratio = float(dist_row["student_per_centre"])
     d_level = str(dist_row["level"])
 
+    if d_students > 0:
+        coverage_pct = round((d_capacity / d_students) * 100.0, 1)
+    elif d_capacity > 0:
+        coverage_pct = 100.0
+    else:
+        coverage_pct = 0.0
+    utilization_pct = round((d_students / d_capacity) * 100.0, 1) if d_capacity > 0 else 0.0
+    surplus_or_deficit = d_capacity - d_students
+
+    if d_level == "Red":
+        class_title = "Critical Coverage"
+        badge_bg = "#FEE2E2"
+        badge_border = "#DC2626"
+        accent_hex = "#DC2626"
+        explanation_text = (
+            f"<strong>{html.escape(selected_district)}</strong> is classified under <strong>Critical Coverage (Red)</strong> because "
+            f"<strong>{d_students} registered autism students</strong> rely on only <strong>{d_centres} autism service centre(s)</strong> "
+            f"(<strong>{d_capacity} total slots</strong>, resulting in a <strong>{d_ratio}:1 student-to-centre ratio</strong> and "
+            f"<strong>{coverage_pct}% capacity-to-demand coverage</strong>). The high concentration of student demand relative to available "
+            f"specialist infrastructure indicates a critical service shortage and priority need for additional autism therapy resources."
+        )
+    elif d_level == "Yellow":
+        class_title = "Moderate Coverage"
+        badge_bg = "#FEF3C7"
+        badge_border = "#EAB308"
+        accent_hex = "#EAB308"
+        explanation_text = (
+            f"<strong>{html.escape(selected_district)}</strong> is classified under <strong>Moderate Coverage (Yellow)</strong> because "
+            f"the district currently operates <strong>{d_centres} autism service centre(s)</strong> providing <strong>{d_capacity} total slots</strong> "
+            f"for <strong>{d_students} registered autism students</strong> (<strong>{d_ratio}:1 student-to-centre ratio</strong>, "
+            f"<strong>{utilization_pct}% slot utilization</strong>, and <strong>{coverage_pct}% capacity-to-demand ratio</strong>). "
+            f"While baseline autism service capacity is available, limited specialist bandwidth may become strained as student registrations grow."
+        )
+    else:
+        class_title = "Good Coverage"
+        badge_bg = "#CCFBF1"
+        badge_border = "#0D9488"
+        accent_hex = "#0D9488"
+        explanation_text = (
+            f"<strong>{html.escape(selected_district)}</strong> is classified under <strong>Good Coverage (Green)</strong> because "
+            f"<strong>{d_centres} active autism service centres</strong> offer <strong>{d_capacity} total slots</strong> against "
+            f"<strong>{d_students} registered autism students</strong> (a balanced <strong>{d_ratio}:1 student-to-centre ratio</strong>, "
+            f"<strong>{coverage_pct}% capacity-to-demand ratio</strong>, and <strong>{surplus_or_deficit} spare slot(s)</strong>). "
+            f"Available autism service capacity is relatively sufficient compared to current registered student demand."
+        )
+
     chart_col, analysis_col = st.columns([1.05, 1.35], gap="medium")
     with chart_col:
         with st.container(border=True):
             st.subheader(f"{selected_district} - Service Accessibility Donut")
+            st.caption("Comparison of registered autism students vs. available autism centre slot capacity.")
             render_accessibility_donut_chart(
                 district_name=selected_district,
                 students=d_students,
@@ -3003,21 +3369,151 @@ elif active_page == "Accessibility Analytics":
                 level=d_level,
                 height=285,
             )
+
     with analysis_col:
         with st.container(border=True):
-            st.subheader(f"{selected_district} District Analysis")
-            st.write(
-                f"Registered Students: **{d_students}** | Available Centres: **{d_centres}** | "
-                f"Total Slot Capacity: **{d_capacity}** | Ratio: **{d_ratio}:1** | Status: **{dist_row['status_label']}**"
+            hdr_l, hdr_r = st.columns([2.2, 1.2], vertical_alignment="center")
+            with hdr_l:
+                st.subheader(f"{selected_district} District Analysis")
+            with hdr_r:
+                st.markdown(
+                    f"""
+                    <div style="text-align:right;">
+                        <span style="display:inline-block;background:{badge_bg};color:#000000;border:1.5px solid {badge_border};padding:5px 12px;border-radius:999px;font-size:12px;font-weight:800;">
+                            {class_title} ({d_level})
+                        </span>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+
+            m1, m2, m3 = st.columns(3, gap="small")
+            with m1:
+                st.markdown(
+                    f'<div class="kpi-card" style="padding:12px 12px;"><div class="kpi-title">Registered Students</div>'
+                    f'<div class="kpi-num" style="font-size:clamp(18px, 1.6vw, 24px);">{d_students}</div>'
+                    f'<div class="kpi-sub">Across {d_centres} Centre(s)</div></div>',
+                    unsafe_allow_html=True,
+                )
+            with m2:
+                st.markdown(
+                    f'<div class="kpi-card lblue" style="padding:12px 12px;"><div class="kpi-title">Centre Slot Capacity</div>'
+                    f'<div class="kpi-num" style="font-size:clamp(18px, 1.6vw, 24px);">{d_capacity}</div>'
+                    f'<div class="kpi-sub">Student-to-Centre: {d_ratio}:1</div></div>',
+                    unsafe_allow_html=True,
+                )
+            with m3:
+                st.markdown(
+                    f'<div class="kpi-card" style="border-top-color:{accent_hex};padding:12px 12px;"><div class="kpi-title">Service Coverage</div>'
+                    f'<div class="kpi-num" style="font-size:clamp(18px, 1.6vw, 24px);">{coverage_pct}%</div>'
+                    f'<div class="kpi-sub">Capacity vs. Demand</div></div>',
+                    unsafe_allow_html=True,
+                )
+
+            st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
+            balance_label = (
+                f"+{surplus_or_deficit} Available Buffer Slots"
+                if surplus_or_deficit >= 0
+                else f"{abs(surplus_or_deficit)} Student Slot Deficit"
+            )
+            st.markdown(
+                f"""
+                <div style="box-sizing:border-box;width:100%;max-width:100%;background:#F8FAFC;border:1px solid #CBD5E1;border-left:5px solid {accent_hex};border-radius:10px;padding:12px 14px;color:#000000;overflow-wrap:anywhere;word-break:break-word;">
+                    <div style="font-size:12px;font-weight:800;text-transform:uppercase;color:#000000;margin-bottom:6px;line-height:1.35;">
+                        Why {html.escape(selected_district)} Is Classified as {class_title} ({balance_label})
+                    </div>
+                    <div style="font-size:13px;line-height:1.5;color:#000000;">
+                        {explanation_text}
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
             )
 
     with st.container(border=True):
-        st.subheader("Kelantan District Autism Accessibility Dataset")
-        st.dataframe(
-            access_df[["district", "students", "centres", "total_capacity", "student_per_centre", "status_label", "gap_status"]],
-            use_container_width=True,
-            hide_index=True,
+        st.subheader("Kelantan District Autism Accessibility Dataset (Connected Registry Table)")
+        st.caption(
+            f"All 10 Kelantan districts derived directly from the active student and centre records. "
+            f"Currently highlighted district: {selected_district}."
         )
+        tbl_df = access_df.copy()
+        tbl_df["Service Coverage (%)"] = tbl_df.apply(
+            lambda r: round((r["total_capacity"] / r["students"]) * 100.0, 1)
+            if r["students"] > 0
+            else (100.0 if r["total_capacity"] > 0 else 0.0),
+            axis=1,
+        )
+        tbl_df["Coverage Classification"] = tbl_df["level"].map({
+            "Red": "Critical Coverage (Red)",
+            "Yellow": "Moderate Coverage (Yellow)",
+            "Green": "Good Coverage (Green)",
+        })
+
+        f_col1, f_col2 = st.columns([2, 1.3])
+        tbl_search = f_col1.text_input(
+            "Search District or Classification in Table",
+            placeholder="Filter by district name or Critical / Moderate / Good...",
+            key="analytics_table_search",
+        )
+        tbl_sort = f_col2.selectbox(
+            "Sort Dataset By",
+            [
+                "Default District Order",
+                "Highest Registered Students",
+                "Highest Centre Slot Capacity",
+                "Highest Student-to-Centre Ratio",
+                "Lowest Service Coverage (%)",
+            ],
+            key="analytics_table_sort",
+        )
+
+        if tbl_search.strip():
+            q_txt = tbl_search.strip().lower()
+            tbl_df = tbl_df[
+                tbl_df["district"].str.lower().str.contains(q_txt, na=False)
+                | tbl_df["Coverage Classification"].str.lower().str.contains(q_txt, na=False)
+                | tbl_df["gap_status"].str.lower().str.contains(q_txt, na=False)
+            ]
+
+        if tbl_sort == "Highest Registered Students":
+            tbl_df = tbl_df.sort_values(by="students", ascending=False)
+        elif tbl_sort == "Highest Centre Slot Capacity":
+            tbl_df = tbl_df.sort_values(by="total_capacity", ascending=False)
+        elif tbl_sort == "Highest Student-to-Centre Ratio":
+            tbl_df = tbl_df.sort_values(by=["student_per_centre", "students"], ascending=False)
+        elif tbl_sort == "Lowest Service Coverage (%)":
+            tbl_df = tbl_df.sort_values(by="Service Coverage (%)", ascending=True)
+
+        display_tbl = tbl_df[[
+            "district",
+            "students",
+            "centres",
+            "total_capacity",
+            "Service Coverage (%)",
+            "student_per_centre",
+            "Coverage Classification",
+            "gap_status",
+        ]].rename(
+            columns={
+                "district": "District",
+                "students": "Registered Students",
+                "centres": "Autism Centres",
+                "total_capacity": "Centre Slot Capacity",
+                "student_per_centre": "Students / Centre Ratio",
+                "gap_status": "Accessibility Gap Assessment",
+            }
+        )
+
+        def highlight_selected_district_row(row):
+            if str(row["District"]) == selected_district:
+                return ["background-color: #DBEAFE; font-weight: 700; color: #000000;"] * len(row)
+            return ["background-color: #FFFFFF; color: #000000;"] * len(row)
+
+        styled_tbl = display_tbl.style.apply(highlight_selected_district_row, axis=1).format({
+            "Service Coverage (%)": "{:.1f}%",
+            "Students / Centre Ratio": "{:.1f}",
+        })
+        st.dataframe(styled_tbl, use_container_width=True, hide_index=True)
 
 elif active_page == "Parents Dashboard":
     st.markdown(
@@ -3031,6 +3527,7 @@ elif active_page == "Parents Dashboard":
         """,
         unsafe_allow_html=True,
     )
+
     p1, p2, p3 = st.columns(3, gap="medium")
     with p1:
         with st.container(border=True):
@@ -3054,18 +3551,40 @@ elif active_page == "Parents Dashboard":
                 navigate_to("Learning Modules", "Parent / Guardian")
                 st.rerun()
 
+    with st.container(border=True):
+        st.subheader("Recent Parent Registration Tracking")
+        if regs_df.empty:
+            st.info("No registrations submitted yet. Click 'Open Child Registration Form' above to begin.")
+        else:
+            st.dataframe(
+                regs_df[["reg_code", "child_name", "district", "required_services", "selected_centre", "status", "submitted_at"]].rename(
+                    columns={
+                        "reg_code": "Registration ID",
+                        "child_name": "Child Name",
+                        "district": "District",
+                        "required_services": "Therapy Required",
+                        "selected_centre": "Selected Centre",
+                        "status": "Approval Status",
+                        "submitted_at": "Submitted At",
+                    }
+                ),
+                use_container_width=True,
+                hide_index=True,
+            )
+
 elif active_page == "Child Registration":
     st.markdown(
         """
         <div class="gov-header-banner">
             <div>
                 <div style="font-size:21px;font-weight:800;color:#000000;">Child Registration &amp; Automatic GIS Centre Matching</div>
-                <div style="font-size:13px;color:#334155;">Complete your child's registration below to save your record and match the top 3 recommended autism centres.</div>
+                <div style="font-size:13px;color:#334155;">Complete your child's registration below. Upon submission, the system will save your record and zoom to your home on the Kelantan GIS map with your top 3 recommended centres.</div>
             </div>
         </div>
         """,
         unsafe_allow_html=True,
     )
+
     with st.container(border=True):
         with st.form("parent_child_registration_form"):
             c1, c2, c3 = st.columns([1.6, 0.8, 1.2])
@@ -3102,18 +3621,16 @@ elif active_page == "Child Registration":
                     for err in errors:
                         st.error(err)
                 elif centres_df.empty:
-                    st.error("Insufficient autism centre data in the database.")
+                    st.error("Insufficient autism centre data in the database. Please ask an administrator to add centre records first.")
                 else:
                     home_lat, home_lon = estimate_home_coordinates(district_in, res_address)
                     top3 = compute_top_3_centres(home_lat, home_lon, req_services, centres_df)
-
                     conn = get_conn()
                     cur = conn.cursor()
                     cur.execute("SELECT COUNT(*) FROM parent_registrations")
                     next_reg_num = cur.fetchone()[0] + 1
                     reg_code = f"REG-2026-{next_reg_num:03d}"
                     now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
-
                     cur.execute(
                         """
                         INSERT INTO parent_registrations
@@ -3181,22 +3698,67 @@ elif active_page == "Find Suitable Centres":
         unsafe_allow_html=True,
     )
 
-    if live_top3:
+    if rec_ctx.get("just_submitted"):
+        st.success(
+            f"Registration **{rec_ctx['reg_code']}** saved! The Kelantan GIS map has zoomed to "
+            f"**{rec_ctx['child_name']}'s** residential location and calculated distances and suitability "
+            f"scores for the 3 best-matched autism centres."
+        )
+        rec_ctx["just_submitted"] = False
+
+    if not live_top3:
+        st.warning("Insufficient autism centre data exists in the database to generate recommendations. Please contact an administrator.")
+    else:
         map_col, cards_col = st.columns([1.35, 1], gap="medium")
         with map_col:
             with st.container(border=True):
-                if st.button("Reset Overview", type="secondary"):
-                    rec_ctx["focused_rank"] = 0
-                    st.rerun()
+                top_bar_l, top_bar_r = st.columns([3, 1.3], vertical_alignment="center")
+                with top_bar_l:
+                    st.subheader("Interactive Kelantan GIS Route & Centre Map")
+                with top_bar_r:
+                    if st.button("Reset Overview", type="secondary", use_container_width=True):
+                        rec_ctx["focused_rank"] = 0
+                        st.rerun()
                 render_recommendation_gis_map(access_df, rec_ctx, map_height=540)
+                st.caption(
+                    "Note: The suitability percentage is a system-generated spatial and service "
+                    "matching score based on therapy availability, distance from home, and centre slot "
+                    "capacity - not a clinical or medical assessment."
+                )
 
         with cards_col:
             st.subheader("Top 3 Recommended Centres")
+            rank_badge_colors = {1: "#0D9488", 2: "#0284C7", 3: "#0F294A"}
             for c in live_top3:
+                b_col = rank_badge_colors.get(c["rank"], "#0D9488")
                 is_selected = (rec_ctx.get("selected_centre") == c["centre_name"])
                 with st.container(border=True):
-                    st.markdown(f"**#{c['rank']} - {html.escape(c['centre_name'])}** ({c['suitability_pct']}% | {c['distance_km']} km)")
-                    st.caption(f"{c['address']} | {c['services']} | {c['contact']}")
+                    st.markdown(
+                        f"""
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+                            <span style="background:{b_col};color:#FFFFFF;font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;">
+                                Recommendation #{c['rank']} - {c['suitability_pct']}% Suitability
+                            </span>
+                            <span style="font-size:12.5px;font-weight:800;color:#000000;">
+                                {c['distance_km']} km
+                            </span>
+                        </div>
+                        <div style="font-size:15.5px;font-weight:800;color:#000000;margin-bottom:4px;overflow-wrap:anywhere;">
+                            {html.escape(c['centre_name'])}
+                        </div>
+                        <div style="font-size:12px;color:#000000;line-height:1.45;">
+                            <strong>Address:</strong> {html.escape(c['address'])}<br>
+                            <strong>Available Services:</strong> {html.escape(c['services'])}<br>
+                            <strong>Contact:</strong> {html.escape(c['contact'])} &nbsp;|&nbsp;
+                            <strong>Hours:</strong> {html.escape(c['hours'])}
+                        </div>
+                        <div style="margin-top:6px;background:#E6F4F1;border-left:3px solid {b_col};padding:6px 9px;border-radius:6px;font-size:11.8px;color:#000000;">
+                            {html.escape(c['reason'])}
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
+                    st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
                     btn1, btn2 = st.columns(2)
                     if btn1.button("View on GIS Map", key=f"view_map_{c['rank']}", type="secondary", use_container_width=True):
                         rec_ctx["focused_rank"] = c["rank"]
@@ -3213,6 +3775,7 @@ elif active_page == "Find Suitable Centres":
                             )
                             conn.commit()
                             conn.close()
+                            st.success(f"Saved **{c['centre_name']}** as your preferred centre for {rec_ctx['reg_code']}!")
                             st.rerun()
 
 elif active_page == "Learning Modules":
@@ -3234,15 +3797,32 @@ elif active_page == "Learning Modules":
         for idx, mod in enumerate(MODULES_4):
             with cols[idx % 2]:
                 with st.container(border=True):
-                    st.subheader(f"{mod['code']} - {mod['title']}")
-                    st.write(mod["cover_desc"])
+                    st.markdown(
+                        f"""
+                        <div style="background:linear-gradient(135deg, {mod['color']} 0%, {mod['accent']} 100%);color:#FFFFFF;border-radius:10px;padding:22px 20px;margin-bottom:12px;">
+                            <div style="font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#FFFFFF;">
+                                {html.escape(mod['code'])} - {html.escape(mod['domain'])}
+                            </div>
+                            <div style="font-size:20px;font-weight:800;margin:8px 0 6px 0;line-height:1.25;color:#FFFFFF;">
+                                {html.escape(mod['title'])}
+                            </div>
+                            <div style="font-size:12.5px;color:#FFFFFF;line-height:1.45;">
+                                {html.escape(mod['cover_desc'])}
+                            </div>
+                            <div style="margin-top:14px;font-size:11.5px;font-weight:700;background:rgba(255,255,255,0.2);color:#FFFFFF;display:inline-block;padding:4px 10px;border-radius:999px;">
+                                5 Interactive Pages: Cover + 4 Step Guides
+                            </div>
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
                     if st.button(f"Open {mod['title']}", key=f"open_mod_{mod['key']}", type="primary", use_container_width=True):
                         st.session_state["open_flipbook_key"] = mod["key"]
-                        st.session_state["fb_page_" + mod["key"]] = 0
+                        st.session_state[f"fb_page_{mod['key']}"] = 0
                         st.rerun()
     else:
         mod = next(m for m in MODULES_4 if m["key"] == open_key)
-        p_key = "fb_page_" + mod["key"]
+        p_key = f"fb_page_{mod['key']}"
         cur_p = st.session_state[p_key]
         total_p = len(mod["pages"]) + 1
 
@@ -3252,19 +3832,68 @@ elif active_page == "Learning Modules":
 
         with st.container(border=True):
             if cur_p == 0:
-                st.subheader(f"Cover Page - {mod['title']}")
-                st.write(mod["cover_desc"])
+                page_title = f"Cover Page - {mod['title']}"
+                page_sub = mod["domain"]
+                page_body = mod["cover_desc"]
+                page_bullets = "- Click 'Next Page' below to turn to Step 1.\n- Designed for daily home practice alongside therapist guidance."
             else:
                 heading, summary, steps = mod["pages"][cur_p - 1]
-                st.subheader(heading)
-                st.write(summary)
-                st.text(steps)
+                page_title = heading
+                page_sub = f"{mod['code']} - {mod['title']}"
+                page_body = summary
+                page_bullets = steps
+
+            bullets_html = "<br>".join(html.escape(line) for line in page_bullets.split("\n"))
+            flipbook_visual = f"""<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<style>
+body {{ margin:0; padding:4px; font-family: 'Inter', 'Segoe UI', Arial, sans-serif; background:transparent; }}
+@keyframes pageTurnIn {{
+    0% {{ opacity: 0; transform: perspective(1000px) rotateY(-14deg) translateX(16px); }}
+    100% {{ opacity: 1; transform: perspective(1000px) rotateY(0deg) translateX(0); }}
+}}
+.book-page {{
+    animation: pageTurnIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-left: 8px solid {mod['color']};
+    border-radius: 12px;
+    padding: 24px 26px;
+}}
+.badge {{
+    display: inline-block; background: {mod['soft_bg']}; color: #000000;
+    font-size: 11.5px; font-weight: 800; padding: 4px 12px; border-radius: 999px;
+    margin-bottom: 10px;
+}}
+.p-title {{ font-size: 21px; font-weight: 800; color: #000000; margin: 0 0 8px 0; }}
+.p-summary {{ font-size: 14.5px; color: #000000; line-height: 1.55; margin-bottom: 14px; }}
+.p-box {{
+    background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px;
+    padding: 14px 16px; font-size: 13.5px; color: #000000; line-height: 1.7;
+}}
+</style>
+</head>
+<body>
+<div class="book-page">
+    <div class="badge">{html.escape(page_sub)} - Page {cur_p + 1} of {total_p}</div>
+    <div class="p-title">{html.escape(page_title)}</div>
+    <div class="p-summary">{html.escape(page_body)}</div>
+    <div class="p-box">{bullets_html}</div>
+</div>
+</body>
+</html>"""
+            components.html(flipbook_visual, height=295, scrolling=False)
 
             nav_l, nav_m, nav_r = st.columns([1, 1.5, 1])
             if nav_l.button("Previous Page", disabled=(cur_p == 0), type="secondary", use_container_width=True):
                 st.session_state[p_key] = cur_p - 1
                 st.rerun()
-            nav_m.markdown(f"<div style='text-align:center;padding-top:8px;font-weight:700;'>Page {cur_p + 1} of {total_p}</div>", unsafe_allow_html=True)
+            nav_m.markdown(
+                f"<div style='text-align:center;padding-top:8px;font-weight:700;color:#000000;'>Page {cur_p + 1} of {total_p}</div>",
+                unsafe_allow_html=True,
+            )
             if nav_r.button("Next Page", disabled=(cur_p == total_p - 1), type="primary", use_container_width=True):
                 st.session_state[p_key] = cur_p + 1
                 st.rerun()
@@ -3281,14 +3910,53 @@ elif active_page == "Registration History":
         """,
         unsafe_allow_html=True,
     )
+
     if regs_df.empty:
         st.info("No registration records found yet.")
     else:
         for _, r in regs_df.iterrows():
-            selected_txt = r["selected_centre"] or "None selected"
+            st_val = r["status"]
+            b_cls = (
+                "badge-approved"
+                if st_val == "Approved"
+                else ("badge-rejected" if st_val == "Rejected" else "badge-pending")
+            )
             with st.container(border=True):
-                st.markdown(f"**{r['reg_code']} - {r['child_name']}** ({r['status']})")
-                st.write(f"District: {r['district']} | Services: {r['required_services']} | Centre: {selected_txt}")
+                c_l, c_r = st.columns([3.2, 1], vertical_alignment="center")
+                with c_l:
+                    st.markdown(
+                        f"**{r['reg_code']} - {r['child_name']}** (Age {r['age']} - {r['diagnosis']}) &nbsp;"
+                        f"<span class='status-badge {b_cls}'>{st_val}</span>",
+                        unsafe_allow_html=True,
+                    )
+                    st.write(
+                        f"**District:** {r['district']} | **Required Services:** {r['required_services']} | "
+                        f"**Selected Centre:** {r['selected_centre'] or 'None selected'}"
+                    )
+                    st.caption(f"Submitted by {r['parent_name']} ({r['parent_contact']}) on {r['submitted_at']}")
+                with c_r:
+                    if st.button("View on GIS Map", key=f"hist_map_{r['id']}", type="secondary", use_container_width=True):
+                        req_s = [x.strip() for x in str(r["required_services"]).split(",") if x.strip()]
+                        top3 = compute_top_3_centres(float(r["home_lat"]), float(r["home_lon"]), req_s, centres_df)
+                        st.session_state["latest_recommendation_context"] = {
+                            "reg_code": r["reg_code"],
+                            "child_name": r["child_name"],
+                            "age": int(r["age"]),
+                            "diagnosis": r["diagnosis"],
+                            "residential_address": r["residential_address"],
+                            "district": r["district"],
+                            "home_lat": float(r["home_lat"]),
+                            "home_lon": float(r["home_lon"]),
+                            "required_services": req_s,
+                            "parent_name": r["parent_name"],
+                            "parent_contact": r["parent_contact"],
+                            "top3": top3,
+                            "focused_rank": 0,
+                            "selected_centre": r["selected_centre"],
+                            "just_submitted": False,
+                        }
+                        navigate_to("Find Suitable Centres", "Parent / Guardian")
+                        st.rerun()
 
 elif active_page == "Settings":
     st.markdown(
@@ -3302,7 +3970,9 @@ elif active_page == "Settings":
         """,
         unsafe_allow_html=True,
     )
+
     with st.container(border=True):
+        st.subheader("Active Portal Role & Access Control")
         role_choice = st.radio(
             "Select Active Role",
             ["Administrator", "Parent / Guardian"],
@@ -3311,9 +3981,11 @@ elif active_page == "Settings":
         )
         if st.button("Apply Role Setting", type="primary"):
             st.session_state["user_role"] = role_choice
+            st.success(f"Active portal role set to {role_choice}.")
             st.rerun()
 
     with st.container(border=True):
+        st.subheader("Database Export")
         d1, d2, d3 = st.columns(3)
         d1.download_button(
             "Export Student Registry (CSV)",
