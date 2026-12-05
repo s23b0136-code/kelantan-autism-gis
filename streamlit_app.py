@@ -1862,33 +1862,39 @@ button:disabled * {
     border: 1px solid #FCA5A5 !important;
 }
 
-/* Tabs Styling - Pure Black Arial */
-[data-testid="stTabs"] [role="tablist"] button[role="tab"],
-[data-testid="stTabs"] [role="tablist"] button[role="tab"] *,
-[data-testid="stTabs"] [data-baseweb="tab-list"] button[role="tab"],
-[data-testid="stTabs"] [data-baseweb="tab-list"] button[role="tab"] * {
-    font-family: Arial, sans-serif !important;
+/* Force All Streamlit Tabs to Solid Black Arial */
+div[data-baseweb="tab-list"] {
+    background-color: #FFFFFF !important;
+    border-radius: 8px !important;
+    padding: 4px 8px !important;
+    border: 1px solid #E2E8F0 !important;
+}
+button[data-baseweb="tab"],
+button[data-baseweb="tab"] div,
+button[data-baseweb="tab"] p,
+button[data-baseweb="tab"] span,
+button[data-baseweb="tab"][aria-selected="false"],
+button[data-baseweb="tab"][aria-selected="false"] div,
+button[data-baseweb="tab"][aria-selected="false"] p,
+button[data-baseweb="tab"][aria-selected="false"] span,
+button[data-baseweb="tab"][aria-selected="true"],
+button[data-baseweb="tab"][aria-selected="true"] div,
+button[data-baseweb="tab"][aria-selected="true"] p,
+button[data-baseweb="tab"][aria-selected="true"] span {
+    font-family: Arial, Helvetica, sans-serif !important;
     font-size: 14.5px !important;
     font-weight: 700 !important;
     color: #000000 !important;
     -webkit-text-fill-color: #000000 !important;
     opacity: 1 !important;
-    fill: #000000 !important;
+    filter: none !important;
 }
-[data-testid="stTabs"] [role="tablist"] button[role="tab"] {
+button[data-baseweb="tab"] {
     padding: 10px 14px !important;
 }
-[data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="false"],
-[data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="false"] *,
-[data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="true"],
-[data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="true"] * {
-    font-family: Arial, sans-serif !important;
-    color: #000000 !important;
-    -webkit-text-fill-color: #000000 !important;
-    opacity: 1 !important;
-}
-[data-testid="stTabs"] [data-baseweb="tab-highlight"] {
+div[data-baseweb="tab-highlight"] {
     background-color: #000000 !important;
+    height: 3px !important;
 }
 
 @media (max-width: 900px) {
