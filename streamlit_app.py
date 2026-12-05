@@ -16,7 +16,7 @@ st.set_page_config(
 )
 
 DB_PATH = "kelantan_autism_gis.db"
-EXPECTED_TOTAL_STUDENTS = 106
+EXPECTED_TOTAL_STUDENTS = 104
 
 KELANTAN_DISTRICTS = [
     "Tumpat",
@@ -551,30 +551,30 @@ def normalize_diagnosis_name(raw_diag: str) -> str:
     return cleaned if cleaned in DIAGNOSIS_CATEGORIES else "Mild Autism"
 
 
-def build_balanced_106_students_df() -> pd.DataFrame:
+def build_balanced_104_students_df() -> pd.DataFrame:
     district_targets = [
         ("Tumpat", 30),
-        ("Pasir Mas", 29),
+        ("Pasir Mas", 28),
         ("Kota Bharu", 16),
         ("Pasir Puteh", 16),
         ("Machang", 3),
         ("Tanah Merah", 3),
-        ("Kuala Krai", 3),
-        ("Bachok", 2),
-        ("Jeli", 2),
-        ("Gua Musang", 2),
+        ("Kuala Krai", 2),
+        ("Bachok", 1),
+        ("Jeli", 1),
+        ("Gua Musang", 1),
     ]
     districts_pool = []
     for d_name, cnt in district_targets:
         districts_pool.extend([d_name] * cnt)
 
     diagnosis_pool = (
-        ["Mild Autism"] * 36
+        ["Mild Autism"] * 35
         + ["High-Function Autism"] * 35
-        + ["Severe Autism"] * 35
+        + ["Severe Autism"] * 34
     )
     services_pool = (
-        ["Speech Therapy"] * 28
+        ["Speech Therapy"] * 26
         + ["ABA Therapy"] * 26
         + ["Occupational Sensory"] * 26
         + ["Early Intervention"] * 26
@@ -701,7 +701,7 @@ def init_database():
 
     cur.execute("SELECT COUNT(*) FROM students")
     if cur.fetchone()[0] == 0:
-        seed_df = build_balanced_106_students_df()
+        seed_df = build_balanced_104_students_df()
         for _, r in seed_df.iterrows():
             cur.execute(
                 """
@@ -781,10 +781,10 @@ def load_students_df() -> pd.DataFrame:
     df = pd.read_sql_query("SELECT * FROM students ORDER BY record_id ASC", conn)
     conn.close()
     cleaned = normalize_students_df(df)
-    if len(cleaned) == 104 and set(cleaned["record_id"]).issubset({f"KOD-{1000 + i}" for i in range(106)}):
+    if len(cleaned) == 106 and set(cleaned["record_id"]).issubset({f"KOD-{1000 + i}" for i in range(106)}):
         conn = get_conn()
         conn.execute("DELETE FROM students")
-        seed_df = build_balanced_106_students_df()
+        seed_df = build_balanced_104_students_df()
         for _, r in seed_df.iterrows():
             conn.execute(
                 """
@@ -2932,7 +2932,7 @@ elif active_page == "Student Registry":
         <div class="reg-navy-banner">
             <div>
                 <div class="reg-navy-banner-title">Student Registry Management</div>
-                <div class="reg-navy-banner-sub">Search, filter, inspect, add, edit, and delete registered autism student records (106 total registry baseline).</div>
+                <div class="reg-navy-banner-sub">Search, filter, inspect, add, edit, and delete registered autism student records (104 total registry baseline).</div>
             </div>
             <div class="puzzle-quad-box" aria-label="Green, Blue, Yellow, Red Puzzle Pieces">
                 <span class="p-piece p-green"></span>
