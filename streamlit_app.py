@@ -9,7 +9,7 @@ import streamlit.components.v1 as components
 
 st.set_page_config(
     page_title="Kelantan Autism GIS Healthcare Service Management Platform",
-    page_icon="🗺️",
+    page_icon="🗺",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -572,14 +572,12 @@ def build_balanced_106_students_df() -> pd.DataFrame:
         + ["High-Function Autism"] * 35
         + ["Severe Autism"] * 35
     )
-
     services_pool = (
         ["Speech Therapy"] * 28
         + ["ABA Therapy"] * 26
         + ["Occupational Sensory"] * 26
         + ["Early Intervention"] * 26
     )
-
     sample_names = [
         "Aisyah Humaira", "Muhammad Adam", "Nurul Izzah", "Ahmad Danial", "Siti Khadijah",
         "Wan Amirul", "Nik Sofea", "Che Muhammad Hakim", "Tengku Zara", "Muhammad Rayyan",
@@ -759,8 +757,7 @@ def init_database():
                 """
                 INSERT INTO parent_registrations
                 (reg_code, child_name, age, diagnosis, residential_address, district, home_lat, home_lon,
-                 required_services, parent_name, parent_contact, recommended_centres_json,
-                 selected_centre, status, submitted_at)
+                 required_services, parent_name, parent_contact, recommended_centres_json, selected_centre, status, submitted_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
@@ -872,6 +869,7 @@ def compute_top_3_centres(
         dist_km = haversine_km(home_lat, home_lon, c_lat, c_lon)
         avail_list = [s.strip() for s in str(row["services"]).split(",") if s.strip()]
         avail_set = set(avail_list)
+
         if req_set:
             matched_services = sorted(req_set.intersection(avail_set))
             service_ratio = len(matched_services) / len(req_set)
@@ -1198,6 +1196,7 @@ def render_diagnosis_donut_with_legend(diag_counts_df: pd.DataFrame, height: int
         "High-Function Autism": "#0284C7",
         "Severe Autism": "#0F294A",
     }
+
     if not diag_counts_df.empty:
         count_map = {}
         for _, r in diag_counts_df.iterrows():
@@ -1218,6 +1217,7 @@ def render_diagnosis_donut_with_legend(diag_counts_df: pd.DataFrame, height: int
         c_val = int(r["count"])
         pct = (c_val / total_students * 100.0) if total_students > 0 else 0.0
         legend_labels.append(f"{c_name}: {c_val} ({pct:.1f}%)")
+
     df_d["legend_label"] = legend_labels
     color_range = [palette.get(c, "#64748B") for c in df_d["category"]]
 
@@ -1457,328 +1457,379 @@ def render_accessibility_donut_chart(
 
 st.markdown(
     """
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-*, *::before, *::after {
-    box-sizing: border-box;
-}
-
-:root, .stApp {
-    --text-color: #000000 !important;
-    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
-    background-color: #F1F5F9 !important;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='140' viewBox='0 0 260 140'%3E%3Cg opacity='0.22'%3E%3Cg transform='translate(18,16) rotate(-14)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%230EA5E9'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%230EA5E9'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%230EA5E9'/%3E%3C/g%3E%3Cg transform='translate(74,42) rotate(12)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23EC4899'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%23EC4899'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23EC4899'/%3E%3C/g%3E%3Cg transform='translate(132,18) rotate(-8)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23F97316'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%23F97316'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23F97316'/%3E%3C/g%3E%3Cg transform='translate(188,52) rotate(18)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%2384CC16'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%2384CC16'/%3E%3Ccircle cx='0' cy='9' r='3.2' fill='%2384CC16'/%3E%3C/g%3E%3Cg transform='translate(42,88) rotate(-18)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23FACC15'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23FACC15'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%23FACC15'/%3E%3C/g%3E%3Cg transform='translate(115,96) rotate(9)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23A855F7'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%23A855F7'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23A855F7'/%3E%3C/g%3E%3Cg transform='translate(212,92) rotate(-11)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%2310B981'/%3E%3Ccircle cx='0' cy='9' r='3.2' fill='%2310B981'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%2310B981'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") !important;
-    background-repeat: repeat !important;
-    background-size: 260px 140px !important;
-    color: #000000 !important;
-}
-
-[data-testid="stMain"] .block-container {
-    background: transparent !important;
-}
-
-/* Solid white card surfaces so text never sits directly on puzzle pieces */
-[data-testid="stVerticalBlockBorderWrapper"] {
-    max-width: 100% !important;
-    background-color: #FFFFFF !important;
-    border-radius: 12px !important;
-    padding: 16px 18px !important;
-}
-
-.dashboard-chart-card {
-    background: #F8FAFC;
-    border: 1px solid #334155;
-    border-radius: 14px;
-    padding: 24px 24px 22px 24px;
-    margin-bottom: 18px;
-    width: 100%;
-}
-
-.dashboard-chart-title {
-    font-size: clamp(26px, 2.2vw, 32px);
-    font-weight: 800;
-    color: #000000;
-    line-height: 1.2;
-    margin: 0 0 6px 0;
-}
-
-.dashboard-chart-subtitle {
-    font-size: 14px;
-    font-weight: 500;
-    color: #475569;
-    line-height: 1.4;
-    margin: 0 0 18px 0;
-}
-
-.dashboard-chart-canvas {
-    background: #FFFFFF;
-    border-radius: 10px;
-    padding: 12px 14px;
-    width: 100%;
-    min-height: 416px;
-}
-
-@media (max-width: 900px) {
-    [data-testid="stHorizontalBlock"] {
-        flex-direction: column !important;
+    *, *::before, *::after {
+        box-sizing: border-box;
     }
-    [data-testid="column"] {
+
+    :root, .stApp {
+        --text-color: #000000 !important;
+        font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+        background-color: #F1F5F9 !important;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='140' viewBox='0 0 260 140'%3E%3Cg opacity='0.22'%3E%3Cg transform='translate(18,16) rotate(-14)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%230EA5E9'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%230EA5E9'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%230EA5E9'/%3E%3C/g%3E%3Cg transform='translate(74,42) rotate(12)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23EC4899'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%23EC4899'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23EC4899'/%3E%3C/g%3E%3Cg transform='translate(132,18) rotate(-8)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23F97316'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%23F97316'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23F97316'/%3E%3C/g%3E%3Cg transform='translate(188,52) rotate(18)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%2384CC16'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%2384CC16'/%3E%3Ccircle cx='0' cy='9' r='3.2' fill='%2384CC16'/%3E%3C/g%3E%3Cg transform='translate(42,88) rotate(-18)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23FACC15'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23FACC15'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%23FACC15'/%3E%3C/g%3E%3Cg transform='translate(115,96) rotate(9)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23A855F7'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%23A855F7'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23A855F7'/%3E%3C/g%3E%3Cg transform='translate(212,92) rotate(-11)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%2310B981'/%3E%3Ccircle cx='0' cy='9' r='3.2' fill='%2310B981'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%2310B981'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") !important;
+        background-repeat: repeat !important;
+        background-size: 260px 140px !important;
+        color: #000000 !important;
+    }
+
+    [data-testid="stMain"] .block-container {
+        background: transparent !important;
+    }
+
+    /* Solid white card surfaces matching reference layout */
+    [data-testid="stVerticalBlockBorderWrapper"] {
+        max-width: 100% !important;
+        background-color: #FFFFFF !important;
+        border: 1px solid #E2E8F0 !important;
+        border-radius: 14px !important;
+        padding: 20px 22px !important;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04) !important;
+        margin-bottom: 14px !important;
+    }
+
+    .inspect-section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        margin: 18px 0 16px 0;
+    }
+
+    .inspect-header-left {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .inspect-header-title {
+        font-size: 22px;
+        font-weight: 800;
+        color: #0F172A !important;
+        letter-spacing: -0.3px;
+        margin: 0;
+    }
+
+    .dashboard-chart-card {
+        background: #F8FAFC;
+        border: 1px solid #334155;
+        border-radius: 14px;
+        padding: 24px 24px 22px 24px;
+        margin-bottom: 18px;
+        width: 100%;
+    }
+
+    .dashboard-chart-title {
+        font-size: clamp(26px, 2.2vw, 32px);
+        font-weight: 800;
+        color: #000000;
+        line-height: 1.2;
+        margin: 0 0 6px 0;
+    }
+
+    .dashboard-chart-subtitle {
+        font-size: 14px;
+        font-weight: 500;
+        color: #475569;
+        line-height: 1.4;
+        margin: 0 0 18px 0;
+    }
+
+    .dashboard-chart-canvas {
+        background: #FFFFFF;
+        border-radius: 10px;
+        padding: 12px 14px;
+        width: 100%;
+        min-height: 416px;
+    }
+
+    @media (max-width: 900px) {
+        [data-testid="stHorizontalBlock"] {
+            flex-direction: column !important;
+        }
+        [data-testid="column"] {
+            width: 100% !important;
+            flex: 1 1 100% !important;
+        }
+    }
+
+    /* Top Header Border */
+    header[data-testid="stHeader"] {
+        background-color: #FFFFFF !important;
+        border-bottom: 1px solid #CBD5E1 !important;
+        position: relative !important;
+        overflow: hidden !important;
+    }
+
+    header[data-testid="stHeader"] > * {
+        position: relative;
+        z-index: 2;
+    }
+
+    header[data-testid="stHeader"]::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: calc(100% - 230px);
+        height: 100%;
+        pointer-events: none;
+        z-index: 1;
+        background-color: #FFFFFF;
+        background-repeat: repeat-x;
+        background-position: left center;
+        background-size: auto 100%;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='52' viewBox='0 0 260 52'%3E%3Cg transform='translate(14,8) rotate(-14)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%230EA5E9'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%230EA5E9'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%230EA5E9'/%3E%3C/g%3E%3Cg transform='translate(48,4) rotate(12)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23EC4899'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%23EC4899'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23EC4899'/%3E%3C/g%3E%3Cg transform='translate(84,14) rotate(-8)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23F97316'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%23F97316'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23F97316'/%3E%3C/g%3E%3Cg transform='translate(122,5) rotate(18)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%2384CC16'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%2384CC16'/%3E%3Ccircle cx='0' cy='9' r='3.2' fill='%2384CC16'/%3E%3C/g%3E%3Cg transform='translate(160,12) rotate(-18)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23FACC15'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23FACC15'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%23FACC15'/%3E%3C/g%3E%3Cg transform='translate(198,6) rotate(9)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23A855F7'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%23A855F7'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23A855F7'/%3E%3C/g%3E%3Cg transform='translate(232,15) rotate(-11)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%2310B981'/%3E%3Ccircle cx='0' cy='9' r='3.2' fill='%2310B981'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%2310B981'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    [data-testid="stSidebar"] {
+        background-color: #0F294A !important;
+        border-right: 1px solid #1E3A5F !important;
+    }
+
+    [data-testid="stSidebar"] * {
+        color: #F8FAFC !important;
+        opacity: 1 !important;
+    }
+
+    .sidebar-brand {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 12px;
+        padding: 14px 12px;
+        margin-bottom: 14px;
+    }
+
+    .sidebar-section-label {
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: #5EEAD4 !important;
+        margin: 14px 0 6px 4px;
+    }
+
+    [data-testid="stSidebar"] .stButton > button,
+    [data-testid="stSidebar"] .stButton > button * {
         width: 100% !important;
-        flex: 1 1 100% !important;
+        text-align: left !important;
+        justify-content: flex-start !important;
+        background-color: rgba(255, 255, 255, 0.06) !important;
+        color: #FFFFFF !important;
+        border: 1px solid rgba(255, 255, 255, 0.16) !important;
+        border-radius: 9px !important;
+        font-size: 13.5px !important;
+        font-weight: 600 !important;
     }
-}
 
-/* Updated Top Header Border: White strip with scattered multi-colored puzzle pieces */
-header[data-testid="stHeader"] {
-    background-color: #FFFFFF !important;
-    border-bottom: 1px solid #CBD5E1 !important;
-    position: relative !important;
-    overflow: hidden !important;
-}
+    [data-testid="stSidebar"] .stButton > button[kind="primary"],
+    [data-testid="stSidebar"] .stButton > button[kind="primary"] * {
+        background-color: #0D9488 !important;
+        color: #FFFFFF !important;
+        font-weight: 700 !important;
+        border: 1px solid #14B8A6 !important;
+    }
 
-header[data-testid="stHeader"] > * {
-    position: relative;
-    z-index: 2;
-}
+    [data-testid="stMain"] h1,
+    [data-testid="stMain"] h2,
+    [data-testid="stMain"] h3,
+    [data-testid="stMain"] h4,
+    [data-testid="stMain"] [data-testid="stWidgetLabel"],
+    [data-testid="stMain"] [data-testid="stWidgetLabel"] *,
+    [data-testid="stMain"] [data-testid="stMetricLabel"],
+    [data-testid="stMain"] [data-testid="stMetricLabel"] *,
+    [data-testid="stMain"] [data-testid="stMetricValue"],
+    [data-testid="stMain"] [data-testid="stMetricValue"] *,
+    [data-testid="stMain"] [data-testid="stCaptionContainer"],
+    [data-testid="stMain"] [data-testid="stCaptionContainer"] * {
+        color: #000000 !important;
+        opacity: 1 !important;
+    }
 
-header[data-testid="stHeader"]::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    width: calc(100% - 230px);
-    height: 100%;
-    pointer-events: none;
-    z-index: 1;
-    background-color: #FFFFFF;
-    background-repeat: repeat-x;
-    background-position: left center;
-    background-size: auto 100%;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='52' viewBox='0 0 260 52'%3E%3Cg transform='translate(14,8) rotate(-14)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%230EA5E9'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%230EA5E9'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%230EA5E9'/%3E%3C/g%3E%3Cg transform='translate(48,4) rotate(12)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23EC4899'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%23EC4899'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23EC4899'/%3E%3C/g%3E%3Cg transform='translate(84,14) rotate(-8)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23F97316'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%23F97316'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23F97316'/%3E%3C/g%3E%3Cg transform='translate(122,5) rotate(18)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%2384CC16'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%2384CC16'/%3E%3Ccircle cx='0' cy='9' r='3.2' fill='%2384CC16'/%3E%3C/g%3E%3Cg transform='translate(160,12) rotate(-18)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23FACC15'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23FACC15'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%23FACC15'/%3E%3C/g%3E%3Cg transform='translate(198,6) rotate(9)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23A855F7'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%23A855F7'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23A855F7'/%3E%3C/g%3E%3Cg transform='translate(232,15) rotate(-11)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%2310B981'/%3E%3Ccircle cx='0' cy='9' r='3.2' fill='%2310B981'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%2310B981'/%3E%3C/g%3E%3C/svg%3E");
-}
+    /* Clean secondary button (Reject) without double border */
+    [data-testid="stMain"] .stButton > button[kind="secondary"] {
+        background-color: #FFFFFF !important;
+        color: #0F172A !important;
+        border: 1px solid #94A3B8 !important;
+        border-radius: 8px !important;
+        min-height: 40px !important;
+        font-weight: 600 !important;
+        opacity: 1 !important;
+    }
 
-[data-testid="stSidebar"] {
-    background-color: #0F294A !important;
-    border-right: 1px solid #1E3A5F !important;
-}
+    [data-testid="stMain"] .stButton > button[kind="secondary"] * {
+        background-color: transparent !important;
+        color: #0F172A !important;
+        border: none !important;
+        font-weight: 600 !important;
+        opacity: 1 !important;
+    }
 
-[data-testid="stSidebar"] * {
-    color: #F8FAFC !important;
-    opacity: 1 !important;
-}
+    /* Primary button (Approve) */
+    [data-testid="stMain"] .stButton > button[kind="primary"],
+    [data-testid="stMain"] .stButton > button[kind="primary"] *,
+    [data-testid="stMain"] .stFormSubmitButton > button,
+    [data-testid="stMain"] .stFormSubmitButton > button *,
+    [data-testid="stMain"] [data-testid="stDownloadButton"] > button,
+    [data-testid="stMain"] [data-testid="stDownloadButton"] > button * {
+        background-color: #0F294A !important;
+        color: #FFFFFF !important;
+        border: 1px solid #0F294A !important;
+        border-radius: 8px !important;
+        min-height: 40px !important;
+        font-weight: 600 !important;
+        opacity: 1 !important;
+    }
 
-.sidebar-brand {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 12px;
-    padding: 14px 12px;
-    margin-bottom: 14px;
-}
+    [data-testid="stMain"] [data-testid="stVegaLiteChart"],
+    [data-testid="stMain"] [data-testid="stVegaLiteChart"] > div {
+        background-color: #FFFFFF !important;
+        border-radius: 8px;
+        width: 100% !important;
+        padding: 0 !important;
+    }
 
-.sidebar-section-label {
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    color: #5EEAD4 !important;
-    margin: 14px 0 6px 4px;
-}
+    .gov-header-banner {
+        position: relative;
+        overflow: hidden;
+        background-color: #FFFFFF;
+        border: 1px solid #CBD5E1;
+        border-radius: 12px;
+        padding: 16px 20px;
+        margin-bottom: 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
 
-[data-testid="stSidebar"] .stButton > button,
-[data-testid="stSidebar"] .stButton > button * {
-    width: 100% !important;
-    text-align: left !important;
-    justify-content: flex-start !important;
-    background-color: rgba(255, 255, 255, 0.06) !important;
-    color: #FFFFFF !important;
-    border: 1px solid rgba(255, 255, 255, 0.16) !important;
-    border-radius: 9px !important;
-    font-size: 13.5px !important;
-    font-weight: 600 !important;
-}
+    .gov-header-banner > div {
+        position: relative;
+        z-index: 2;
+    }
 
-[data-testid="stSidebar"] .stButton > button[kind="primary"],
-[data-testid="stSidebar"] .stButton > button[kind="primary"] * {
-    background-color: #0D9488 !important;
-    color: #FFFFFF !important;
-    font-weight: 700 !important;
-    border: 1px solid #14B8A6 !important;
-}
+    .dark-summary-banner {
+        background: #162438;
+        color: #FFFFFF !important;
+        border-radius: 10px;
+        padding: 13px 16px;
+        margin: 10px 0;
+        font-size: 13.5px;
+        font-weight: 600;
+        line-height: 1.45;
+    }
 
-[data-testid="stMain"] h1,
-[data-testid="stMain"] h2,
-[data-testid="stMain"] h3,
-[data-testid="stMain"] h4,
-[data-testid="stMain"] [data-testid="stWidgetLabel"],
-[data-testid="stMain"] [data-testid="stWidgetLabel"] *,
-[data-testid="stMain"] [data-testid="stMetricLabel"],
-[data-testid="stMain"] [data-testid="stMetricLabel"] *,
-[data-testid="stMain"] [data-testid="stMetricValue"],
-[data-testid="stMain"] [data-testid="stMetricValue"] *,
-[data-testid="stMain"] [data-testid="stCaptionContainer"],
-[data-testid="stMain"] [data-testid="stCaptionContainer"] * {
-    color: #000000 !important;
-    opacity: 1 !important;
-}
+    .dark-summary-banner * {
+        color: #FFFFFF !important;
+    }
 
-/* Fix double border on secondary buttons (like "Reject") */
-[data-testid="stMain"] .stButton > button[kind="secondary"] {
-    background-color: #FFFFFF !important;
-    color: #000000 !important;
-    border: 1px solid #94A3B8 !important;
-    font-weight: 600 !important;
-    opacity: 1 !important;
-}
+    .saved-centre-pill {
+        background-color: #E6F4F1;
+        color: #0F766E;
+        border: 1px solid #0F766E;
+        border-radius: 8px;
+        padding: 9px 12px;
+        font-size: 13px;
+        font-weight: 700;
+        text-align: center;
+    }
 
-[data-testid="stMain"] .stButton > button[kind="secondary"] * {
-    background-color: transparent !important;
-    color: #000000 !important;
-    border: none !important;
-    font-weight: 600 !important;
-    opacity: 1 !important;
-}
+    .kpi-card {
+        background: #FFFFFF;
+        border: 1px solid #CBD5E1;
+        border-top: 4px solid #0F294A;
+        border-radius: 12px;
+        padding: 16px 18px;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
 
-[data-testid="stMain"] .stButton > button[kind="primary"],
-[data-testid="stMain"] .stButton > button[kind="primary"] *,
-[data-testid="stMain"] .stFormSubmitButton > button,
-[data-testid="stMain"] .stFormSubmitButton > button *,
-[data-testid="stMain"] [data-testid="stDownloadButton"] > button,
-[data-testid="stMain"] [data-testid="stDownloadButton"] > button * {
-    background-color: #0F294A !important;
-    color: #FFFFFF !important;
-    border: 1px solid #0F294A !important;
-    font-weight: 600 !important;
-    opacity: 1 !important;
-}
+    .kpi-card.teal { border-top-color: #0D9488; }
+    .kpi-card.lblue { border-top-color: #0284C7; }
+    .kpi-title { font-size: 12px; font-weight: 700; text-transform: uppercase; color: #000000; margin-bottom: 6px; }
+    .kpi-num { font-size: 30px; font-weight: 800; color: #000000; line-height: 1.1; }
+    .kpi-sub { font-size: 12px; color: #334155; font-weight: 600; margin-top: 5px; }
 
-[data-testid="stMain"] [data-testid="stVegaLiteChart"],
-[data-testid="stMain"] [data-testid="stVegaLiteChart"] > div {
-    background-color: #FFFFFF !important;
-    border-radius: 8px;
-    width: 100% !important;
-    padding: 0 !important;
-}
+    .box6-kpi-card {
+        background: #FFFFFF;
+        border-radius: 10px;
+        padding: 36px 24px;
+        height: 400px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+    }
 
-.gov-header-banner {
-    position: relative;
-    overflow: hidden;
-    background-color: #FFFFFF;
-    border: 1px solid #CBD5E1;
-    border-radius: 12px;
-    padding: 16px 20px;
-    margin-bottom: 14px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-}
+    .box6-kpi-number {
+        font-size: clamp(54px, 5vw, 72px);
+        font-weight: 800;
+        color: #0F294A;
+        line-height: 1.05;
+        margin-bottom: 14px;
+    }
 
-.gov-header-banner > div {
-    position: relative;
-    z-index: 2;
-}
+    .box6-kpi-label {
+        font-size: 16px;
+        font-weight: 600;
+        color: #334155;
+        line-height: 1.45;
+    }
 
-.dark-summary-banner {
-    background: #162438;
-    color: #FFFFFF !important;
-    border-radius: 10px;
-    padding: 13px 16px;
-    margin: 10px 0;
-    font-size: 13.5px;
-    font-weight: 600;
-    line-height: 1.45;
-}
+    /* Status Pill Badges matching reference image */
+    .status-badge {
+        display: inline-block;
+        padding: 3px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        margin-left: 8px;
+        vertical-align: middle;
+    }
+    .badge-approved {
+        background: #DCFCE7 !important;
+        color: #166534 !important;
+        border: 1px solid #86EFAC !important;
+    }
+    .badge-pending {
+        background: #FEF3C7 !important;
+        color: #92400E !important;
+        border: 1px solid #FCD34D !important;
+    }
+    .badge-rejected {
+        background: #FEE2E2 !important;
+        color: #991B1B !important;
+        border: 1px solid #FCA5A5 !important;
+    }
 
-.dark-summary-banner * {
-    color: #FFFFFF !important;
-}
+    [data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="false"],
+    [data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="false"] *,
+    [data-testid="stTabs"] [data-baseweb="tab-list"] button[data-baseweb="tab"][aria-selected="false"],
+    [data-testid="stTabs"] [data-baseweb="tab-list"] button[data-baseweb="tab"][aria-selected="false"] * {
+        color: #000000 !important;
+        -webkit-text-fill-color: #000000 !important;
+        opacity: 1 !important;
+        fill: #000000 !important;
+    }
 
-.saved-centre-pill {
-    background-color: #E6F4F1;
-    color: #0F766E;
-    border: 1px solid #0F766E;
-    border-radius: 8px;
-    padding: 9px 12px;
-    font-size: 13px;
-    font-weight: 700;
-    text-align: center;
-}
+    [data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="true"],
+    [data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="true"] *,
+    [data-testid="stTabs"] [data-baseweb="tab-list"] button[role="tab"][aria-selected="true"],
+    [data-testid="stTabs"] [data-baseweb="tab-list"] button[role="tab"][aria-selected="true"] * {
+        color: #DC2626 !important;
+        -webkit-text-fill-color: #DC2626 !important;
+        opacity: 1 !important;
+    }
 
-.kpi-card {
-    background: #FFFFFF;
-    border: 1px solid #CBD5E1;
-    border-top: 4px solid #0F294A;
-    border-radius: 12px;
-    padding: 16px 18px;
-    max-width: 100%;
-    overflow-wrap: anywhere;
-}
-
-.kpi-card.teal { border-top-color: #0D9488; }
-.kpi-card.lblue { border-top-color: #0284C7; }
-.kpi-title { font-size: 12px; font-weight: 700; text-transform: uppercase; color: #000000; margin-bottom: 6px; }
-.kpi-num { font-size: 30px; font-weight: 800; color: #000000; line-height: 1.1; }
-.kpi-sub { font-size: 12px; color: #334155; font-weight: 600; margin-top: 5px; }
-
-.box6-kpi-card {
-    background: #FFFFFF;
-    border-radius: 10px;
-    padding: 36px 24px;
-    height: 400px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-}
-
-.box6-kpi-number {
-    font-size: clamp(54px, 5vw, 72px);
-    font-weight: 800;
-    color: #0F294A;
-    line-height: 1.05;
-    margin-bottom: 14px;
-}
-
-.box6-kpi-label {
-    font-size: 16px;
-    font-weight: 600;
-    color: #334155;
-    line-height: 1.45;
-}
-
-.status-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
-.badge-approved { background: #CCFBF1; color: #000000; border: 1px solid #0D9488; }
-.badge-pending { background: #FEF3C7; color: #000000; border: 1px solid #D97706; }
-.badge-rejected { background: #FEE2E2; color: #000000; border: 1px solid #DC2626; }
-
-[data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="false"],
-[data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="false"] *,
-[data-testid="stTabs"] [data-baseweb="tab-list"] button[data-baseweb="tab"][aria-selected="false"],
-[data-testid="stTabs"] [data-baseweb="tab-list"] button[data-baseweb="tab"][aria-selected="false"] * {
-    color: #000000 !important;
-    -webkit-text-fill-color: #000000 !important;
-    opacity: 1 !important;
-    fill: #000000 !important;
-}
-
-[data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="true"],
-[data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="true"] *,
-[data-testid="stTabs"] [data-baseweb="tab-list"] button[role="tab"][aria-selected="true"],
-[data-testid="stTabs"] [data-baseweb="tab-list"] button[role="tab"][aria-selected="true"] * {
-    color: #DC2626 !important;
-    -webkit-text-fill-color: #DC2626 !important;
-    opacity: 1 !important;
-}
-
-[data-testid="stTabs"] [data-baseweb="tab-highlight"] {
-    background-color: #DC2626 !important;
-}
-</style>
-""",
+    [data-testid="stTabs"] [data-baseweb="tab-highlight"] {
+        background-color: #DC2626 !important;
+    }
+    </style>
+    """,
     unsafe_allow_html=True,
 )
 
@@ -1876,7 +1927,6 @@ with st.sidebar:
     if st.button("Settings", key="nav_Settings", type="primary" if is_settings else "secondary", use_container_width=True):
         navigate_to("Settings")
         st.rerun()
-
     if st.button("Logout", key="nav_Logout", type="secondary", use_container_width=True):
         st.session_state["logged_out"] = True
         st.rerun()
@@ -1961,7 +2011,7 @@ html, body {{
         <div class="lg-item"><span class="lg-swatch" style="background:#0D9488;"></span>Green: Good Accessibility</div>
         <div class="lg-item"><span class="lg-swatch" style="background:#EAB308;"></span>Yellow: Moderate Accessibility</div>
         <div class="lg-item"><span class="lg-swatch" style="background:#DC2626;"></span>Red: Poor Accessibility</div>
-        <div class="lg-item"><span class="lg-swatch" style="background:#0F294A;border-radius:999px;"></span>Autism Centre</div>
+        <div class="lg-item"><span class="lg-swatch" style="background:#0F294A; border-radius:999px;"></span>Autism Centre</div>
     </div>
     <div style="color:#000000;">Scope: Kelantan State (10 Districts)</div>
 </div>
@@ -2013,6 +2063,7 @@ const geoLayer = L.geoJSON(kelantanGeo, {{
             `<div><strong>Student-to-Centre Ratio:</strong> ${{info.student_per_centre ?? 0}}:1</div>` +
             '</div>'
         );
+
         const center = layer.getBounds().getCenter();
         L.marker(center, {{
             interactive: false,
@@ -2165,7 +2216,7 @@ const houseIcon = L.divIcon({{
 const homeMarker = L.marker(homeLatLng, {{ icon: houseIcon, zIndexOffset: 1000 }}).addTo(map);
 homeMarker.bindPopup(
     '<div style="font-family:Inter,sans-serif;min-width:210px;line-height:1.45;color:#000000;">' +
-    '<div style="font-size:13.5px;font-weight:800;">Child\'s Residential Location</div>' +
+    '<div style="font-size:13.5px;font-weight:800;">Child\\'s Residential Location</div>' +
     `<div style="font-size:12.5px;font-weight:700;margin:3px 0;">${{ctx.child_name}} (Age ${{ctx.age}})</div>` +
     `<div style="font-size:12px;"><strong>District:</strong> ${{ctx.district}}</div>` +
     `<div style="font-size:12px;"><strong>Address:</strong> ${{ctx.residential_address}}</div>` +
@@ -2213,7 +2264,7 @@ const centreMarkers = {{}};
     const m = L.marker(cLatLng, {{ icon: numIcon, zIndexOffset: 900 - c.rank }}).addTo(map);
     m.bindPopup(
         '<div style="font-family:Inter,sans-serif;min-width:240px;line-height:1.45;color:#000000;">' +
-        `<div style="display:inline-block;background:${{col}};color:#FFFFFF;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;margin-bottom:5px;">#${{c.rank}} - ${{c.suitability_pct}}% Suitability</div>` +
+        `<div style="display:inline-block;background:${{col}};color:#FFFFFF;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;margin-bottom:4px;">Recommendation #${{c.rank}} - ${{c.suitability_pct}}% Suitability</div>` +
         `<div style="font-size:14px;font-weight:800;">${{c.centre_name}}</div>` +
         `<div style="font-size:12px;font-weight:700;margin:3px 0;">Distance from Home: ${{c.distance_km}} km</div>` +
         `<div style="font-size:12px;"><strong>Address:</strong> ${{c.address}}</div>` +
@@ -2689,42 +2740,93 @@ elif active_page == "Student Registration Records":
                 hide_index=True,
             )
 
-        st.subheader("Inspect Submission & Update Approval Status")
+        st.markdown(
+            """
+            <div class="inspect-section-header">
+                <div class="inspect-header-left">
+                    <svg width="38" height="38" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M6 10h11a3 3 0 0 1 6 0h1v11a3 3 0 0 1 0 6v3H13a3 3 0 0 1-6 0H6V10z" fill="#3B82F6" opacity="0.85"/>
+                        <path d="M20 6h12v12h-4a3 3 0 0 0-6 0h-2V6z" fill="#EF4444" opacity="0.85"/>
+                        <path d="M20 20h14v14H20v-4a3 3 0 0 0 0-6v-4z" fill="#F59E0B" opacity="0.9"/>
+                        <path d="M8 22h12v12H8V22z" fill="#10B981" opacity="0.85"/>
+                    </svg>
+                    <div class="inspect-header-title">Inspect Submission &amp; Update Approval Status</div>
+                </div>
+                <svg width="46" height="42" viewBox="0 0 48 44" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="14" y="16" width="18" height="18" rx="4" fill="#3B82F6"/>
+                    <circle cx="23" cy="16" r="3.5" fill="#3B82F6"/>
+                    <circle cx="32" cy="25" r="3.5" fill="#FACC15"/>
+                    <path d="M10 22c-2 4-1 10 3 13l5 3v-6l-4-3c-2-2-2-5-1-7h-3z" fill="#F97316"/>
+                    <path d="M36 22c2 4 1 10-3 13l-5 3v-6l4-3c2-2 2-5 1-7h3z" fill="#EF4444"/>
+                    <line x1="15" y1="11" x2="12" y2="6" stroke="#3B82F6" stroke-width="2.2" stroke-linecap="round"/>
+                    <line x1="20" y1="9" x2="19" y2="4" stroke="#10B981" stroke-width="2.2" stroke-linecap="round"/>
+                    <line x1="26" y1="9" x2="27" y2="4" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round"/>
+                    <line x1="31" y1="11" x2="34" y2="6" stroke="#EF4444" stroke-width="2.2" stroke-linecap="round"/>
+                </svg>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
         for _, r in view_regs.iterrows():
             badge_cls = (
                 "badge-approved"
                 if r["status"] == "Approved"
                 else ("badge-rejected" if r["status"] == "Rejected" else "badge-pending")
             )
+
+            rec_list = []
+            try:
+                rec_list = (
+                    json.loads(r["recommended_centres_json"])
+                    if r["recommended_centres_json"]
+                    else []
+                )
+            except Exception:
+                rec_list = []
+
+            if not rec_list:
+                req_s = [
+                    x.strip()
+                    for x in str(r["required_services"]).split(",")
+                    if x.strip()
+                ]
+                rec_list = compute_top_3_centres(
+                    float(r["home_lat"]), float(r["home_lon"]), req_s, centres_df
+                )
+
+            rec_summary = " | ".join(
+                [
+                    f"#{x['rank']} {x['centre_name']} ({x['distance_km']} km, {x['suitability_pct']}%)"
+                    for x in rec_list
+                ]
+            )
+
             with st.container(border=True):
-                h1, h2 = st.columns([3.2, 1], vertical_alignment="center")
+                h1, h2 = st.columns([3.6, 1], vertical_alignment="center")
                 with h1:
                     st.markdown(
-                        f"**{r['reg_code']} - {r['child_name']}** (Age {r['age']} - {r['diagnosis']}) "
-                        f"<span class='status-badge {badge_cls}'>{r['status']}</span>",
+                        f"""
+                        <div style="font-size:15.5px; color:#0F172A; margin-bottom:10px; line-height:1.45;">
+                            <strong>{html.escape(str(r['reg_code']))} - {html.escape(str(r['child_name']))}</strong>
+                            (Age {int(r['age'])} - {html.escape(str(r['diagnosis']))})
+                            <span class="status-badge {badge_cls}">{html.escape(str(r['status']))}</span>
+                        </div>
+                        <div style="font-size:13.5px; color:#1E293B; margin-bottom:9px; line-height:1.45;">
+                            <strong>Parent:</strong> {html.escape(str(r['parent_name']))} ({html.escape(str(r['parent_contact']))}) &nbsp;|&nbsp;
+                            <strong>District:</strong> {html.escape(str(r['district']))} &nbsp;|&nbsp;
+                            <strong>Address:</strong> {html.escape(str(r['residential_address']))}
+                        </div>
+                        <div style="font-size:13.5px; color:#1E293B; margin-bottom:9px; line-height:1.45;">
+                            <strong>Required Therapy:</strong> {html.escape(str(r['required_services']))} &nbsp;|&nbsp;
+                            <strong>Selected Preferred Centre:</strong> {html.escape(str(r['selected_centre'] or 'Not yet selected'))}
+                        </div>
+                        <div style="font-size:12.5px; color:#475569; line-height:1.45;">
+                            System Recommended Centres: {html.escape(rec_summary)}
+                        </div>
+                        """,
                         unsafe_allow_html=True,
                     )
-                    st.write(
-                        f"**Parent:** {r['parent_name']} ({r['parent_contact']}) | "
-                        f"**District:** {r['district']} | **Address:** {r['residential_address']}"
-                    )
-                    st.write(
-                        f"**Required Therapy:** {r['required_services']} | "
-                        f"**Selected Preferred Centre:** {r['selected_centre'] or 'Not yet selected'}"
-                    )
-
-                    rec_list = []
-                    try:
-                        rec_list = json.loads(r["recommended_centres_json"]) if r["recommended_centres_json"] else []
-                    except Exception:
-                        rec_list = []
-                    if not rec_list:
-                        req_s = [x.strip() for x in str(r["required_services"]).split(",") if x.strip()]
-                        rec_list = compute_top_3_centres(float(r["home_lat"]), float(r["home_lon"]), req_s, centres_df)
-                    rec_summary = " | ".join(
-                        [f"#{x['rank']} {x['centre_name']} ({x['distance_km']} km, {x['suitability_pct']}%)" for x in rec_list]
-                    )
-                    st.caption(f"System Recommended Centres: {rec_summary}")
 
                 with h2:
                     if st.button("Approve", key=f"app_{r['id']}", type="primary", use_container_width=True):
@@ -2753,7 +2855,7 @@ elif active_page == "Student Registration Records":
                         st.success(f"{r['reg_code']} approved and synced to Student Registry!")
                         st.rerun()
 
-                    st.markdown("<div style='height:4px;'></div>", unsafe_allow_html=True)
+                    st.markdown("<div style='height:6px;'></div>", unsafe_allow_html=True)
                     if st.button("Reject", key=f"rej_{r['id']}", type="secondary", use_container_width=True):
                         conn = get_conn()
                         conn.execute("UPDATE parent_registrations SET status='Rejected' WHERE id=?", (int(r["id"]),))
@@ -3021,6 +3123,7 @@ elif active_page == "Accessibility Analytics":
                 if row1_cols[idx].button(d_name, key=f"dist_chip_{d_name}", type="primary" if is_sel else "secondary", use_container_width=True):
                     st.session_state["analytics_selected_district"] = d_name
                     st.rerun()
+
             row2_cols = st.columns(5)
             for idx, d_name in enumerate(KELANTAN_DISTRICTS[5:]):
                 is_sel = (d_name == st.session_state["analytics_selected_district"])
@@ -3331,72 +3434,71 @@ elif active_page == "Child Registration":
 
             submitted = st.form_submit_button("Submit and Find Suitable Centres", type="primary", use_container_width=True)
 
-        if submitted:
-            errors = []
-            if not child_name.strip():
-                errors.append("Child's full name is required.")
-            if not res_address.strip():
-                errors.append("Residential address is required.")
-            if not req_services:
-                errors.append("Please select at least one required therapy service.")
-            if not parent_name.strip():
-                errors.append("Parent's name is required.")
-            if not parent_contact.strip() or len(parent_contact.strip()) < 8:
-                errors.append("Please enter a valid parent contact number.")
+            if submitted:
+                errors = []
+                if not child_name.strip():
+                    errors.append("Child's full name is required.")
+                if not res_address.strip():
+                    errors.append("Residential address is required.")
+                if not req_services:
+                    errors.append("Please select at least one required therapy service.")
+                if not parent_name.strip():
+                    errors.append("Parent's name is required.")
+                if not parent_contact.strip() or len(parent_contact.strip()) < 8:
+                    errors.append("Please enter a valid parent contact number.")
 
-            if errors:
-                for err in errors:
-                    st.error(err)
-            elif centres_df.empty:
-                st.error("Insufficient autism centre data in the database. Please ask an administrator to add centre records first.")
-            else:
-                home_lat, home_lon = estimate_home_coordinates(district_in, res_address)
-                top3 = compute_top_3_centres(home_lat, home_lon, req_services, centres_df)
+                if errors:
+                    for err in errors:
+                        st.error(err)
+                elif centres_df.empty:
+                    st.error("Insufficient autism centre data in the database. Please ask an administrator to add centre records first.")
+                else:
+                    home_lat, home_lon = estimate_home_coordinates(district_in, res_address)
+                    top3 = compute_top_3_centres(home_lat, home_lon, req_services, centres_df)
 
-                conn = get_conn()
-                cur = conn.cursor()
-                cur.execute("SELECT COUNT(*) FROM parent_registrations")
-                next_reg_num = cur.fetchone()[0] + 1
-                reg_code = f"REG-2026-{next_reg_num:03d}"
-                now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
+                    conn = get_conn()
+                    cur = conn.cursor()
+                    cur.execute("SELECT COUNT(*) FROM parent_registrations")
+                    next_reg_num = cur.fetchone()[0] + 1
+                    reg_code = f"REG-2026-{next_reg_num:03d}"
+                    now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
 
-                cur.execute(
-                    """
-                    INSERT INTO parent_registrations
-                    (reg_code, child_name, age, diagnosis, residential_address, district, home_lat, home_lon,
-                     required_services, parent_name, parent_contact, recommended_centres_json,
-                     selected_centre, status, submitted_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', ?)
-                    """,
-                    (
-                        reg_code, child_name.strip(), int(child_age), diagnosis_cat,
-                        res_address.strip(), district_in, home_lat, home_lon,
-                        ", ".join(req_services), parent_name.strip(), parent_contact.strip(),
-                        json.dumps(top3), top3[0]["centre_name"] if top3 else "", now_str,
-                    ),
-                )
-                conn.commit()
-                conn.close()
+                    cur.execute(
+                        """
+                        INSERT INTO parent_registrations
+                        (reg_code, child_name, age, diagnosis, residential_address, district, home_lat, home_lon,
+                         required_services, parent_name, parent_contact, recommended_centres_json, selected_centre, status, submitted_at)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', ?)
+                        """,
+                        (
+                            reg_code, child_name.strip(), int(child_age), diagnosis_cat,
+                            res_address.strip(), district_in, home_lat, home_lon,
+                            ", ".join(req_services), parent_name.strip(), parent_contact.strip(),
+                            json.dumps(top3), top3[0]["centre_name"] if top3 else "", now_str,
+                        ),
+                    )
+                    conn.commit()
+                    conn.close()
 
-                st.session_state["latest_recommendation_context"] = {
-                    "reg_code": reg_code,
-                    "child_name": child_name.strip(),
-                    "age": int(child_age),
-                    "diagnosis": diagnosis_cat,
-                    "residential_address": res_address.strip(),
-                    "district": district_in,
-                    "home_lat": home_lat,
-                    "home_lon": home_lon,
-                    "required_services": req_services,
-                    "parent_name": parent_name.strip(),
-                    "parent_contact": parent_contact.strip(),
-                    "top3": top3,
-                    "focused_rank": 0,
-                    "selected_centre": top3[0]["centre_name"] if top3 else "",
-                    "just_submitted": True,
-                }
-                navigate_to("Find Suitable Centres", "Parent / Guardian")
-                st.rerun()
+                    st.session_state["latest_recommendation_context"] = {
+                        "reg_code": reg_code,
+                        "child_name": child_name.strip(),
+                        "age": int(child_age),
+                        "diagnosis": diagnosis_cat,
+                        "residential_address": res_address.strip(),
+                        "district": district_in,
+                        "home_lat": home_lat,
+                        "home_lon": home_lon,
+                        "required_services": req_services,
+                        "parent_name": parent_name.strip(),
+                        "parent_contact": parent_contact.strip(),
+                        "top3": top3,
+                        "focused_rank": 0,
+                        "selected_centre": top3[0]["centre_name"] if top3 else "",
+                        "just_submitted": True,
+                    }
+                    navigate_to("Find Suitable Centres", "Parent / Guardian")
+                    st.rerun()
 
 elif active_page == "Find Suitable Centres":
     rec_ctx = st.session_state["latest_recommendation_context"]
@@ -3414,8 +3516,7 @@ elif active_page == "Find Suitable Centres":
             <div>
                 <div style="font-size:21px;font-weight:800;color:#000000;">Kelantan GIS Spatial Centre Recommendation</div>
                 <div style="font-size:13px;color:#334155;">
-                    Showing residential location and Top 3 matched autism centres for
-                    <strong>{html.escape(rec_ctx['child_name'])}</strong>
+                    Showing residential location and Top 3 matched autism centres for <strong>{html.escape(rec_ctx['child_name'])}</strong>
                     ({html.escape(rec_ctx['district'])})
                 </div>
             </div>
@@ -3448,6 +3549,7 @@ elif active_page == "Find Suitable Centres":
                     if st.button("Reset Overview", type="secondary", use_container_width=True):
                         rec_ctx["focused_rank"] = 0
                         st.rerun()
+
                 render_recommendation_gis_map(access_df, rec_ctx, map_height=540)
                 st.caption(
                     "Note: The suitability percentage is a system-generated spatial and service "
@@ -3478,8 +3580,7 @@ elif active_page == "Find Suitable Centres":
                         <div style="font-size:12px;color:#000000;line-height:1.45;">
                             <strong>Address:</strong> {html.escape(c['address'])}<br>
                             <strong>Available Services:</strong> {html.escape(c['services'])}<br>
-                            <strong>Contact:</strong> {html.escape(c['contact'])} &nbsp;|&nbsp;
-                            <strong>Hours:</strong> {html.escape(c['hours'])}
+                            <strong>Contact:</strong> {html.escape(c['contact'])} &nbsp;|&nbsp; <strong>Hours:</strong> {html.escape(c['hours'])}
                         </div>
                         <div style="margin-top:6px;background:#E6F4F1;border-left:3px solid {b_col};padding:6px 9px;border-radius:6px;font-size:11.8px;color:#000000;">
                             {html.escape(c['reason'])}
@@ -3487,11 +3588,13 @@ elif active_page == "Find Suitable Centres":
                         """,
                         unsafe_allow_html=True,
                     )
+
                     st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
                     btn1, btn2 = st.columns(2)
                     if btn1.button("View on GIS Map", key=f"view_map_{c['rank']}", type="secondary", use_container_width=True):
                         rec_ctx["focused_rank"] = c["rank"]
                         st.rerun()
+
                     if is_selected:
                         btn2.markdown('<div class="saved-centre-pill">Preferred Centre Saved</div>', unsafe_allow_html=True)
                     else:
@@ -3528,7 +3631,7 @@ elif active_page == "Learning Modules":
                 with st.container(border=True):
                     st.markdown(
                         f"""
-                        <div style="background:linear-gradient(135deg, {mod['color']} 0%, {mod['accent']} 100%); color:#FFFFFF; border-radius:10px; padding:22px 20px;margin-bottom:12px;">
+                        <div style="background:linear-gradient(135deg, {mod['color']} 0%, {mod['accent']} 100%);color:#FFFFFF;border-radius:10px;padding:22px 20px;margin-bottom:12px;">
                             <div style="font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#FFFFFF;">
                                 {html.escape(mod['code'])} - {html.escape(mod['domain'])}
                             </div>
