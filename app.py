@@ -1,7 +1,6 @@
 import json
 import os
 import sqlite3
-
 import folium
 import pandas as pd
 import plotly.express as px
@@ -11,13 +10,15 @@ import streamlit.components.v1 as components
 
 st.set_page_config(
     page_title="Kelantan Autism GIS Analytics Dashboard",
-    page_icon="🗺️",
+    page_icon="",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.environ.get("AUTISM_GIS_DB_PATH", os.path.join(BASE_DIR, "kelantan_autism_gis.db"))
+DB_PATH = os.environ.get(
+    "AUTISM_GIS_DB_PATH", os.path.join(BASE_DIR, "kelantan_autism_gis.db")
+)
 GEOJSON_PATH = os.path.join(BASE_DIR, "data", "kelantan_districts.geojson")
 
 GRAPH_PALETTE = [
@@ -47,7 +48,6 @@ def get_conn():
 def init_db():
     conn = get_conn()
     cur = conn.cursor()
-
     cur.execute(
         """
         CREATE TABLE IF NOT EXISTS districts (
@@ -59,7 +59,6 @@ def init_db():
         )
         """
     )
-
     cur.execute(
         """
         CREATE TABLE IF NOT EXISTS centres (
@@ -73,7 +72,6 @@ def init_db():
         )
         """
     )
-
     cur.execute(
         """
         CREATE TABLE IF NOT EXISTS students (
@@ -143,10 +141,7 @@ def init_db():
             ("KLT-015", "Student O", "Jeli", "ASD Level 1", "Behavioral Support", 1),
         ]
         cur.executemany(
-            """
-            INSERT INTO students (student_code, full_name, district_name, diagnosis, therapy_required, is_verified)
-            VALUES (?, ?, ?, ?, ?, ?)
-            """,
+            "INSERT INTO students (student_code, full_name, district_name, diagnosis, therapy_required, is_verified) VALUES (?, ?, ?, ?, ?, ?)",
             sample_students,
         )
 
@@ -157,10 +152,12 @@ def init_db():
 def load_dashboard_data():
     conn = get_conn()
     districts_df = pd.read_sql_query(
-        "SELECT id, name, accessibility_status, lat, lng FROM districts ORDER BY name ASC", conn
+        "SELECT id, name, accessibility_status, lat, lng FROM districts ORDER BY name ASC",
+        conn,
     )
     centres_df = pd.read_sql_query(
-        "SELECT id, name, district_name, lat, lng, therapies_offered FROM centres ORDER BY name ASC", conn
+        "SELECT id, name, district_name, lat, lng, therapies_offered FROM centres ORDER BY name ASC",
+        conn,
     )
     students_df = pd.read_sql_query(
         "SELECT id, student_code, full_name, district_name, diagnosis, therapy_required, is_verified FROM students ORDER BY id DESC",
@@ -223,10 +220,7 @@ def add_student_record(student_code, full_name, district_name, diagnosis, therap
     conn = get_conn()
     cur = conn.cursor()
     cur.execute(
-        """
-        INSERT INTO students (student_code, full_name, district_name, diagnosis, therapy_required, is_verified)
-        VALUES (?, ?, ?, ?, ?, ?)
-        """,
+        "INSERT INTO students (student_code, full_name, district_name, diagnosis, therapy_required, is_verified) VALUES (?, ?, ?, ?, ?, ?)",
         (
             student_code.strip(),
             full_name.strip(),
@@ -244,10 +238,7 @@ def add_centre_record(name, district_name, lat, lng, therapies_offered):
     conn = get_conn()
     cur = conn.cursor()
     cur.execute(
-        """
-        INSERT INTO centres (name, district_name, lat, lng, therapies_offered)
-        VALUES (?, ?, ?, ?, ?)
-        """,
+        "INSERT INTO centres (name, district_name, lat, lng, therapies_offered) VALUES (?, ?, ?, ?, ?)",
         (
             name.strip(),
             district_name.strip(),
@@ -263,144 +254,173 @@ def add_centre_record(name, district_name, lat, lng, therapies_offered):
 def apply_custom_theme():
     st.markdown(
         """
-        <style>
-            @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
-            :root, .stApp {
-                --text-color: #000000 !important;
-                font-family: 'Inter', 'Roboto', Arial, sans-serif;
-                color: #000000 !important;
-                background-color: #F4F7FB !important;
-            }
+:root, .stApp {
+    --text-color: #000000 !important;
+    font-family: 'Inter', 'Roboto', Arial, sans-serif;
+    color: #000000 !important;
+    background-color: #F4F7FB !important;
+}
 
-            [data-testid="stSidebar"] {
-                background-color: #FFFFFF !important;
-                border-right: 1px solid #CBD5E1;
-            }
+[data-testid="stSidebar"] {
+    background-color: #FFFFFF !important;
+    border-right: 1px solid #CBD5E1;
+}
 
-            [data-testid="stSidebar"] * {
-                color: #000000 !important;
-            }
+[data-testid="stSidebar"] * {
+    color: #000000 !important;
+}
 
-            h1, h2, h3, h4, h5, h6,
-            [data-testid="stWidgetLabel"],
-            [data-testid="stWidgetLabel"] *,
-            [data-testid="stMetricLabel"],
-            [data-testid="stMetricLabel"] *,
-            [data-testid="stMetricValue"],
-            [data-testid="stMetricValue"] *,
-            [data-testid="stMetricDelta"] *,
-            button[data-baseweb="tab"],
-            button[data-baseweb="tab"] * {
-                color: #000000 !important;
-                opacity: 1 !important;
-            }
+h1, h2, h3, h4, h5, h6,
+[data-testid="stWidgetLabel"],
+[data-testid="stWidgetLabel"] *,
+[data-testid="stMetricLabel"],
+[data-testid="stMetricLabel"] *,
+[data-testid="stMetricValue"],
+[data-testid="stMetricValue"] *,
+[data-testid="stMetricDelta"] * {
+    color: #000000 !important;
+    opacity: 1 !important;
+}
 
-            h1, h2, h3, h4, h5, h6 {
-                font-weight: 700 !important;
-            }
+h1, h2, h3, h4, h5, h6 {
+    font-weight: 700 !important;
+}
 
-            [data-testid="stMetric"] {
-                background-color: #FFFFFF !important;
-                border: 1px solid #CBD5E1;
-                border-top: 4px solid #17365D;
-                border-radius: 10px;
-                padding: 0.85rem 1rem;
-            }
+[data-testid="stMetric"] {
+    background-color: #FFFFFF !important;
+    border: 1px solid #CBD5E1;
+    border-top: 4px solid #17365D;
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+}
 
-            .section-card {
-                background-color: #FFFFFF;
-                border: 1px solid #CBD5E1;
-                border-radius: 10px;
-                padding: 1.1rem 1.25rem;
-                margin-bottom: 1rem;
-            }
+.section-card {
+    background-color: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    padding: 1.1rem 1.25rem;
+    margin-bottom: 1rem;
+}
 
-            .detail-box {
-                background-color: #FFFFFF;
-                border: 1px solid #0F8B8D;
-                border-left: 5px solid #17365D;
-                border-radius: 10px;
-                padding: 1.1rem 1.3rem;
-                margin-top: 0.75rem;
-                margin-bottom: 1.25rem;
-            }
+.detail-box {
+    background-color: #FFFFFF;
+    border: 1px solid #0F8B8D;
+    border-left: 5px solid #17365D;
+    border-radius: 10px;
+    padding: 1.1rem 1.3rem;
+    margin-top: 0.75rem;
+    margin-bottom: 1.25rem;
+}
 
-            /* Force black text inside custom HTML cards/templates that set white/light inline colors */
-            .stMarkdown [style*="color: #fff"],
-            .stMarkdown [style*="color: #ffffff"],
-            .stMarkdown [style*="color: white"],
-            .stMarkdown [style*="color:#fff"],
-            .stMarkdown [style*="color:#ffffff"],
-            .stMarkdown [style*="color:white"],
-            .stMarkdown [style*="color: rgba(255"],
-            .stMarkdown [style*="color:rgba(255"] {
-                color: #000000 !important;
-            }
+.stMarkdown [style*="color: #fff"],
+.stMarkdown [style*="color: #ffffff"],
+.stMarkdown [style*="color: white"],
+.stMarkdown [style*="color:#fff"],
+.stMarkdown [style*="color:#ffffff"],
+.stMarkdown [style*="color:white"],
+.stMarkdown [style*="color: rgba(255"],
+.stMarkdown [style*="color:rgba(255"] {
+    color: #000000 !important;
+}
 
-            /* Keep dark navy banners/bars readable with crisp white text */
-            .stMarkdown div[style*="background"] [style*="color"],
-            .stMarkdown div[style*="linear-gradient"] * {
-                color: #FFFFFF !important;
-            }
+.stMarkdown div[style*="background"] [style*="color"],
+.stMarkdown div[style*="linear-gradient"] * {
+    color: #FFFFFF !important;
+}
 
-            /* Keep button text white on dark buttons */
-            .stButton > button,
-            .stButton > button *,
-            .stFormSubmitButton > button,
-            .stFormSubmitButton > button *,
-            button[kind="primary"],
-            button[kind="primary"] *,
-            button[kind="secondary"],
-            button[kind="secondary"] * {
-                background-color: #17365D !important;
-                color: #FFFFFF !important;
-                border-color: #0F2440 !important;
-                opacity: 1 !important;
-            }
+.stButton > button,
+.stButton > button *,
+.stFormSubmitButton > button,
+.stFormSubmitButton > button *,
+button[kind="primary"],
+button[kind="primary"] *,
+button[kind="secondary"],
+button[kind="secondary"] * {
+    background-color: #17365D !important;
+    color: #FFFFFF !important;
+    border-color: #0F2440 !important;
+    opacity: 1 !important;
+}
 
-            .stButton > button:hover,
-            .stFormSubmitButton > button:hover {
-                background-color: #1E3A5F !important;
-            }
+.stButton > button:hover,
+.stFormSubmitButton > button:hover {
+    background-color: #1E3A5F !important;
+}
 
-            /* Keep text inside selectboxes and inputs readable */
-            [data-baseweb="select"] div,
-            [data-baseweb="select"] span {
-                color: #FFFFFF !important;
-            }
+[data-baseweb="select"] div,
+[data-baseweb="select"] span {
+    color: #FFFFFF !important;
+}
 
-            [data-baseweb="popover"] li,
-            [data-baseweb="popover"] li * {
-                color: #000000 !important;
-                background-color: #FFFFFF !important;
-            }
+[data-baseweb="popover"] li,
+[data-baseweb="popover"] li * {
+    color: #000000 !important;
+    background-color: #FFFFFF !important;
+}
 
-            .map-legend {
-                display: flex;
-                flex-wrap: wrap;
-                gap: 1.1rem;
-                margin-top: 0.65rem;
-                font-size: 0.9rem;
-                font-weight: 500;
-                color: #000000;
-            }
+.map-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.1rem;
+    margin-top: 0.65rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #000000;
+}
 
-            .swatch {
-                display: inline-block;
-                width: 14px;
-                height: 14px;
-                border-radius: 3px;
-                margin-right: 6px;
-                vertical-align: middle;
-                border: 1px solid rgba(17, 24, 39, 0.25);
-            }
+.swatch {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    margin-right: 6px;
+    vertical-align: middle;
+    border: 1px solid rgba(17, 24, 39, 0.25);
+}
 
-            .leaflet-control-attribution a[href*="carto"] {
-                display: none !important;
-            }
-        </style>
-        """,
+.leaflet-control-attribution a[href*="carto"] {
+    display: none !important;
+}
+
+/* Solid Black Arial Tabs */
+div[data-baseweb="tab-list"] {
+    background-color: #FFFFFF !important;
+    border-radius: 8px !important;
+    padding: 4px 8px !important;
+    border: 1px solid #CBD5E1 !important;
+}
+
+button[data-baseweb="tab"],
+button[data-baseweb="tab"] div,
+button[data-baseweb="tab"] p,
+button[data-baseweb="tab"] span,
+button[data-baseweb="tab"][aria-selected="false"],
+button[data-baseweb="tab"][aria-selected="false"] div,
+button[data-baseweb="tab"][aria-selected="false"] p,
+button[data-baseweb="tab"][aria-selected="false"] span,
+button[data-baseweb="tab"][aria-selected="true"],
+button[data-baseweb="tab"][aria-selected="true"] div,
+button[data-baseweb="tab"][aria-selected="true"] p,
+button[data-baseweb="tab"][aria-selected="true"] span {
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 14.5px !important;
+    font-weight: 700 !important;
+    color: #000000 !important;
+    -webkit-text-fill-color: #000000 !important;
+    background-color: transparent !important;
+    opacity: 1 !important;
+    filter: none !important;
+}
+
+div[data-baseweb="tab-highlight"] {
+    background-color: #000000 !important;
+    height: 3px !important;
+}
+</style>
+""",
         unsafe_allow_html=True,
     )
 
@@ -439,7 +459,6 @@ def render_kelantan_map(summary_df, centres_df):
         if not os.path.exists(GEOJSON_PATH):
             st.info("Map temporarily unavailable")
             return
-
         with open(GEOJSON_PATH, "r", encoding="utf-8") as f:
             geo_data = json.load(f)
 
@@ -504,13 +523,13 @@ def render_kelantan_map(summary_df, centres_df):
         components.html(fmap._repr_html_(), height=430, scrolling=False)
         st.markdown(
             """
-            <div class="map-legend">
-                <span><span class="swatch" style="background:#16A34A;"></span>Good Accessibility</span>
-                <span><span class="swatch" style="background:#EAB308;"></span>Moderate Accessibility</span>
-                <span><span class="swatch" style="background:#DC2626;"></span>Poor Accessibility</span>
-                <span><span class="swatch" style="background:#17365D;border-radius:50%;"></span>Autism Centre</span>
-            </div>
-            """,
+<div class="map-legend">
+<span><span class="swatch" style="background:#16A34A;"></span>Good Accessibility</span>
+<span><span class="swatch" style="background:#EAB308;"></span>Moderate Accessibility</span>
+<span><span class="swatch" style="background:#DC2626;"></span>Poor Accessibility</span>
+<span><span class="swatch" style="background:#17365D;border-radius:50%;"></span>Autism Centre</span>
+</div>
+""",
             unsafe_allow_html=True,
         )
     except Exception:
@@ -521,7 +540,6 @@ def render_expanded_detail_panel():
     detail = st.session_state.get("expanded_detail")
     if not detail:
         return
-
     st.markdown('<div class="detail-box">', unsafe_allow_html=True)
     hdr_col, btn_col = st.columns([6, 1])
     with hdr_col:
@@ -572,7 +590,6 @@ def main():
 
     if page == "Dashboard Overview":
         col_left, col_right = st.columns(2)
-
         with col_left:
             st.markdown('<div class="section-card">', unsafe_allow_html=True)
             st.subheader("Students by District")
@@ -616,7 +633,7 @@ def main():
                     )
                     style_plotly_fig(exp_fig, x_title="Indicator", y_title="Count")
                     st.session_state["expanded_detail"] = {
-                        "title": f"{selected_dist} – Expanded District View",
+                        "title": f"{selected_dist} - Expanded District View",
                         "subtitle": f"Accessibility Status: {row['Accessibility Status']}",
                         "fig": exp_fig,
                         "metrics": [
@@ -646,7 +663,6 @@ def main():
                 diag_df["Percentage"] = diag_df["Students"].apply(
                     lambda v: f"{(v / total_diag * 100):.1f}%" if total_diag > 0 else "0.0%"
                 )
-
                 fig_diag = px.pie(
                     diag_df,
                     names="diagnosis",
@@ -675,7 +691,10 @@ def main():
                         hole=0.48,
                         color_discrete_sequence=GRAPH_PALETTE,
                     )
-                    exp_diag_fig.update_traces(textinfo="label+value+percent", textfont_color="#111827")
+                    exp_diag_fig.update_traces(
+                        textinfo="label+value+percent",
+                        textfont_color="#111827",
+                    )
                     style_plotly_fig(exp_diag_fig, is_pie=True)
                     st.session_state["expanded_detail"] = {
                         "title": f"Diagnosis Category: {selected_diag}",
@@ -691,7 +710,6 @@ def main():
             st.markdown("</div>", unsafe_allow_html=True)
 
         t_col, c_col = st.columns(2)
-
         with t_col:
             st.markdown('<div class="section-card">', unsafe_allow_html=True)
             st.subheader("Therapy Service Demand")
@@ -705,7 +723,6 @@ def main():
                     .sort_values("Students Requiring Service", ascending=True)
                 )
                 total_th = therapy_df["Students Requiring Service"].sum()
-
                 fig_th = px.bar(
                     therapy_df,
                     x="Students Requiring Service",
@@ -811,17 +828,16 @@ def main():
                 s_th = st.text_input("Therapy Required", placeholder="e.g. Speech Therapy")
                 s_ver = st.checkbox("Verified Record", value=True)
                 submitted_s = st.form_submit_button("Save Student Record")
-
-            if submitted_s:
-                if not all([s_code.strip(), s_name.strip(), s_diag.strip(), s_th.strip()]):
-                    st.error("Please fill in all required student fields.")
-                else:
-                    try:
-                        add_student_record(s_code, s_name, s_dist, s_diag, s_th, s_ver)
-                        st.success("Student record saved and analytics updated.")
-                        st.rerun()
-                    except sqlite3.IntegrityError:
-                        st.error("Student ID already exists.")
+                if submitted_s:
+                    if not all([s_code.strip(), s_name.strip(), s_diag.strip(), s_th.strip()]):
+                        st.error("Please fill in all required student fields.")
+                    else:
+                        try:
+                            add_student_record(s_code, s_name, s_dist, s_diag, s_th, s_ver)
+                            st.success("Student record saved and analytics updated.")
+                            st.rerun()
+                        except sqlite3.IntegrityError:
+                            st.error("Student ID already exists.")
             st.markdown("</div>", unsafe_allow_html=True)
 
         with f2:
@@ -834,14 +850,13 @@ def main():
                 c_lng = st.number_input("Longitude", value=102.2381, format="%.6f")
                 c_th = st.text_input("Therapies Offered", placeholder="e.g. Speech Therapy, OT")
                 submitted_c = st.form_submit_button("Save Autism Centre")
-
-            if submitted_c:
-                if not all([c_name.strip(), c_th.strip()]):
-                    st.error("Please fill in centre name and therapies offered.")
-                else:
-                    add_centre_record(c_name, c_dist, c_lat, c_lng, c_th)
-                    st.success("Autism centre saved and map/analytics updated.")
-                    st.rerun()
+                if submitted_c:
+                    if not all([c_name.strip(), c_th.strip()]):
+                        st.error("Please fill in centre name and therapies offered.")
+                    else:
+                        add_centre_record(c_name, c_dist, c_lat, c_lng, c_th)
+                        st.success("Autism centre saved and map/analytics updated.")
+                        st.rerun()
             st.markdown("</div>", unsafe_allow_html=True)
 
         st.markdown('<div class="section-card">', unsafe_allow_html=True)
