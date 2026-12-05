@@ -9,7 +9,7 @@ import streamlit.components.v1 as components
 
 st.set_page_config(
     page_title="Kelantan Autism GIS Healthcare Service Management Platform",
-    page_icon="🧩",
+    page_icon="🗺",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -566,6 +566,7 @@ def build_balanced_106_students_df() -> pd.DataFrame:
     districts_pool = []
     for d_name, cnt in district_targets:
         districts_pool.extend([d_name] * cnt)
+
     diagnosis_pool = (
         ["Mild Autism"] * 36
         + ["High-Function Autism"] * 35
@@ -582,10 +583,8 @@ def build_balanced_106_students_df() -> pd.DataFrame:
         "Wan Amirul", "Nik Sofea", "Che Muhammad Hakim", "Tengku Zara", "Muhammad Rayyan",
         "Nur Qistina", "Ahmad Harith", "Putri Damia", "Muhammad Iman", "Nur Aleesya",
     ]
-    dates = [
-        "2026-01-15", "2026-02-15", "2026-03-15",
-        "2026-04-15", "2026-05-15", "2026-06-15",
-    ]
+    dates = ["2026-01-15", "2026-02-15", "2026-03-15", "2026-04-15", "2026-05-15", "2026-06-15"]
+
     rows = []
     for i in range(EXPECTED_TOTAL_STUDENTS):
         rec_id = f"KOD-{1000 + i}"
@@ -604,12 +603,11 @@ def build_balanced_106_students_df() -> pd.DataFrame:
 
 
 def normalize_students_df(raw_df: pd.DataFrame) -> pd.DataFrame:
-    cols = [
-        "record_id", "student_name", "age", "district",
-        "diagnosis", "required_service", "registered_date", "status",
-    ]
     if raw_df is None or raw_df.empty:
-        return pd.DataFrame(columns=cols)
+        return pd.DataFrame(columns=[
+            "record_id", "student_name", "age", "district",
+            "diagnosis", "required_service", "registered_date", "status",
+        ])
     df = raw_df.copy()
     if "record_id" in df.columns:
         df["record_id"] = df["record_id"].astype(str).str.strip()
@@ -627,7 +625,9 @@ def normalize_students_df(raw_df: pd.DataFrame) -> pd.DataFrame:
 def init_database():
     conn = get_conn()
     cur = conn.cursor()
-    cur.execute("""
+
+    cur.execute(
+        """
         CREATE TABLE IF NOT EXISTS students (
             record_id TEXT PRIMARY KEY,
             student_name TEXT NOT NULL,
@@ -638,8 +638,11 @@ def init_database():
             registered_date TEXT NOT NULL,
             status TEXT NOT NULL
         )
-    """)
-    cur.execute("""
+        """
+    )
+
+    cur.execute(
+        """
         CREATE TABLE IF NOT EXISTS autism_centres (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             centre_name TEXT NOT NULL,
@@ -653,8 +656,11 @@ def init_database():
             hours TEXT NOT NULL,
             capacity INTEGER NOT NULL
         )
-    """)
-    cur.execute("""
+        """
+    )
+
+    cur.execute(
+        """
         CREATE TABLE IF NOT EXISTS parent_registrations (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             reg_code TEXT NOT NULL,
@@ -673,7 +679,8 @@ def init_database():
             status TEXT NOT NULL DEFAULT 'Pending',
             submitted_at TEXT NOT NULL
         )
-    """)
+        """
+    )
     conn.commit()
 
     cur.execute("SELECT COUNT(*) FROM autism_centres")
@@ -750,8 +757,7 @@ def init_database():
                 """
                 INSERT INTO parent_registrations
                 (reg_code, child_name, age, diagnosis, residential_address, district, home_lat, home_lon,
-                 required_services, parent_name, parent_contact, recommended_centres_json,
-                 selected_centre, status, submitted_at)
+                 required_services, parent_name, parent_contact, recommended_centres_json, selected_centre, status, submitted_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
@@ -762,6 +768,7 @@ def init_database():
                 ),
             )
         conn.commit()
+
     conn.close()
 
 
@@ -862,17 +869,20 @@ def compute_top_3_centres(
         dist_km = haversine_km(home_lat, home_lon, c_lat, c_lon)
         avail_list = [s.strip() for s in str(row["services"]).split(",") if s.strip()]
         avail_set = set(avail_list)
+
         if req_set:
             matched_services = sorted(req_set.intersection(avail_set))
             service_ratio = len(matched_services) / len(req_set)
         else:
             matched_services = avail_list
             service_ratio = 1.0
+
         dist_score = max(0.15, 1.0 - (dist_km / 65.0))
         cap = max(1, int(row["capacity"]))
         cap_score = min(1.0, cap / 45.0)
         raw_score = (0.55 * service_ratio + 0.35 * dist_score + 0.10 * cap_score) * 100.0
         suitability_pct = min(99, max(45, int(round(raw_score))))
+
         match_txt = (
             f"Matches {', '.join(matched_services)}"
             if matched_services
@@ -899,6 +909,7 @@ def compute_top_3_centres(
             "matched_services": matched_services,
             "reason": reason,
         })
+
     scored.sort(key=lambda x: (-x["suitability_pct"], x["distance_km"]))
     top3 = scored[:3]
     for idx, item in enumerate(top3, start=1):
@@ -917,6 +928,7 @@ def compute_district_accessibility(students_df: pd.DataFrame, centres_df: pd.Dat
         c_cnt = int(len(c_sub))
         cap_sum = int(c_sub["capacity"].sum()) if c_cnt > 0 else 0
         ratio = round(s_cnt / c_cnt, 1) if c_cnt > 0 else float(s_cnt)
+
         if c_cnt >= 3 or (c_cnt >= 2 and ratio <= 7.5):
             level = "Green"
             status_label = "Good Accessibility"
@@ -932,6 +944,7 @@ def compute_district_accessibility(students_df: pd.DataFrame, centres_df: pd.Dat
             status_label = "Poor Accessibility (Critical Shortage)"
             gap_status = "Critical Shortage - Priority Expansion"
             fill_hex = "#DC2626"
+
         lat, lon = DISTRICT_CENTROIDS[dist]
         rows.append({
             "district": dist,
@@ -1013,10 +1026,12 @@ def render_horizontal_bar_with_labels(
         plot_df = plot_df.sort_values(by=[value_col, category_col], ascending=[False, True]).reset_index(drop=True)
     else:
         plot_df = plot_df.reset_index(drop=True)
+
     max_val = int(plot_df[value_col].max()) if not plot_df.empty else 1
     x_upper = max(1, math.ceil(max_val * 1.16))
     sort_order = plot_df[category_col].tolist()
     bar_size = 24 if len(plot_df) > 6 else 40
+
     spec = {
         "width": "container",
         "height": height,
@@ -1098,9 +1113,11 @@ def render_horizontal_lollipop_chart(
     plot_df[category_col] = plot_df[category_col].astype(str)
     plot_df[value_col] = pd.to_numeric(plot_df[value_col], errors="coerce").fillna(0).astype(int)
     plot_df = plot_df.sort_values(by=[value_col, category_col], ascending=[False, True]).reset_index(drop=True)
+
     max_val = int(plot_df[value_col].max()) if not plot_df.empty else 1
     x_upper = max(1, math.ceil(max_val * 1.22))
     sort_order = plot_df[category_col].tolist()
+
     spec = {
         "width": "container",
         "height": height,
@@ -1179,6 +1196,7 @@ def render_diagnosis_donut_with_legend(diag_counts_df: pd.DataFrame, height: int
         "High-Function Autism": "#0284C7",
         "Severe Autism": "#0F294A",
     }
+
     if not diag_counts_df.empty:
         count_map = {}
         for _, r in diag_counts_df.iterrows():
@@ -1190,6 +1208,7 @@ def render_diagnosis_donut_with_legend(diag_counts_df: pd.DataFrame, height: int
                 rows.append({"category": cat, "count": cnt})
     else:
         rows = [{"category": cat, "count": 0} for cat in ordered_cats]
+
     df_d = pd.DataFrame(rows)
     total_students = int(df_d["count"].sum())
     legend_labels = []
@@ -1198,8 +1217,10 @@ def render_diagnosis_donut_with_legend(diag_counts_df: pd.DataFrame, height: int
         c_val = int(r["count"])
         pct = (c_val / total_students * 100.0) if total_students > 0 else 0.0
         legend_labels.append(f"{c_name}: {c_val} ({pct:.1f}%)")
+
     df_d["legend_label"] = legend_labels
     color_range = [palette.get(c, "#64748B") for c in df_d["category"]]
+
     spec = {
         "width": "container",
         "height": height,
@@ -1289,6 +1310,7 @@ def render_therapy_heatmap(wide_df: pd.DataFrame, height: int = 400):
     }
     long_df["ServiceCode"] = long_df["Service"].map(lambda s: code_map.get(s, s))
     service_code_order = [code_map[s] for s in THERAPY_SERVICES]
+
     spec = {
         "width": "container",
         "height": height,
@@ -1401,6 +1423,7 @@ def render_accessibility_donut_chart(
     donut_df = pd.DataFrame(donut_rows)
     domain_labels = donut_df["Segment"].tolist()
     range_colors = donut_df["Color"].tolist()
+
     spec = {
         "width": "container",
         "background": "#FFFFFF",
@@ -1435,333 +1458,376 @@ def render_accessibility_donut_chart(
 st.markdown(
     """
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-        *, *::before, *::after {
-            box-sizing: border-box;
+    *, *::before, *::after {
+        box-sizing: border-box;
+    }
+
+    :root, .stApp {
+        --text-color: #000000 !important;
+        font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+        background-color: #F1F5F9 !important;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='140' viewBox='0 0 260 140'%3E%3Cg opacity='0.22'%3E%3Cg transform='translate(18,16) rotate(-14)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%230EA5E9'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%230EA5E9'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%230EA5E9'/%3E%3C/g%3E%3Cg transform='translate(74,42) rotate(12)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23EC4899'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%23EC4899'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23EC4899'/%3E%3C/g%3E%3Cg transform='translate(132,18) rotate(-8)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23F97316'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%23F97316'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23F97316'/%3E%3C/g%3E%3Cg transform='translate(188,52) rotate(18)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%2384CC16'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%2384CC16'/%3E%3Ccircle cx='0' cy='9' r='3.2' fill='%2384CC16'/%3E%3C/g%3E%3Cg transform='translate(42,88) rotate(-18)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23FACC15'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23FACC15'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%23FACC15'/%3E%3C/g%3E%3Cg transform='translate(115,96) rotate(9)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23A855F7'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%23A855F7'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23A855F7'/%3E%3C/g%3E%3Cg transform='translate(212,92) rotate(-11)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%2310B981'/%3E%3Ccircle cx='0' cy='9' r='3.2' fill='%2310B981'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%2310B981'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") !important;
+        background-repeat: repeat !important;
+        background-size: 260px 140px !important;
+        color: #000000 !important;
+    }
+
+    [data-testid="stMain"] .block-container {
+        background: transparent !important;
+    }
+
+    /* Solid white card surfaces matching reference layout */
+    [data-testid="stVerticalBlockBorderWrapper"] {
+        max-width: 100% !important;
+        background-color: #FFFFFF !important;
+        border: 1px solid #E2E8F0 !important;
+        border-radius: 14px !important;
+        padding: 20px 22px !important;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04) !important;
+        margin-bottom: 14px !important;
+    }
+
+    .inspect-section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        margin: 18px 0 16px 0;
+    }
+
+    .inspect-header-left {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .inspect-header-title {
+        font-size: 22px;
+        font-weight: 800;
+        color: #0F172A !important;
+        letter-spacing: -0.3px;
+        margin: 0;
+    }
+
+    .dashboard-chart-card {
+        background: #F8FAFC;
+        border: 1px solid #334155;
+        border-radius: 14px;
+        padding: 24px 24px 22px 24px;
+        margin-bottom: 18px;
+        width: 100%;
+    }
+
+    .dashboard-chart-title {
+        font-size: clamp(26px, 2.2vw, 32px);
+        font-weight: 800;
+        color: #000000;
+        line-height: 1.2;
+        margin: 0 0 6px 0;
+    }
+
+    .dashboard-chart-subtitle {
+        font-size: 14px;
+        font-weight: 500;
+        color: #475569;
+        line-height: 1.4;
+        margin: 0 0 18px 0;
+    }
+
+    .dashboard-chart-canvas {
+        background: #FFFFFF;
+        border-radius: 10px;
+        padding: 12px 14px;
+        width: 100%;
+        min-height: 416px;
+    }
+
+    @media (max-width: 900px) {
+        [data-testid="stHorizontalBlock"] {
+            flex-direction: column !important;
         }
-
-        :root, .stApp {
-            --text-color: #000000 !important;
-            font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
-            background-color: #F1F5F9 !important;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='140' viewBox='0 0 260 140'%3E%3Cg opacity='0.22'%3E%3Cg transform='translate(18,16) rotate(-14)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%230EA5E9'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%230EA5E9'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%230EA5E9'/%3E%3C/g%3E%3Cg transform='translate(74,42) rotate(12)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23EC4899'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%23EC4899'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23EC4899'/%3E%3C/g%3E%3Cg transform='translate(132,18) rotate(-8)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23F97316'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%23F97316'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23F97316'/%3E%3C/g%3E%3Cg transform='translate(188,52) rotate(18)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%2384CC16'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%2384CC16'/%3E%3Ccircle cx='0' cy='9' r='3.2' fill='%2384CC16'/%3E%3C/g%3E%3Cg transform='translate(42,88) rotate(-18)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23FACC15'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23FACC15'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%23FACC15'/%3E%3C/g%3E%3Cg transform='translate(115,96) rotate(9)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23A855F7'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%23A855F7'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23A855F7'/%3E%3C/g%3E%3Cg transform='translate(212,92) rotate(-11)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%2310B981'/%3E%3Ccircle cx='0' cy='9' r='3.2' fill='%2310B981'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%2310B981'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") !important;
-            background-repeat: repeat !important;
-            background-size: 260px 140px !important;
-            color: #000000 !important;
-        }
-
-        [data-testid="stMain"] .block-container {
-            background: transparent !important;
-            max-width: 100% !important;
-        }
-
-        /* Solid white card surfaces so text never sits directly on puzzle pieces */
-        [data-testid="stVerticalBlockBorderWrapper"],
-        [data-testid="stVerticalBlockBorderWrapper"] > div,
-        [data-testid="stVerticalBlockBorderWrapper"] > div > [data-testid="stVerticalBlock"] {
-            background-color: #FFFFFF !important;
-        }
-
-        [data-testid="stVerticalBlockBorderWrapper"] {
-            background-color: #FFFFFF !important;
-            border: 1px solid #CBD5E1 !important;
-            border-radius: 12px !important;
-            padding: 16px 18px !important;
-            opacity: 1 !important;
-        }
-
-        .dashboard-chart-card {
-            background-color: #FFFFFF !important;
-            border: 1px solid #334155;
-            border-radius: 14px;
-            padding: 24px 24px 22px 24px;
-            margin-bottom: 18px;
-            width: 100%;
-        }
-
-        .dashboard-chart-title {
-            font-size: clamp(26px, 2.2vw, 32px);
-            font-weight: 800;
-            color: #000000;
-            line-height: 1.2;
-            margin: 0 0 6px 0;
-        }
-
-        .dashboard-chart-subtitle {
-            font-size: 14px;
-            font-weight: 500;
-            color: #475569;
-            line-height: 1.4;
-            margin: 0 0 18px 0;
-        }
-
-        .dashboard-chart-canvas {
-            background: #FFFFFF;
-            border-radius: 10px;
-            padding: 12px 14px;
-            width: 100%;
-            min-height: 416px;
-        }
-
-        @media (max-width: 900px) {
-            [data-testid="stHorizontalBlock"] {
-                flex-direction: column !important;
-            }
-            [data-testid="column"] {
-                width: 100% !important;
-                flex: 1 1 100% !important;
-            }
-        }
-
-        /* Updated Top Header Border: White strip with scattered multi-colored puzzle pieces */
-        header[data-testid="stHeader"] {
-            background-color: #FFFFFF !important;
-            border-bottom: 1px solid #CBD5E1 !important;
-            position: relative !important;
-            overflow: hidden !important;
-        }
-
-        header[data-testid="stHeader"] > * {
-            position: relative;
-            z-index: 2;
-        }
-
-        header[data-testid="stHeader"]::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 0;
-            bottom: 0;
-            width: calc(100% - 230px);
-            height: 100%;
-            pointer-events: none;
-            z-index: 1;
-            background-color: #FFFFFF;
-            background-repeat: repeat-x;
-            background-position: left center;
-            background-size: auto 100%;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='52' viewBox='0 0 260 52'%3E%3Cg transform='translate(14,8) rotate(-14)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%230EA5E9'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%230EA5E9'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%230EA5E9'/%3E%3C/g%3E%3Cg transform='translate(48,4) rotate(12)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23EC4899'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%23EC4899'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23EC4899'/%3E%3C/g%3E%3Cg transform='translate(84,14) rotate(-8)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23F97316'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%23F97316'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23F97316'/%3E%3C/g%3E%3Cg transform='translate(122,5) rotate(18)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%2384CC16'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%2384CC16'/%3E%3Ccircle cx='0' cy='9' r='3.2' fill='%2384CC16'/%3E%3C/g%3E%3Cg transform='translate(160,12) rotate(-18)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23FACC15'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23FACC15'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%23FACC15'/%3E%3C/g%3E%3Cg transform='translate(198,6) rotate(9)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23A855F7'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%23A855F7'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23A855F7'/%3E%3C/g%3E%3Cg transform='translate(232,15) rotate(-11)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%2310B981'/%3E%3Ccircle cx='0' cy='9' r='3.2' fill='%2310B981'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%2310B981'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-        }
-
-        [data-testid="stSidebar"] {
-            background-color: #0F294A !important;
-            border-right: 1px solid #1E3A5F !important;
-        }
-
-        [data-testid="stSidebar"] * {
-            color: #F8FAFC !important;
-            opacity: 1 !important;
-        }
-
-        .sidebar-brand {
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            border-radius: 12px;
-            padding: 14px 12px;
-            margin-bottom: 14px;
-        }
-
-        .sidebar-section-label {
-            font-size: 11px;
-            font-weight: 800;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            color: #5EEAD4 !important;
-            margin: 14px 0 6px 4px;
-        }
-
-        [data-testid="stSidebar"] .stButton > button,
-        [data-testid="stSidebar"] .stButton > button * {
+        [data-testid="column"] {
             width: 100% !important;
-            text-align: left !important;
-            justify-content: flex-start !important;
-            background-color: rgba(255, 255, 255, 0.06) !important;
-            color: #FFFFFF !important;
-            border: 1px solid rgba(255, 255, 255, 0.16) !important;
-            border-radius: 9px !important;
-            font-size: 13.5px !important;
-            font-weight: 600 !important;
+            flex: 1 1 100% !important;
         }
+    }
 
-        [data-testid="stSidebar"] .stButton > button[kind="primary"],
-        [data-testid="stSidebar"] .stButton > button[kind="primary"] * {
-            background-color: #0D9488 !important;
-            color: #FFFFFF !important;
-            font-weight: 700 !important;
-            border: 1px solid #14B8A6 !important;
-        }
+    /* Top Header Border */
+    header[data-testid="stHeader"] {
+        background-color: #FFFFFF !important;
+        border-bottom: 1px solid #CBD5E1 !important;
+        position: relative !important;
+        overflow: hidden !important;
+    }
 
-        [data-testid="stMain"] h1,
-        [data-testid="stMain"] h2,
-        [data-testid="stMain"] h3,
-        [data-testid="stMain"] h4,
-        [data-testid="stMain"] [data-testid="stWidgetLabel"],
-        [data-testid="stMain"] [data-testid="stWidgetLabel"] *,
-        [data-testid="stMain"] [data-testid="stMetricLabel"],
-        [data-testid="stMain"] [data-testid="stMetricLabel"] *,
-        [data-testid="stMain"] [data-testid="stMetricValue"],
-        [data-testid="stMain"] [data-testid="stMetricValue"] *,
-        [data-testid="stMain"] [data-testid="stCaptionContainer"],
-        [data-testid="stMain"] [data-testid="stCaptionContainer"] * {
-            color: #000000 !important;
-            opacity: 1 !important;
-        }
+    header[data-testid="stHeader"] > * {
+        position: relative;
+        z-index: 2;
+    }
 
-        /* Fix double border on secondary buttons (like "Reject") */
-        [data-testid="stMain"] .stButton > button[kind="secondary"] {
-            background-color: #FFFFFF !important;
-            color: #000000 !important;
-            border: 1px solid #94A3B8 !important;
-            font-weight: 600 !important;
-            opacity: 1 !important;
-        }
+    header[data-testid="stHeader"]::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: calc(100% - 230px);
+        height: 100%;
+        pointer-events: none;
+        z-index: 1;
+        background-color: #FFFFFF;
+        background-repeat: repeat-x;
+        background-position: left center;
+        background-size: auto 100%;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='52' viewBox='0 0 260 52'%3E%3Cg transform='translate(14,8) rotate(-14)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%230EA5E9'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%230EA5E9'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%230EA5E9'/%3E%3C/g%3E%3Cg transform='translate(48,4) rotate(12)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23EC4899'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%23EC4899'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23EC4899'/%3E%3C/g%3E%3Cg transform='translate(84,14) rotate(-8)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23F97316'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%23F97316'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23F97316'/%3E%3C/g%3E%3Cg transform='translate(122,5) rotate(18)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%2384CC16'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%2384CC16'/%3E%3Ccircle cx='0' cy='9' r='3.2' fill='%2384CC16'/%3E%3C/g%3E%3Cg transform='translate(160,12) rotate(-18)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23FACC15'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23FACC15'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%23FACC15'/%3E%3C/g%3E%3Cg transform='translate(198,6) rotate(9)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23A855F7'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%23A855F7'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23A855F7'/%3E%3C/g%3E%3Cg transform='translate(232,15) rotate(-11)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%2310B981'/%3E%3Ccircle cx='0' cy='9' r='3.2' fill='%2310B981'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%2310B981'/%3E%3C/g%3E%3C/svg%3E");
+    }
 
-        [data-testid="stMain"] .stButton > button[kind="secondary"] * {
-            background-color: transparent !important;
-            color: #000000 !important;
-            border: none !important;
-            font-weight: 600 !important;
-            opacity: 1 !important;
-        }
+    [data-testid="stSidebar"] {
+        background-color: #0F294A !important;
+        border-right: 1px solid #1E3A5F !important;
+    }
 
-        [data-testid="stMain"] .stButton > button[kind="primary"],
-        [data-testid="stMain"] .stButton > button[kind="primary"] *,
-        [data-testid="stMain"] .stFormSubmitButton > button,
-        [data-testid="stMain"] .stFormSubmitButton > button *,
-        [data-testid="stMain"] [data-testid="stDownloadButton"] > button,
-        [data-testid="stMain"] [data-testid="stDownloadButton"] > button * {
-            background-color: #0F294A !important;
-            color: #FFFFFF !important;
-            border: 1px solid #0F294A !important;
-            font-weight: 600 !important;
-            opacity: 1 !important;
-        }
+    [data-testid="stSidebar"] * {
+        color: #F8FAFC !important;
+        opacity: 1 !important;
+    }
 
-        [data-testid="stMain"] [data-testid="stVegaLiteChart"],
-        [data-testid="stMain"] [data-testid="stVegaLiteChart"] > div {
-            background-color: #FFFFFF !important;
-            border-radius: 8px;
-            width: 100% !important;
-            padding: 0 !important;
-        }
+    .sidebar-brand {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 12px;
+        padding: 14px 12px;
+        margin-bottom: 14px;
+    }
 
-        .gov-header-banner {
-            position: relative;
-            overflow: hidden;
-            background-color: #FFFFFF;
-            border: 1px solid #CBD5E1;
-            border-radius: 12px;
-            padding: 16px 20px;
-            margin-bottom: 14px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
-        }
+    .sidebar-section-label {
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: #5EEAD4 !important;
+        margin: 14px 0 6px 4px;
+    }
 
-        .gov-header-banner > div {
-            position: relative;
-            z-index: 2;
-        }
+    [data-testid="stSidebar"] .stButton > button,
+    [data-testid="stSidebar"] .stButton > button * {
+        width: 100% !important;
+        text-align: left !important;
+        justify-content: flex-start !important;
+        background-color: rgba(255, 255, 255, 0.06) !important;
+        color: #FFFFFF !important;
+        border: 1px solid rgba(255, 255, 255, 0.16) !important;
+        border-radius: 9px !important;
+        font-size: 13.5px !important;
+        font-weight: 600 !important;
+    }
 
-        .dark-summary-banner {
-            background: #162438;
-            color: #FFFFFF !important;
-            border-radius: 10px;
-            padding: 13px 16px;
-            margin: 10px 0;
-            font-size: 13.5px;
-            font-weight: 600;
-            line-height: 1.45;
-        }
+    [data-testid="stSidebar"] .stButton > button[kind="primary"],
+    [data-testid="stSidebar"] .stButton > button[kind="primary"] * {
+        background-color: #0D9488 !important;
+        color: #FFFFFF !important;
+        font-weight: 700 !important;
+        border: 1px solid #14B8A6 !important;
+    }
 
-        .dark-summary-banner * {
-            color: #FFFFFF !important;
-        }
+    [data-testid="stMain"] h1,
+    [data-testid="stMain"] h2,
+    [data-testid="stMain"] h3,
+    [data-testid="stMain"] h4,
+    [data-testid="stMain"] [data-testid="stWidgetLabel"],
+    [data-testid="stMain"] [data-testid="stWidgetLabel"] *,
+    [data-testid="stMain"] [data-testid="stMetricLabel"],
+    [data-testid="stMain"] [data-testid="stMetricLabel"] *,
+    [data-testid="stMain"] [data-testid="stMetricValue"],
+    [data-testid="stMain"] [data-testid="stMetricValue"] *,
+    [data-testid="stMain"] [data-testid="stCaptionContainer"],
+    [data-testid="stMain"] [data-testid="stCaptionContainer"] * {
+        color: #000000 !important;
+        opacity: 1 !important;
+    }
 
-        .saved-centre-pill {
-            background-color: #E6F4F1;
-            color: #0F766E;
-            border: 1px solid #0F766E;
-            border-radius: 8px;
-            padding: 9px 12px;
-            font-size: 13px;
-            font-weight: 700;
-            text-align: center;
-        }
+    /* Clean secondary button (Reject) without double border */
+    [data-testid="stMain"] .stButton > button[kind="secondary"] {
+        background-color: #FFFFFF !important;
+        color: #0F172A !important;
+        border: 1px solid #94A3B8 !important;
+        border-radius: 8px !important;
+        min-height: 40px !important;
+        font-weight: 600 !important;
+        opacity: 1 !important;
+    }
 
-        .kpi-card {
-            background: #FFFFFF;
-            border: 1px solid #CBD5E1;
-            border-top: 4px solid #0F294A;
-            border-radius: 12px;
-            padding: 16px 18px;
-            max-width: 100%;
-            overflow-wrap: anywhere;
-        }
+    [data-testid="stMain"] .stButton > button[kind="secondary"] * {
+        background-color: transparent !important;
+        color: #0F172A !important;
+        border: none !important;
+        font-weight: 600 !important;
+        opacity: 1 !important;
+    }
 
-        .kpi-card.teal { border-top-color: #0D9488; }
-        .kpi-card.lblue { border-top-color: #0284C7; }
-        .kpi-title { font-size: 12px; font-weight: 700; text-transform: uppercase; color: #000000; margin-bottom: 6px; }
-        .kpi-num { font-size: 30px; font-weight: 800; color: #000000; line-height: 1.1; }
-        .kpi-sub { font-size: 12px; color: #334155; font-weight: 600; margin-top: 5px; }
+    /* Primary button (Approve) */
+    [data-testid="stMain"] .stButton > button[kind="primary"],
+    [data-testid="stMain"] .stButton > button[kind="primary"] *,
+    [data-testid="stMain"] .stFormSubmitButton > button,
+    [data-testid="stMain"] .stFormSubmitButton > button *,
+    [data-testid="stMain"] [data-testid="stDownloadButton"] > button,
+    [data-testid="stMain"] [data-testid="stDownloadButton"] > button * {
+        background-color: #0F294A !important;
+        color: #FFFFFF !important;
+        border: 1px solid #0F294A !important;
+        border-radius: 8px !important;
+        min-height: 40px !important;
+        font-weight: 600 !important;
+        opacity: 1 !important;
+    }
 
-        .box6-kpi-card {
-            background: #FFFFFF;
-            border-radius: 10px;
-            padding: 36px 24px;
-            height: 400px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-        }
+    [data-testid="stMain"] [data-testid="stVegaLiteChart"],
+    [data-testid="stMain"] [data-testid="stVegaLiteChart"] > div {
+        background-color: #FFFFFF !important;
+        border-radius: 8px;
+        width: 100% !important;
+        padding: 0 !important;
+    }
 
-        .box6-kpi-number {
-            font-size: clamp(54px, 5vw, 72px);
-            font-weight: 800;
-            color: #0F294A;
-            line-height: 1.05;
-            margin-bottom: 14px;
-        }
+    .gov-header-banner {
+        position: relative;
+        overflow: hidden;
+        background-color: #FFFFFF;
+        border: 1px solid #CBD5E1;
+        border-radius: 12px;
+        padding: 16px 20px;
+        margin-bottom: 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
 
-        .box6-kpi-label {
-            font-size: 16px;
-            font-weight: 600;
-            color: #334155;
-            line-height: 1.45;
-        }
+    .gov-header-banner > div {
+        position: relative;
+        z-index: 2;
+    }
 
-        .status-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
-        .badge-approved { background: #CCFBF1; color: #000000; border: 1px solid #0D9488; }
-        .badge-pending { background: #FEF3C7; color: #000000; border: 1px solid #D97706; }
-        .badge-rejected { background: #FEE2E2; color: #000000; border: 1px solid #DC2626; }
+    .dark-summary-banner {
+        background: #162438;
+        color: #FFFFFF !important;
+        border-radius: 10px;
+        padding: 13px 16px;
+        margin: 10px 0;
+        font-size: 13.5px;
+        font-weight: 600;
+        line-height: 1.45;
+    }
 
-        [data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="false"],
-        [data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="false"] *,
-        [data-testid="stTabs"] [data-baseweb="tab-list"] button[role="tab"][aria-selected="false"],
-        [data-testid="stTabs"] [data-baseweb="tab-list"] button[role="tab"][aria-selected="false"] * {
-            color: #000000 !important;
-            -webkit-text-fill-color: #000000 !important;
-            opacity: 1 !important;
-            fill: #000000 !important;
-        }
+    .dark-summary-banner * {
+        color: #FFFFFF !important;
+    }
 
-        [data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="true"],
-        [data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="true"] *,
-        [data-testid="stTabs"] [data-baseweb="tab-list"] button[role="tab"][aria-selected="true"],
-        [data-testid="stTabs"] [data-baseweb="tab-list"] button[role="tab"][aria-selected="true"] * {
-            color: #DC2626 !important;
-            -webkit-text-fill-color: #DC2626 !important;
-            opacity: 1 !important;
-        }
+    .saved-centre-pill {
+        background-color: #E6F4F1;
+        color: #0F766E;
+        border: 1px solid #0F766E;
+        border-radius: 8px;
+        padding: 9px 12px;
+        font-size: 13px;
+        font-weight: 700;
+        text-align: center;
+    }
 
-        [data-testid="stTabs"] [data-baseweb="tab-highlight"] {
-            background-color: #DC2626 !important;
-        }
+    .kpi-card {
+        background: #FFFFFF;
+        border: 1px solid #CBD5E1;
+        border-top: 4px solid #0F294A;
+        border-radius: 12px;
+        padding: 16px 18px;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+
+    .kpi-card.teal { border-top-color: #0D9488; }
+    .kpi-card.lblue { border-top-color: #0284C7; }
+    .kpi-title { font-size: 12px; font-weight: 700; text-transform: uppercase; color: #000000; margin-bottom: 6px; }
+    .kpi-num { font-size: 30px; font-weight: 800; color: #000000; line-height: 1.1; }
+    .kpi-sub { font-size: 12px; color: #334155; font-weight: 600; margin-top: 5px; }
+
+    .box6-kpi-card {
+        background: #FFFFFF;
+        border-radius: 10px;
+        padding: 36px 24px;
+        height: 400px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+    }
+
+    .box6-kpi-number {
+        font-size: clamp(54px, 5vw, 72px);
+        font-weight: 800;
+        color: #0F294A;
+        line-height: 1.05;
+        margin-bottom: 14px;
+    }
+
+    .box6-kpi-label {
+        font-size: 16px;
+        font-weight: 600;
+        color: #334155;
+        line-height: 1.45;
+    }
+
+    /* Status Pill Badges matching reference image */
+    .status-badge {
+        display: inline-block;
+        padding: 3px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        margin-left: 8px;
+        vertical-align: middle;
+    }
+    .badge-approved {
+        background: #DCFCE7 !important;
+        color: #166534 !important;
+        border: 1px solid #86EFAC !important;
+    }
+    .badge-pending {
+        background: #FEF3C7 !important;
+        color: #92400E !important;
+        border: 1px solid #FCD34D !important;
+    }
+    .badge-rejected {
+        background: #FEE2E2 !important;
+        color: #991B1B !important;
+        border: 1px solid #FCA5A5 !important;
+    }
+
+    [data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="false"],
+    [data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="false"] *,
+    [data-testid="stTabs"] [data-baseweb="tab-list"] button[data-baseweb="tab"][aria-selected="false"],
+    [data-testid="stTabs"] [data-baseweb="tab-list"] button[data-baseweb="tab"][aria-selected="false"] * {
+        color: #000000 !important;
+        -webkit-text-fill-color: #000000 !important;
+        opacity: 1 !important;
+        fill: #000000 !important;
+    }
+
+    [data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="true"],
+    [data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="true"] *,
+    [data-testid="stTabs"] [data-baseweb="tab-list"] button[role="tab"][aria-selected="true"],
+    [data-testid="stTabs"] [data-baseweb="tab-list"] button[role="tab"][aria-selected="true"] * {
+        color: #DC2626 !important;
+        -webkit-text-fill-color: #DC2626 !important;
+        opacity: 1 !important;
+    }
+
+    [data-testid="stTabs"] [data-baseweb="tab-highlight"] {
+        background-color: #DC2626 !important;
+    }
     </style>
     """,
     unsafe_allow_html=True,
@@ -1826,6 +1892,7 @@ with st.sidebar:
         """,
         unsafe_allow_html=True,
     )
+
     st.markdown('<div class="sidebar-section-label">ADMIN PORTAL</div>', unsafe_allow_html=True)
     admin_nav = [
         ("Admin Dashboard", "Admin Dashboard"),
@@ -1855,7 +1922,7 @@ with st.sidebar:
             navigate_to(page_target, "Parent / Guardian")
             st.rerun()
 
-    st.markdown("<hr style='border-color:rgba(255,255,255,0.15);margin:14px 0 10px 0;'>", unsafe_allow_html=True)
+    st.markdown("<hr style='border-color:rgba(255,255,255,0.15); margin:14px 0 10px 0;'>", unsafe_allow_html=True)
     is_settings = (st.session_state["active_page"] == "Settings") and not st.session_state["logged_out"]
     if st.button("Settings", key="nav_Settings", type="primary" if is_settings else "secondary", use_container_width=True):
         navigate_to("Settings")
@@ -1906,124 +1973,126 @@ def render_kelantan_choropleth_map(
     access_json = json.dumps(access_map)
     centres_json = json.dumps(centres_df.to_dict(orient="records") if not centres_df.empty else [])
     sel_dist_json = json.dumps(selected_district)
+
     html_code = f"""<!DOCTYPE html>
 <html>
 <head>
-  <meta charset="UTF-8" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <style>
-    html, body {{
-      margin: 0; padding: 0; font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
-      background: #FFFFFF; color: #000000;
-    }}
-    #map {{
-      width: 100%; height: {map_height - 56}px; border-radius: 10px;
-      border: 1px solid #CBD5E1; background: #E2E8F0;
-    }}
-    .legend-bar {{
-      display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 10px; padding: 10px 4px 2px 4px;
-      font-size: 12px; font-weight: 600; color: #000000;
-    }}
-    .legend-items {{ display: flex; gap: 14px; flex-wrap: wrap; }}
-    .lg-item {{ display: flex; align-items: center; gap: 6px; color: #000000; }}
-    .lg-swatch {{ width: 14px; height: 14px; border-radius: 4px; border: 1px solid rgba(0,0,0,0.3); }}
-    .dist-label {{
-      background: rgba(255,255,255,0.94); border: 1px solid #64748B;
-      border-radius: 5px; padding: 1px 5px; font-size: 10px; font-weight: 700;
-      color: #000000; white-space: nowrap; text-align: center;
-    }}
-  </style>
+<meta charset="UTF-8" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+html, body {{
+    margin: 0; padding: 0; font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    background: #FFFFFF; color: #000000;
+}}
+#map {{
+    width: 100%; height: {map_height - 56}px; border-radius: 10px;
+    border: 1px solid #CBD5E1; background: #E2E8F0;
+}}
+.legend-bar {{
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 10px; padding: 10px 4px 2px 4px;
+    font-size: 12px; font-weight: 600; color: #000000;
+}}
+.legend-items {{ display: flex; gap: 14px; flex-wrap: wrap; }}
+.lg-item {{ display: flex; align-items: center; gap: 6px; color: #000000; }}
+.lg-swatch {{ width: 14px; height: 14px; border-radius: 4px; border: 1px solid rgba(0,0,0,0.3); }}
+.dist-label {{
+    background: rgba(255,255,255,0.94); border: 1px solid #64748B;
+    border-radius: 5px; padding: 1px 5px; font-size: 10px; font-weight: 700;
+    color: #000000; white-space: nowrap; text-align: center;
+}}
+</style>
 </head>
 <body>
-  <div id="map"></div>
-  <div class="legend-bar">
+<div id="map"></div>
+<div class="legend-bar">
     <div class="legend-items">
-      <div class="lg-item"><span class="lg-swatch" style="background:#0D9488;"></span>Green: Good Accessibility</div>
-      <div class="lg-item"><span class="lg-swatch" style="background:#EAB308;"></span>Yellow: Moderate Accessibility</div>
-      <div class="lg-item"><span class="lg-swatch" style="background:#DC2626;"></span>Red: Poor Accessibility</div>
-      <div class="lg-item"><span class="lg-swatch" style="background:#0F294A;border-radius:999px;"></span>Autism Centre</div>
+        <div class="lg-item"><span class="lg-swatch" style="background:#0D9488;"></span>Green: Good Accessibility</div>
+        <div class="lg-item"><span class="lg-swatch" style="background:#EAB308;"></span>Yellow: Moderate Accessibility</div>
+        <div class="lg-item"><span class="lg-swatch" style="background:#DC2626;"></span>Red: Poor Accessibility</div>
+        <div class="lg-item"><span class="lg-swatch" style="background:#0F294A; border-radius:999px;"></span>Autism Centre</div>
     </div>
     <div style="color:#000000;">Scope: Kelantan State (10 Districts)</div>
-  </div>
-  <script>
-    const kelantanGeo = {geojson_str};
-    const accessData = {access_json};
-    const centres = {centres_json};
-    const selectedDist = {sel_dist_json};
+</div>
+<script>
+const kelantanGeo = {geojson_str};
+const accessData = {access_json};
+const centres = {centres_json};
+const selectedDist = {sel_dist_json};
 
-    const kelantanBounds = L.latLngBounds([4.50, 101.40], [6.32, 102.62]);
-    const map = L.map('map', {{
-      maxBounds: kelantanBounds,
-      maxBoundsViscosity: 0.9,
-      minZoom: 8,
-      maxZoom: 16
-    }});
+const kelantanBounds = L.latLngBounds([4.50, 101.40], [6.32, 102.62]);
+const map = L.map('map', {{
+    maxBounds: kelantanBounds,
+    maxBoundsViscosity: 0.9,
+    minZoom: 8,
+    maxZoom: 16
+}});
 
-    L.tileLayer('https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{
-      attribution: '&copy; OpenStreetMap contributors'
-    }}).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{
+    attribution: '&copy; OpenStreetMap contributors'
+}}).addTo(map);
 
-    let targetLayer = null;
-    const geoLayer = L.geoJSON(kelantanGeo, {{
-      style: function(feature) {{
+let targetLayer = null;
+const geoLayer = L.geoJSON(kelantanGeo, {{
+    style: function(feature) {{
         const dName = feature.properties.district;
         const info = accessData[dName] || {{ fill_hex: "#94A3B8" }};
         const isSelected = (selectedDist !== "All Districts" && dName === selectedDist);
         return {{
-          fillColor: info.fill_hex,
-          weight: isSelected ? 3.5 : 1.8,
-          opacity: 1,
-          color: isSelected ? "#0F294A" : "#FFFFFF",
-          fillOpacity: isSelected ? 0.62 : 0.45
+            fillColor: info.fill_hex,
+            weight: isSelected ? 3.5 : 1.8,
+            opacity: 1,
+            color: isSelected ? "#0F294A" : "#FFFFFF",
+            fillOpacity: isSelected ? 0.62 : 0.45
         }};
-      }},
-      onEachFeature: function(feature, layer) {{
+    }},
+    onEachFeature: function(feature, layer) {{
         const dName = feature.properties.district;
         const info = accessData[dName] || {{}};
         if (selectedDist !== "All Districts" && dName === selectedDist) {{
-          targetLayer = layer;
+            targetLayer = layer;
         }}
         layer.bindPopup(
-          '<div style="font-family:Inter,sans-serif;min-width:210px;line-height:1.45;color:#000000;">' +
-          `<div style="font-size:14px;font-weight:800;border-bottom:1px solid #CBD5E1;padding-bottom:4px;margin-bottom:6px;">${{dName}} District</div>` +
-          `<div><strong>Accessibility:</strong> ${{info.status_label || "N/A"}}</div>` +
-          `<div><strong>Registered Students:</strong> ${{info.students ?? 0}}</div>` +
-          `<div><strong>Available Centres:</strong> ${{info.centres ?? 0}}</div>` +
-          `<div><strong>Total Slot Capacity:</strong> ${{info.total_capacity ?? 0}}</div>` +
-          `<div><strong>Student-to-Centre Ratio:</strong> ${{info.student_per_centre ?? 0}}:1</div>` +
-          '</div>'
+            '<div style="font-family:Inter,sans-serif;min-width:210px;line-height:1.45;color:#000000;">' +
+            `<div style="font-size:14px;font-weight:800;border-bottom:1px solid #CBD5E1;padding-bottom:4px;margin-bottom:6px;">${{dName}} District</div>` +
+            `<div><strong>Accessibility:</strong> ${{info.status_label || "N/A"}}</div>` +
+            `<div><strong>Registered Students:</strong> ${{info.students ?? 0}}</div>` +
+            `<div><strong>Available Centres:</strong> ${{info.centres ?? 0}}</div>` +
+            `<div><strong>Total Slot Capacity:</strong> ${{info.total_capacity ?? 0}}</div>` +
+            `<div><strong>Student-to-Centre Ratio:</strong> ${{info.student_per_centre ?? 0}}:1</div>` +
+            '</div>'
         );
+
         const center = layer.getBounds().getCenter();
         L.marker(center, {{
-          interactive: false,
-          icon: L.divIcon({{
-            className: "",
-            html: `<div class="dist-label">${{dName}} (${{info.students ?? 0}}s / ${{info.centres ?? 0}}c)</div>`,
-            iconSize: [125, 20],
-            iconAnchor: [62, 10]
-          }})
+            interactive: false,
+            icon: L.divIcon({{
+                className: "",
+                html: `<div class="dist-label">dName({{info.students ?? 0}}s / ${{info.centres ?? 0}}c)</div>`,
+                iconSize: [125, 20],
+                iconAnchor: [62, 10]
+            }})
         }}).addTo(map);
-      }}
-    }}).addTo(map);
-
-    if (targetLayer) {{
-      map.fitBounds(targetLayer.getBounds(), {{ padding: [35, 35] }});
-    }} else {{
-      map.fitBounds(geoLayer.getBounds(), {{ padding: [15, 15] }});
     }}
+}}).addTo(map);
 
-    centres.forEach(c => {{
-      if (selectedDist !== "All Districts" && c.district !== selectedDist) return;
-      const markerIcon = L.divIcon({{
+if (targetLayer) {{
+    map.fitBounds(targetLayer.getBounds(), {{ padding: [35, 35] }});
+}} else {{
+    map.fitBounds(geoLayer.getBounds(), {{ padding: [15, 15] }});
+}}
+
+centres.forEach(c => {{
+    if (selectedDist !== "All Districts" && c.district !== selectedDist) return;
+    const markerIcon = L.divIcon({{
         className: "",
         html: '<div style="width:24px;height:24px;border-radius:999px;background:#0F294A;border:2.5px solid #FFFFFF;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;">C</div>',
         iconSize: [24, 24],
         iconAnchor: [12, 12]
-      }});
-      const m = L.marker([c.lat, c.lon], {{ icon: markerIcon }}).addTo(map);
-      m.bindPopup(
+    }});
+    const m = L.marker([c.lat, c.lon], {{ icon: markerIcon }}).addTo(map);
+    m.bindPopup(
         '<div style="font-family:Inter,sans-serif;min-width:230px;line-height:1.45;color:#000000;">' +
         `<div style="font-size:13.5px;font-weight:800;margin-bottom:4px;">${{c.centre_name}}</div>` +
         `<div style="font-size:11.5px;font-weight:700;margin-bottom:6px;">${{c.category}} - ${{c.district}}</div>` +
@@ -2032,9 +2101,9 @@ def render_kelantan_choropleth_map(
         `<div style="font-size:12px;"><strong>Hours:</strong> ${{c.hours}}</div>` +
         `<div style="font-size:12px;"><strong>Contact:</strong> ${{c.contact}} | <strong>Capacity:</strong> ${{c.capacity}}</div>` +
         '</div>'
-      );
-    }});
-  </script>
+    );
+}});
+</script>
 </body>
 </html>"""
     components.html(html_code, height=map_height, scrolling=False)
@@ -2049,152 +2118,153 @@ def render_recommendation_gis_map(
     access_map = {row["district"]: row.to_dict() for _, row in access_df.iterrows()}
     access_json = json.dumps(access_map)
     ctx_json = json.dumps(rec_ctx)
+
     html_code = f"""<!DOCTYPE html>
 <html>
 <head>
-  <meta charset="UTF-8" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <style>
-    html, body {{
-      margin: 0; padding: 0; font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
-      background: #FFFFFF; color: #000000;
-    }}
-    #recMap {{
-      width: 100%; height: {map_height - 54}px; border-radius: 10px;
-      border: 1px solid #CBD5E1; background: #E2E8F0;
-    }}
-    @keyframes dashFlow {{
-      to {{ stroke-dashoffset: -36; }}
-    }}
-    .house-pin {{
-      width: 34px; height: 34px; border-radius: 999px;
-      background: #0F294A; border: 3px solid #FFFFFF;
-      color: #FFFFFF; font-size: 13px; font-weight: 800;
-      display: flex; align-items: center; justify-content: center;
-    }}
-    .num-pin {{
-      width: 34px; height: 34px; border-radius: 999px;
-      border: 3px solid #FFFFFF; color: #FFFFFF;
-      font-size: 15px; font-weight: 800;
-      display: flex; align-items: center; justify-content: center;
-    }}
-    .num-pin.active-focus {{
-      transform: scale(1.22);
-      border: 3.5px solid #FACC15;
-    }}
-    .animated-route {{
-      animation: dashFlow 1.2s linear infinite;
-    }}
-    .legend-strip {{
-      display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 10px; padding: 9px 4px 2px 4px;
-      font-size: 12px; font-weight: 600; color: #000000;
-    }}
-  </style>
+<meta charset="UTF-8" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+html, body {{
+    margin: 0; padding: 0; font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    background: #FFFFFF; color: #000000;
+}}
+#recMap {{
+    width: 100%; height: {map_height - 54}px; border-radius: 10px;
+    border: 1px solid #CBD5E1; background: #E2E8F0;
+}}
+@keyframes dashFlow {{
+    to {{ stroke-dashoffset: -36; }}
+}}
+.house-pin {{
+    width: 34px; height: 34px; border-radius: 999px;
+    background: #0F294A; border: 3px solid #FFFFFF;
+    color: #FFFFFF; font-size: 13px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+}}
+.num-pin {{
+    width: 34px; height: 34px; border-radius: 999px;
+    border: 3px solid #FFFFFF; color: #FFFFFF;
+    font-size: 15px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+}}
+.num-pin.active-focus {{
+    transform: scale(1.22);
+    border: 3.5px solid #FACC15;
+}}
+.animated-route {{
+    animation: dashFlow 1.2s linear infinite;
+}}
+.legend-strip {{
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 10px; padding: 9px 4px 2px 4px;
+    font-size: 12px; font-weight: 600; color: #000000;
+}}
+</style>
 </head>
 <body>
-  <div id="recMap"></div>
-  <div class="legend-strip">
+<div id="recMap"></div>
+<div class="legend-strip">
     <div style="display:flex;gap:14px;flex-wrap:wrap;color:#000000;">
-      <span><strong>H = Child's Home</strong></span>
-      <span><span style="display:inline-block;width:12px;height:12px;border-radius:999px;background:#0D9488;vertical-align:middle;"></span> <strong>#1 Best Match</strong></span>
-      <span><span style="display:inline-block;width:12px;height:12px;border-radius:999px;background:#0284C7;vertical-align:middle;"></span> <strong>#2 Second Match</strong></span>
-      <span><span style="display:inline-block;width:12px;height:12px;border-radius:999px;background:#0F294A;vertical-align:middle;"></span> <strong>#3 Third Match</strong></span>
+        <span><strong>H = Child's Home</strong></span>
+        <span><span style="display:inline-block;width:12px;height:12px;border-radius:999px;background:#0D9488;vertical-align:middle;"></span> <strong>#1 Best Match</strong></span>
+        <span><span style="display:inline-block;width:12px;height:12px;border-radius:999px;background:#0284C7;vertical-align:middle;"></span> <strong>#2 Second Match</strong></span>
+        <span><span style="display:inline-block;width:12px;height:12px;border-radius:999px;background:#0F294A;vertical-align:middle;"></span> <strong>#3 Third Match</strong></span>
     </div>
     <div style="color:#000000;">Kelantan GIS Spatial Matcher</div>
-  </div>
-  <script>
-    const kelantanGeo = {geojson_str};
-    const accessData = {access_json};
-    const ctx = {ctx_json};
+</div>
+<script>
+const kelantanGeo = {geojson_str};
+const accessData = {access_json};
+const ctx = {ctx_json};
 
-    const kelantanBounds = L.latLngBounds([4.50, 101.40], [6.32, 102.62]);
-    const map = L.map('recMap', {{
-      maxBounds: kelantanBounds,
-      maxBoundsViscosity: 0.9,
-      minZoom: 8,
-      maxZoom: 16
-    }});
+const kelantanBounds = L.latLngBounds([4.50, 101.40], [6.32, 102.62]);
+const map = L.map('recMap', {{
+    maxBounds: kelantanBounds,
+    maxBoundsViscosity: 0.9,
+    minZoom: 8,
+    maxZoom: 16
+}});
 
-    L.tileLayer('https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{
-      attribution: '&copy; OpenStreetMap contributors'
-    }}).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{
+    attribution: '&copy; OpenStreetMap contributors'
+}}).addTo(map);
 
-    L.geoJSON(kelantanGeo, {{
-      style: function(feature) {{
+L.geoJSON(kelantanGeo, {{
+    style: function(feature) {{
         const dName = feature.properties.district;
         const info = accessData[dName] || {{ fill_hex: "#94A3B8" }};
         const isHomeDist = (dName === ctx.district);
         return {{
-          fillColor: info.fill_hex,
-          weight: isHomeDist ? 2.5 : 1.2,
-          opacity: 1,
-          color: isHomeDist ? "#0F294A" : "#FFFFFF",
-          fillOpacity: isHomeDist ? 0.28 : 0.14
+            fillColor: info.fill_hex,
+            weight: isHomeDist ? 2.5 : 1.2,
+            opacity: 1,
+            color: isHomeDist ? "#0F294A" : "#FFFFFF",
+            fillOpacity: isHomeDist ? 0.28 : 0.14
         }};
-      }}
-    }}).addTo(map);
+    }}
+}}).addTo(map);
 
-    const homeLatLng = [ctx.home_lat, ctx.home_lon];
-    const houseIcon = L.divIcon({{
-      className: "",
-      html: '<div class="house-pin" title="Child Residential Location">H</div>',
-      iconSize: [34, 34],
-      iconAnchor: [17, 17]
-    }});
-    const homeMarker = L.marker(homeLatLng, {{ icon: houseIcon, zIndexOffset: 1000 }}).addTo(map);
-    homeMarker.bindPopup(
-      '<div style="font-family:Inter,sans-serif;min-width:210px;line-height:1.45;color:#000000;">' +
-      '<div style="font-size:13.5px;font-weight:800;">Child\x27s Residential Location</div>' +
-      `<div style="font-size:12.5px;font-weight:700;margin:3px 0;">${{ctx.child_name}} (Age ${{ctx.age}})</div>` +
-      `<div style="font-size:12px;"><strong>District:</strong> ${{ctx.district}}</div>` +
-      `<div style="font-size:12px;"><strong>Address:</strong> ${{ctx.residential_address}}</div>` +
-      `<div style="font-size:12px;"><strong>Required:</strong> ${{(ctx.required_services || []).join(", ")}}</div>` +
-      '</div>'
-    );
+const homeLatLng = [ctx.home_lat, ctx.home_lon];
+const houseIcon = L.divIcon({{
+    className: "",
+    html: '<div class="house-pin" title="Child Residential Location">H</div>',
+    iconSize: [34, 34],
+    iconAnchor: [17, 17]
+}});
+const homeMarker = L.marker(homeLatLng, {{ icon: houseIcon, zIndexOffset: 1000 }}).addTo(map);
+homeMarker.bindPopup(
+    '<div style="font-family:Inter,sans-serif;min-width:210px;line-height:1.45;color:#000000;">' +
+    '<div style="font-size:13.5px;font-weight:800;">Child\\'s Residential Location</div>' +
+    `<div style="font-size:12.5px;font-weight:700;margin:3px 0;">${{ctx.child_name}} (Age ${{ctx.age}})</div>` +
+    `<div style="font-size:12px;"><strong>District:</strong> ${{ctx.district}}</div>` +
+    `<div style="font-size:12px;"><strong>Address:</strong> ${{ctx.residential_address}}</div>` +
+    `<div style="font-size:12px;"><strong>Required:</strong> ${{(ctx.required_services || []).join(", ")}}</div>` +
+    '</div>'
+);
 
-    const rankColors = {{ 1: "#0D9488", 2: "#0284C7", 3: "#0F294A" }};
-    const allPoints = [homeLatLng];
-    const centreMarkers = {{}};
+const rankColors = {{ 1: "#0D9488", 2: "#0284C7", 3: "#0F294A" }};
+const allPoints = [homeLatLng];
+const centreMarkers = {{}};
 
-    (ctx.top3 || []).forEach(c => {{
-      const cLatLng = [c.lat, c.lon];
-      allPoints.push(cLatLng);
-      const col = rankColors[c.rank] || "#0D9488";
-      const isFocused = (ctx.focused_rank === c.rank);
+(ctx.top3 || []).forEach(c => {{
+    const cLatLng = [c.lat, c.lon];
+    allPoints.push(cLatLng);
+    const col = rankColors[c.rank] || "#0D9488";
+    const isFocused = (ctx.focused_rank === c.rank);
 
-      L.polyline([homeLatLng, cLatLng], {{
+    L.polyline([homeLatLng, cLatLng], {{
         color: col,
         weight: isFocused ? 4.5 : 3,
         opacity: isFocused ? 0.95 : 0.78,
         dashArray: "10, 8",
         className: "animated-route"
-      }}).addTo(map);
+    }}).addTo(map);
 
-      const midLat = (homeLatLng[0] + cLatLng[0]) / 2;
-      const midLon = (homeLatLng[1] + cLatLng[1]) / 2;
-      L.marker([midLat, midLon], {{
+    const midLat = (homeLatLng[0] + cLatLng[0]) / 2;
+    const midLon = (homeLatLng[1] + cLatLng[1]) / 2;
+    L.marker([midLat, midLon], {{
         interactive: false,
         icon: L.divIcon({{
-          className: "",
-          html: `<div style="background:#FFFFFF;border:1.5px solid ${{col}};color:#000000;border-radius:999px;padding:1px 7px;font-size:10.5px;font-weight:800;white-space:nowrap;">#${{c.rank}}: ${{c.distance_km}} km</div>`,
-          iconSize: [78, 20],
-          iconAnchor: [39, 10]
+            className: "",
+            html: `<div style="background:#FFFFFF;border:1.5px solid col;color:#000000;border-radius:999px;padding:1px7px;font-size:10.5px;font-weight:800;white-space:nowrap;">#{{c.rank}}: ${{c.distance_km}} km</div>`,
+            iconSize: [78, 20],
+            iconAnchor: [39, 10]
         }})
-      }}).addTo(map);
+    }}).addTo(map);
 
-      const focusClass = isFocused ? "active-focus" : "";
-      const numIcon = L.divIcon({{
+    const focusClass = isFocused ? "active-focus" : "";
+    const numIcon = L.divIcon({{
         className: "",
-        html: `<div class="num-pin ${{focusClass}}" style="background:${{col}};">${{c.rank}}</div>`,
+        html: `<div class="num-pin focusClass"style="background:{{col}};">${{c.rank}}</div>`,
         iconSize: [34, 34],
         iconAnchor: [17, 17]
-      }});
-      const m = L.marker(cLatLng, {{ icon: numIcon, zIndexOffset: 900 - c.rank }}).addTo(map);
-      m.bindPopup(
+    }});
+    const m = L.marker(cLatLng, {{ icon: numIcon, zIndexOffset: 900 - c.rank }}).addTo(map);
+    m.bindPopup(
         '<div style="font-family:Inter,sans-serif;min-width:240px;line-height:1.45;color:#000000;">' +
-        `<div style="display:inline-block;background:${{col}};color:#FFFFFF;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;margin-bottom:4px;">#${{c.rank}} - ${{c.suitability_pct}}% Suitability</div>` +
+        `<div style="display:inline-block;background:col;color:#FFFFFF;font-size:11px;font-weight:800;padding:2px8px;border-radius:999px;margin-bottom:4px;">Recommendation#{{c.rank}} - ${{c.suitability_pct}}% Suitability</div>` +
         `<div style="font-size:14px;font-weight:800;">${{c.centre_name}}</div>` +
         `<div style="font-size:12px;font-weight:700;margin:3px 0;">Distance from Home: ${{c.distance_km}} km</div>` +
         `<div style="font-size:12px;"><strong>Address:</strong> ${{c.address}}</div>` +
@@ -2202,23 +2272,23 @@ def render_recommendation_gis_map(
         `<div style="font-size:12px;"><strong>Operating Hours:</strong> ${{c.hours}}</div>` +
         `<div style="font-size:12px;"><strong>Contact:</strong> ${{c.contact}}</div>` +
         '</div>'
-      );
-      centreMarkers[c.rank] = m;
-    }});
+    );
+    centreMarkers[c.rank] = m;
+}});
 
-    if (ctx.focused_rank && centreMarkers[ctx.focused_rank]) {{
-      const targetC = ctx.top3.find(x => x.rank === ctx.focused_rank);
-      map.setView(homeLatLng, 11);
-      setTimeout(() => {{
+if (ctx.focused_rank && centreMarkers[ctx.focused_rank]) {{
+    const targetC = ctx.top3.find(x => x.rank === ctx.focused_rank);
+    map.setView(homeLatLng, 11);
+    setTimeout(() => {{
         map.flyTo([targetC.lat, targetC.lon], 14, {{ animate: true, duration: 1.2 }});
         setTimeout(() => {{ centreMarkers[ctx.focused_rank].openPopup(); }}, 1250);
-      }}, 350);
-    }} else {{
-      const groupBounds = L.latLngBounds(allPoints);
-      map.fitBounds(groupBounds, {{ padding: [48, 48], maxZoom: 13 }});
-      setTimeout(() => {{ homeMarker.openPopup(); }}, 450);
-    }}
-  </script>
+    }}, 350);
+}} else {{
+    const groupBounds = L.latLngBounds(allPoints);
+    map.fitBounds(groupBounds, {{ padding: [48, 48], maxZoom: 13 }});
+    setTimeout(() => {{ homeMarker.openPopup(); }}, 450);
+}}
+</script>
 </body>
 </html>"""
     components.html(html_code, height=map_height, scrolling=False)
@@ -2439,6 +2509,7 @@ elif active_page == "Student Registry":
         """,
         unsafe_allow_html=True,
     )
+
     with st.container(border=True):
         f1, f2, f3 = st.columns([2, 1.2, 1.2])
         search_q = f1.text_input("Search Student by Name or Record ID", placeholder="Type name or KOD-1000...")
@@ -2570,6 +2641,7 @@ elif active_page == "Student Registry":
                         KELANTAN_DISTRICTS,
                         index=KELANTAN_DISTRICTS.index(cur_s["district"]) if cur_s["district"] in KELANTAN_DISTRICTS else 0,
                     )
+
                     e4, e5, e6 = st.columns(3)
                     stat_opts = ["Verified Active", "Pending Verification"]
                     ed_diag = e4.selectbox(
@@ -2587,6 +2659,7 @@ elif active_page == "Student Registry":
                         stat_opts,
                         index=stat_opts.index(cur_s["status"]) if cur_s["status"] in stat_opts else 0,
                     )
+
                     if st.form_submit_button("Update Student Record", type="primary"):
                         conn = get_conn()
                         conn.execute(
@@ -2636,17 +2709,18 @@ elif active_page == "Student Registration Records":
         """,
         unsafe_allow_html=True,
     )
+
     if regs_df.empty:
         st.info("No parent registration submissions found yet.")
     else:
         with st.container(border=True):
             status_f = st.selectbox("Filter by Registration Status", ["All", "Pending", "Approved", "Rejected"])
             view_regs = regs_df if status_f == "All" else regs_df[regs_df["status"] == status_f]
+
             st.dataframe(
                 view_regs[[
                     "reg_code", "child_name", "age", "diagnosis", "district",
-                    "required_services", "parent_name", "parent_contact", "selected_centre", "status",
-                    "submitted_at",
+                    "required_services", "parent_name", "parent_contact", "selected_centre", "status", "submitted_at",
                 ]].rename(
                     columns={
                         "reg_code": "Reg Code",
@@ -2666,42 +2740,93 @@ elif active_page == "Student Registration Records":
                 hide_index=True,
             )
 
-        st.subheader("Inspect Submission & Update Approval Status")
+        st.markdown(
+            """
+            <div class="inspect-section-header">
+                <div class="inspect-header-left">
+                    <svg width="38" height="38" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M6 10h11a3 3 0 0 1 6 0h1v11a3 3 0 0 1 0 6v3H13a3 3 0 0 1-6 0H6V10z" fill="#3B82F6" opacity="0.85"/>
+                        <path d="M20 6h12v12h-4a3 3 0 0 0-6 0h-2V6z" fill="#EF4444" opacity="0.85"/>
+                        <path d="M20 20h14v14H20v-4a3 3 0 0 0 0-6v-4z" fill="#F59E0B" opacity="0.9"/>
+                        <path d="M8 22h12v12H8V22z" fill="#10B981" opacity="0.85"/>
+                    </svg>
+                    <div class="inspect-header-title">Inspect Submission &amp; Update Approval Status</div>
+                </div>
+                <svg width="46" height="42" viewBox="0 0 48 44" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="14" y="16" width="18" height="18" rx="4" fill="#3B82F6"/>
+                    <circle cx="23" cy="16" r="3.5" fill="#3B82F6"/>
+                    <circle cx="32" cy="25" r="3.5" fill="#FACC15"/>
+                    <path d="M10 22c-2 4-1 10 3 13l5 3v-6l-4-3c-2-2-2-5-1-7h-3z" fill="#F97316"/>
+                    <path d="M36 22c2 4 1 10-3 13l-5 3v-6l4-3c2-2 2-5 1-7h3z" fill="#EF4444"/>
+                    <line x1="15" y1="11" x2="12" y2="6" stroke="#3B82F6" stroke-width="2.2" stroke-linecap="round"/>
+                    <line x1="20" y1="9" x2="19" y2="4" stroke="#10B981" stroke-width="2.2" stroke-linecap="round"/>
+                    <line x1="26" y1="9" x2="27" y2="4" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round"/>
+                    <line x1="31" y1="11" x2="34" y2="6" stroke="#EF4444" stroke-width="2.2" stroke-linecap="round"/>
+                </svg>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
         for _, r in view_regs.iterrows():
             badge_cls = (
                 "badge-approved"
                 if r["status"] == "Approved"
                 else ("badge-rejected" if r["status"] == "Rejected" else "badge-pending")
             )
+
+            rec_list = []
+            try:
+                rec_list = (
+                    json.loads(r["recommended_centres_json"])
+                    if r["recommended_centres_json"]
+                    else []
+                )
+            except Exception:
+                rec_list = []
+
+            if not rec_list:
+                req_s = [
+                    x.strip()
+                    for x in str(r["required_services"]).split(",")
+                    if x.strip()
+                ]
+                rec_list = compute_top_3_centres(
+                    float(r["home_lat"]), float(r["home_lon"]), req_s, centres_df
+                )
+
+            rec_summary = " | ".join(
+                [
+                    f"#{x['rank']} {x['centre_name']} ({x['distance_km']} km, {x['suitability_pct']}%)"
+                    for x in rec_list
+                ]
+            )
+
             with st.container(border=True):
-                h1, h2 = st.columns([3.2, 1], vertical_alignment="center")
+                h1, h2 = st.columns([3.6, 1], vertical_alignment="center")
                 with h1:
                     st.markdown(
-                        f"**{html.escape(str(r['reg_code']))} - {html.escape(str(r['child_name']))}** "
-                        f"(Age {html.escape(str(r['age']))} - {html.escape(str(r['diagnosis']))}) "
-                        f"<span class='status-badge {badge_cls}'>{html.escape(str(r['status']))}</span>",
+                        f"""
+                        <div style="font-size:15.5px; color:#0F172A; margin-bottom:10px; line-height:1.45;">
+                            <strong>{html.escape(str(r['reg_code']))} - {html.escape(str(r['child_name']))}</strong>
+                            (Age {int(r['age'])} - {html.escape(str(r['diagnosis']))})
+                            <span class="status-badge {badge_cls}">{html.escape(str(r['status']))}</span>
+                        </div>
+                        <div style="font-size:13.5px; color:#1E293B; margin-bottom:9px; line-height:1.45;">
+                            <strong>Parent:</strong> {html.escape(str(r['parent_name']))} ({html.escape(str(r['parent_contact']))}) &nbsp;|&nbsp;
+                            <strong>District:</strong> {html.escape(str(r['district']))} &nbsp;|&nbsp;
+                            <strong>Address:</strong> {html.escape(str(r['residential_address']))}
+                        </div>
+                        <div style="font-size:13.5px; color:#1E293B; margin-bottom:9px; line-height:1.45;">
+                            <strong>Required Therapy:</strong> {html.escape(str(r['required_services']))} &nbsp;|&nbsp;
+                            <strong>Selected Preferred Centre:</strong> {html.escape(str(r['selected_centre'] or 'Not yet selected'))}
+                        </div>
+                        <div style="font-size:12.5px; color:#475569; line-height:1.45;">
+                            System Recommended Centres: {html.escape(rec_summary)}
+                        </div>
+                        """,
                         unsafe_allow_html=True,
                     )
-                    st.write(
-                        f"**Parent:** {r['parent_name']} ({r['parent_contact']}) | "
-                        f"**District:** {r['district']} | **Address:** {r['residential_address']}"
-                    )
-                    st.write(
-                        f"**Required Therapy:** {r['required_services']} | "
-                        f"**Selected Preferred Centre:** {r['selected_centre'] or 'Not yet selected'}"
-                    )
-                    rec_list = []
-                    try:
-                        rec_list = json.loads(r["recommended_centres_json"]) if r["recommended_centres_json"] else []
-                    except Exception:
-                        rec_list = []
-                    if not rec_list:
-                        req_s = [x.strip() for x in str(r["required_services"]).split(",") if x.strip()]
-                        rec_list = compute_top_3_centres(float(r["home_lat"]), float(r["home_lon"]), req_s, centres_df)
-                    rec_summary = " | ".join(
-                        [f"#{x['rank']} {x['centre_name']} ({x['distance_km']} km, {x['suitability_pct']}%)" for x in rec_list]
-                    )
-                    st.caption(f"System Recommended Centres: {rec_summary}")
 
                 with h2:
                     if st.button("Approve", key=f"app_{r['id']}", type="primary", use_container_width=True):
@@ -2730,8 +2855,7 @@ elif active_page == "Student Registration Records":
                         st.success(f"{r['reg_code']} approved and synced to Student Registry!")
                         st.rerun()
 
-                    st.markdown("<div style='height:4px;'></div>", unsafe_allow_html=True)
-
+                    st.markdown("<div style='height:6px;'></div>", unsafe_allow_html=True)
                     if st.button("Reject", key=f"rej_{r['id']}", type="secondary", use_container_width=True):
                         conn = get_conn()
                         conn.execute("UPDATE parent_registrations SET status='Rejected' WHERE id=?", (int(r["id"]),))
@@ -2752,6 +2876,7 @@ elif active_page == "GIS Accessibility Map":
         """,
         unsafe_allow_html=True,
     )
+
     with st.container(border=True):
         m1, m2 = st.columns([1.4, 2.6], vertical_alignment="center")
         with m1:
@@ -2793,6 +2918,7 @@ elif active_page == "Autism Centre Management":
         """,
         unsafe_allow_html=True,
     )
+
     with st.container(border=True):
         st.subheader(f"Registered Autism Centres in Kelantan ({len(centres_df)} Centres)")
         st.dataframe(
@@ -2857,8 +2983,7 @@ elif active_page == "Autism Centre Management":
                             """,
                             (
                                 cname.strip(), ccat, caddr.strip(), cdist, float(clat), float(clon),
-                                ccontact.strip() or "+609-000 0000", ", ".join(cservs), chours.strip(),
-                                int(ccap),
+                                ccontact.strip() or "+609-000 0000", ", ".join(cservs), chours.strip(), int(ccap),
                             ),
                         )
                         conn.commit()
@@ -2884,6 +3009,7 @@ elif active_page == "Autism Centre Management":
                         KELANTAN_DISTRICTS,
                         index=KELANTAN_DISTRICTS.index(crow["district"]) if crow["district"] in KELANTAN_DISTRICTS else 0,
                     )
+
                     ec4, ec5, ec6 = st.columns([2, 1, 1])
                     e_caddr = ec4.text_input("Full Address", value=crow["address"])
                     e_clat = ec5.number_input("Latitude", min_value=4.50, max_value=6.30, value=float(crow["lat"]), format="%.5f")
@@ -2949,6 +3075,7 @@ elif active_page == "Accessibility Analytics":
         """,
         unsafe_allow_html=True,
     )
+
     critical_df = access_df[access_df["level"] == "Red"]
     moderate_df = access_df[access_df["level"] == "Yellow"]
     good_df = access_df[access_df["level"] == "Green"]
@@ -2987,6 +3114,7 @@ elif active_page == "Accessibility Analytics":
             if chosen_dist != st.session_state["analytics_selected_district"]:
                 st.session_state["analytics_selected_district"] = chosen_dist
                 st.rerun()
+
         with sel_top_r:
             st.caption("Or click any district button below to dynamically update the donut chart, KPIs, classification badge, analytical explanation, and highlighted table row:")
             row1_cols = st.columns(5)
@@ -2995,6 +3123,7 @@ elif active_page == "Accessibility Analytics":
                 if row1_cols[idx].button(d_name, key=f"dist_chip_{d_name}", type="primary" if is_sel else "secondary", use_container_width=True):
                     st.session_state["analytics_selected_district"] = d_name
                     st.rerun()
+
             row2_cols = st.columns(5)
             for idx, d_name in enumerate(KELANTAN_DISTRICTS[5:]):
                 is_sel = (d_name == st.session_state["analytics_selected_district"])
@@ -3016,6 +3145,7 @@ elif active_page == "Accessibility Analytics":
         coverage_pct = 100.0
     else:
         coverage_pct = 0.0
+
     utilization_pct = round((d_students / d_capacity) * 100.0, 1) if d_capacity > 0 else 0.0
     surplus_or_deficit = d_capacity - d_students
 
@@ -3085,25 +3215,26 @@ elif active_page == "Accessibility Analytics":
                     """,
                     unsafe_allow_html=True,
                 )
+
             m1, m2, m3 = st.columns(3, gap="small")
             with m1:
                 st.markdown(
                     f'<div class="kpi-card" style="padding:12px 12px;"><div class="kpi-title">Registered Students</div>'
-                    f'<div class="kpi-num" style="font-size:clamp(18px,1.6vw,24px);">{d_students}</div>'
+                    f'<div class="kpi-num" style="font-size:clamp(18px, 1.6vw, 24px);">{d_students}</div>'
                     f'<div class="kpi-sub">Across {d_centres} Centre(s)</div></div>',
                     unsafe_allow_html=True,
                 )
             with m2:
                 st.markdown(
                     f'<div class="kpi-card lblue" style="padding:12px 12px;"><div class="kpi-title">Centre Slot Capacity</div>'
-                    f'<div class="kpi-num" style="font-size:clamp(18px,1.6vw,24px);">{d_capacity}</div>'
+                    f'<div class="kpi-num" style="font-size:clamp(18px, 1.6vw, 24px);">{d_capacity}</div>'
                     f'<div class="kpi-sub">Student-to-Centre: {d_ratio}:1</div></div>',
                     unsafe_allow_html=True,
                 )
             with m3:
                 st.markdown(
                     f'<div class="kpi-card" style="border-top-color:{accent_hex};padding:12px 12px;"><div class="kpi-title">Service Coverage</div>'
-                    f'<div class="kpi-num" style="font-size:clamp(18px,1.6vw,24px);">{coverage_pct}%</div>'
+                    f'<div class="kpi-num" style="font-size:clamp(18px, 1.6vw, 24px);">{coverage_pct}%</div>'
                     f'<div class="kpi-sub">Capacity vs. Demand</div></div>',
                     unsafe_allow_html=True,
                 )
@@ -3134,6 +3265,7 @@ elif active_page == "Accessibility Analytics":
             f"All 10 Kelantan districts derived directly from the active student and centre records. "
             f"Currently highlighted district: {selected_district}."
         )
+
         tbl_df = access_df.copy()
         tbl_df["Service Coverage (%)"] = tbl_df.apply(
             lambda r: round((r["total_capacity"] / r["students"]) * 100.0, 1)
@@ -3225,6 +3357,7 @@ elif active_page == "Parents Dashboard":
         """,
         unsafe_allow_html=True,
     )
+
     p1, p2, p3 = st.columns(3, gap="medium")
     with p1:
         with st.container(border=True):
@@ -3281,6 +3414,7 @@ elif active_page == "Child Registration":
         """,
         unsafe_allow_html=True,
     )
+
     with st.container(border=True):
         with st.form("parent_child_registration_form"):
             c1, c2, c3 = st.columns([1.6, 0.8, 1.2])
@@ -3321,18 +3455,19 @@ elif active_page == "Child Registration":
                 else:
                     home_lat, home_lon = estimate_home_coordinates(district_in, res_address)
                     top3 = compute_top_3_centres(home_lat, home_lon, req_services, centres_df)
+
                     conn = get_conn()
                     cur = conn.cursor()
                     cur.execute("SELECT COUNT(*) FROM parent_registrations")
                     next_reg_num = cur.fetchone()[0] + 1
                     reg_code = f"REG-2026-{next_reg_num:03d}"
                     now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
+
                     cur.execute(
                         """
                         INSERT INTO parent_registrations
                         (reg_code, child_name, age, diagnosis, residential_address, district, home_lat, home_lon,
-                         required_services, parent_name, parent_contact, recommended_centres_json,
-                         selected_centre, status, submitted_at)
+                         required_services, parent_name, parent_contact, recommended_centres_json, selected_centre, status, submitted_at)
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', ?)
                         """,
                         (
@@ -3381,8 +3516,7 @@ elif active_page == "Find Suitable Centres":
             <div>
                 <div style="font-size:21px;font-weight:800;color:#000000;">Kelantan GIS Spatial Centre Recommendation</div>
                 <div style="font-size:13px;color:#334155;">
-                    Showing residential location and Top 3 matched autism centres for
-                    <strong>{html.escape(rec_ctx['child_name'])}</strong>
+                    Showing residential location and Top 3 matched autism centres for <strong>{html.escape(rec_ctx['child_name'])}</strong>
                     ({html.escape(rec_ctx['district'])})
                 </div>
             </div>
@@ -3415,6 +3549,7 @@ elif active_page == "Find Suitable Centres":
                     if st.button("Reset Overview", type="secondary", use_container_width=True):
                         rec_ctx["focused_rank"] = 0
                         st.rerun()
+
                 render_recommendation_gis_map(access_df, rec_ctx, map_height=540)
                 st.caption(
                     "Note: The suitability percentage is a system-generated spatial and service "
@@ -3445,8 +3580,7 @@ elif active_page == "Find Suitable Centres":
                         <div style="font-size:12px;color:#000000;line-height:1.45;">
                             <strong>Address:</strong> {html.escape(c['address'])}<br>
                             <strong>Available Services:</strong> {html.escape(c['services'])}<br>
-                            <strong>Contact:</strong> {html.escape(c['contact'])} &nbsp;|&nbsp;
-                            <strong>Hours:</strong> {html.escape(c['hours'])}
+                            <strong>Contact:</strong> {html.escape(c['contact'])} &nbsp;|&nbsp; <strong>Hours:</strong> {html.escape(c['hours'])}
                         </div>
                         <div style="margin-top:6px;background:#E6F4F1;border-left:3px solid {b_col};padding:6px 9px;border-radius:6px;font-size:11.8px;color:#000000;">
                             {html.escape(c['reason'])}
@@ -3454,11 +3588,13 @@ elif active_page == "Find Suitable Centres":
                         """,
                         unsafe_allow_html=True,
                     )
+
                     st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
                     btn1, btn2 = st.columns(2)
                     if btn1.button("View on GIS Map", key=f"view_map_{c['rank']}", type="secondary", use_container_width=True):
                         rec_ctx["focused_rank"] = c["rank"]
                         st.rerun()
+
                     if is_selected:
                         btn2.markdown('<div class="saved-centre-pill">Preferred Centre Saved</div>', unsafe_allow_html=True)
                     else:
@@ -3486,6 +3622,7 @@ elif active_page == "Learning Modules":
         """,
         unsafe_allow_html=True,
     )
+
     open_key = st.session_state["open_flipbook_key"]
     if open_key is None:
         cols = st.columns(2, gap="large")
@@ -3520,6 +3657,7 @@ elif active_page == "Learning Modules":
         p_key = f"fb_page_{mod['key']}"
         cur_p = st.session_state[p_key]
         total_p = len(mod["pages"]) + 1
+
         if st.button("Back to All 4 Module Covers", type="secondary"):
             st.session_state["open_flipbook_key"] = None
             st.rerun()
@@ -3541,41 +3679,41 @@ elif active_page == "Learning Modules":
             flipbook_visual = f"""<!DOCTYPE html>
 <html>
 <head>
-  <meta charset="UTF-8" />
-  <style>
-    body {{ margin:0; padding:4px; font-family: 'Inter', 'Segoe UI', Arial, sans-serif; background:transparent; }}
-    @keyframes pageTurnIn {{
-      0% {{ opacity: 0; transform: perspective(1000px) rotateY(-14deg) translateX(16px); }}
-      100% {{ opacity: 1; transform: perspective(1000px) rotateY(0deg) translateX(0); }}
-    }}
-    .book-page {{
-      animation: pageTurnIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      background: #FFFFFF;
-      border: 1px solid #CBD5E1;
-      border-left: 8px solid {mod['color']};
-      border-radius: 12px;
-      padding: 24px 26px;
-    }}
-    .badge {{
-      display: inline-block; background: {mod['soft_bg']}; color: #000000;
-      font-size: 11.5px; font-weight: 800; padding: 4px 12px; border-radius: 999px;
-      margin-bottom: 10px;
-    }}
-    .p-title {{ font-size: 21px; font-weight: 800; color: #000000; margin: 0 0 8px 0; }}
-    .p-summary {{ font-size: 14.5px; color: #000000; line-height: 1.55; margin-bottom: 14px; }}
-    .p-box {{
-      background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px;
-      padding: 14px 16px; font-size: 13.5px; color: #000000; line-height: 1.7;
-    }}
-  </style>
+<meta charset="UTF-8" />
+<style>
+body {{ margin:0; padding:4px; font-family: 'Inter', 'Segoe UI', Arial, sans-serif; background:transparent; }}
+@keyframes pageTurnIn {{
+    0% {{ opacity: 0; transform: perspective(1000px) rotateY(-14deg) translateX(16px); }}
+    100% {{ opacity: 1; transform: perspective(1000px) rotateY(0deg) translateX(0); }}
+}}
+.book-page {{
+    animation: pageTurnIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-left: 8px solid {mod['color']};
+    border-radius: 12px;
+    padding: 24px 26px;
+}}
+.badge {{
+    display: inline-block; background: {mod['soft_bg']}; color: #000000;
+    font-size: 11.5px; font-weight: 800; padding: 4px 12px; border-radius: 999px;
+    margin-bottom: 10px;
+}}
+.p-title {{ font-size: 21px; font-weight: 800; color: #000000; margin: 0 0 8px 0; }}
+.p-summary {{ font-size: 14.5px; color: #000000; line-height: 1.55; margin-bottom: 14px; }}
+.p-box {{
+    background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px;
+    padding: 14px 16px; font-size: 13.5px; color: #000000; line-height: 1.7;
+}}
+</style>
 </head>
 <body>
-  <div class="book-page">
+<div class="book-page">
     <div class="badge">{html.escape(page_sub)} - Page {cur_p + 1} of {total_p}</div>
     <div class="p-title">{html.escape(page_title)}</div>
     <div class="p-summary">{html.escape(page_body)}</div>
     <div class="p-box">{bullets_html}</div>
-  </div>
+</div>
 </body>
 </html>"""
             components.html(flipbook_visual, height=295, scrolling=False)
@@ -3604,6 +3742,7 @@ elif active_page == "Registration History":
         """,
         unsafe_allow_html=True,
     )
+
     if regs_df.empty:
         st.info("No registration records found yet.")
     else:
@@ -3618,9 +3757,8 @@ elif active_page == "Registration History":
                 c_l, c_r = st.columns([3.2, 1], vertical_alignment="center")
                 with c_l:
                     st.markdown(
-                        f"**{html.escape(str(r['reg_code']))} - {html.escape(str(r['child_name']))}** "
-                        f"(Age {html.escape(str(r['age']))} - {html.escape(str(r['diagnosis']))}) &nbsp;"
-                        f"<span class='status-badge {b_cls}'>{html.escape(str(st_val))}</span>",
+                        f"**{r['reg_code']} - {r['child_name']}** (Age {r['age']} - {r['diagnosis']}) &nbsp;"
+                        f"<span class='status-badge {b_cls}'>{st_val}</span>",
                         unsafe_allow_html=True,
                     )
                     st.write(
@@ -3664,6 +3802,7 @@ elif active_page == "Settings":
         """,
         unsafe_allow_html=True,
     )
+
     with st.container(border=True):
         st.subheader("Active Portal Role & Access Control")
         role_choice = st.radio(
