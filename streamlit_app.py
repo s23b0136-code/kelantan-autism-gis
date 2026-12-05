@@ -1451,16 +1451,15 @@ st.markdown(
 :root, .stApp {
     --text-color: #000000 !important;
     font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
-    background-color: #F1F5F9 !important;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='140' viewBox='0 0 260 140'%3E%3Cg opacity='0.14'%3E%3Cg transform='translate(18,16) rotate(-14)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%230EA5E9'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%230EA5E9'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%230EA5E9'/%3E%3C/g%3E%3Cg transform='translate(74,42) rotate(12)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23EC4899'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%23EC4899'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23EC4899'/%3E%3C/g%3E%3Cg transform='translate(132,18) rotate(-8)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23F97316'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%23F97316'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23F97316'/%3E%3C/g%3E%3Cg transform='translate(188,52) rotate(18)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%2384CC16'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%2384CC16'/%3E%3Ccircle cx='0' cy='9' r='3.2' fill='%2384CC16'/%3E%3C/g%3E%3Cg transform='translate(42,88) rotate(-18)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23FACC15'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23FACC15'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%23FACC15'/%3E%3C/g%3E%3Cg transform='translate(115,96) rotate(9)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23A855F7'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%23A855F7'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23A855F7'/%3E%3C/g%3E%3Cg transform='translate(212,92) rotate(-11)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%2310B981'/%3E%3Ccircle cx='0' cy='9' r='3.2' fill='%2310B981'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%2310B981'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") !important;
+    background-color: #F4F7FB !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='120' viewBox='0 0 220 120'%3E%3Cg opacity='0.22'%3E%3Cg transform='translate(14,14) rotate(-12)'%3E%3Cpath d='M0 0 H14 V4.5 A2.5 2.5 0 0 1 14 9.5 V14 H9.5 A2.5 2.5 0 0 0 4.5 14 H0 V9.5 A2.5 2.5 0 0 1 0 4.5 Z' fill='%2322C55E'/%3E%3C/g%3E%3Cg transform='translate(66,34) rotate(15)'%3E%3Cpath d='M0 0 H14 V4.5 A2.5 2.5 0 0 1 14 9.5 V14 H9.5 A2.5 2.5 0 0 0 4.5 14 H0 V9.5 A2.5 2.5 0 0 1 0 4.5 Z' fill='%232563EB'/%3E%3C/g%3E%3Cg transform='translate(118,16) rotate(-8)'%3E%3Cpath d='M0 0 H14 V4.5 A2.5 2.5 0 0 1 14 9.5 V14 H9.5 A2.5 2.5 0 0 0 4.5 14 H0 V9.5 A2.5 2.5 0 0 1 0 4.5 Z' fill='%23EAB308'/%3E%3C/g%3E%3Cg transform='translate(168,42) rotate(18)'%3E%3Cpath d='M0 0 H14 V4.5 A2.5 2.5 0 0 1 14 9.5 V14 H9.5 A2.5 2.5 0 0 0 4.5 14 H0 V9.5 A2.5 2.5 0 0 1 0 4.5 Z' fill='%23EF4444'/%3E%3C/g%3E%3Cg transform='translate(38,76) rotate(-16)'%3E%3Cpath d='M0 0 H14 V4.5 A2.5 2.5 0 0 1 14 9.5 V14 H9.5 A2.5 2.5 0 0 0 4.5 14 H0 V9.5 A2.5 2.5 0 0 1 0 4.5 Z' fill='%232563EB'/%3E%3C/g%3E%3Cg transform='translate(94,82) rotate(10)'%3E%3Cpath d='M0 0 H14 V4.5 A2.5 2.5 0 0 1 14 9.5 V14 H9.5 A2.5 2.5 0 0 0 4.5 14 H0 V9.5 A2.5 2.5 0 0 1 0 4.5 Z' fill='%2322C55E'/%3E%3C/g%3E%3Cg transform='translate(148,78) rotate(-14)'%3E%3Cpath d='M0 0 H14 V4.5 A2.5 2.5 0 0 1 14 9.5 V14 H9.5 A2.5 2.5 0 0 0 4.5 14 H0 V9.5 A2.5 2.5 0 0 1 0 4.5 Z' fill='%23EF4444'/%3E%3C/g%3E%3Cg transform='translate(192,86) rotate(8)'%3E%3Cpath d='M0 0 H14 V4.5 A2.5 2.5 0 0 1 14 9.5 V14 H9.5 A2.5 2.5 0 0 0 4.5 14 H0 V9.5 A2.5 2.5 0 0 1 0 4.5 Z' fill='%23EAB308'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") !important;
     background-repeat: repeat !important;
-    background-size: 260px 140px !important;
+    background-size: 220px 120px !important;
     color: #000000 !important;
 }
 [data-testid="stMain"] .block-container {
     background: transparent !important;
 }
-/* Solid white card surfaces */
 [data-testid="stVerticalBlockBorderWrapper"] {
     max-width: 100% !important;
     background-color: #FFFFFF !important;
@@ -1511,12 +1510,10 @@ st.markdown(
     line-height: 1.4;
     margin: 0 0 18px 0;
 }
-/* Top Header Border */
 header[data-testid="stHeader"] {
     background-color: #FFFFFF !important;
     border-bottom: 1px solid #CBD5E1 !important;
 }
-/* Sidebar */
 [data-testid="stSidebar"] {
     background-color: #0F294A !important;
     border-right: 1px solid #1E3A5F !important;
@@ -1540,7 +1537,6 @@ header[data-testid="stHeader"] {
     color: #5EEAD4 !important;
     margin: 14px 0 6px 4px;
 }
-/* Unified High-Visibility Button Styling */
 [data-testid="stSidebar"] .stButton > button {
     width: 100% !important;
     text-align: left !important;
@@ -1582,7 +1578,6 @@ header[data-testid="stHeader"] {
     background-color: #0F766E !important;
     border-color: #FFFFFF !important;
 }
-/* Main Content Headings & Labels */
 [data-testid="stMain"] h1,
 [data-testid="stMain"] h2,
 [data-testid="stMain"] h3,
@@ -1598,7 +1593,6 @@ header[data-testid="stHeader"] {
     color: #000000 !important;
     opacity: 1 !important;
 }
-/* Base Main Buttons, Form Submit Buttons & Download Buttons */
 [data-testid="stMain"] .stButton > button,
 [data-testid="stMain"] .stFormSubmitButton > button,
 [data-testid="stMain"] [data-testid="stDownloadButton"] > button {
@@ -1620,7 +1614,6 @@ header[data-testid="stHeader"] {
     line-height: 1.3 !important;
     opacity: 1 !important;
 }
-/* Secondary Buttons */
 [data-testid="stMain"] .stButton > button[kind="secondary"] {
     background-color: #E2E8F0 !important;
     color: #0F172A !important;
@@ -1640,7 +1633,6 @@ header[data-testid="stHeader"] {
 [data-testid="stMain"] .stButton > button[kind="secondary"]:hover:not(:disabled) * {
     color: #000000 !important;
 }
-/* Primary Buttons & Download Buttons */
 [data-testid="stMain"] .stButton > button[kind="primary"],
 [data-testid="stMain"] .stFormSubmitButton > button,
 [data-testid="stMain"] [data-testid="stDownloadButton"] > button {
@@ -1662,7 +1654,6 @@ header[data-testid="stHeader"] {
     transform: translateY(-1px) !important;
     box-shadow: 0 4px 12px rgba(30, 64, 175, 0.3) !important;
 }
-/* Semantic Action Buttons */
 .btn-action-add [data-testid="stFormSubmitButton"] > button,
 .btn-action-add.stButton > button {
     background-color: #2563EB !important;
@@ -1717,7 +1708,6 @@ header[data-testid="stHeader"] {
     transform: translateY(-1px) !important;
     box-shadow: 0 4px 12px rgba(185, 28, 28, 0.38) !important;
 }
-/* Disabled Button State */
 button:disabled {
     background-color: #CBD5E1 !important;
     color: #475569 !important;
@@ -1754,19 +1744,6 @@ button:disabled * {
 .gov-header-banner > div {
     position: relative;
     z-index: 2;
-}
-.dark-summary-banner {
-    background: #162438;
-    color: #FFFFFF !important;
-    border-radius: 10px;
-    padding: 13px 16px;
-    margin: 10px 0;
-    font-size: 13.5px;
-    font-weight: 600;
-    line-height: 1.45;
-}
-.dark-summary-banner * {
-    color: #FFFFFF !important;
 }
 .saved-centre-pill {
     background-color: #E6F4F1;
@@ -1816,7 +1793,6 @@ button:disabled * {
     color: #334155;
     line-height: 1.45;
 }
-/* Status Pill Badges */
 .status-badge {
     display: inline-block;
     padding: 3px 12px;
@@ -1841,7 +1817,6 @@ button:disabled * {
     color: #991B1B !important;
     border: 1px solid #FCA5A5 !important;
 }
-/* Tabs Styling */
 [data-testid="stTabs"] [role="tablist"] button[role="tab"],
 [data-testid="stTabs"] [data-baseweb="tab-list"] button[role="tab"] {
     font-size: 14.5px !important;
@@ -1876,6 +1851,11 @@ button:disabled * {
     padding: 22px 26px;
     margin-bottom: 18px;
     box-shadow: 0 6px 18px rgba(15, 41, 74, 0.14);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
 }
 .reg-navy-banner-title {
     font-size: 24px;
@@ -1890,6 +1870,25 @@ button:disabled * {
     margin: 0;
     line-height: 1.4;
 }
+.puzzle-quad-box {
+    display: inline-grid;
+    grid-template-columns: repeat(2, 14px);
+    gap: 4px;
+    background: rgba(255, 255, 255, 0.12);
+    padding: 7px;
+    border-radius: 10px;
+}
+.p-piece {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    display: inline-block;
+}
+.p-green { background-color: #22C55E; }
+.p-blue { background-color: #38BDF8; }
+.p-yellow { background-color: #FACC15; }
+.p-red { background-color: #F87171; }
+
 .reg-table-wrap {
     width: 100%;
     overflow-x: auto;
@@ -2026,7 +2025,6 @@ table.reg-styled-table tbody td.reg-name-cell {
     color: #0F172A;
 }
 
-/* Mobile & Tablet Responsiveness */
 @media (max-width: 900px) {
     [data-testid="stHorizontalBlock"] {
         flex-direction: column !important;
@@ -2717,8 +2715,16 @@ elif active_page == "Student Registry":
     st.markdown(
         """
         <div class="reg-navy-banner">
-            <div class="reg-navy-banner-title">Student Registry Management</div>
-            <div class="reg-navy-banner-sub">Search, filter, inspect, add, edit, and delete registered autism student records.</div>
+            <div>
+                <div class="reg-navy-banner-title">Student Registry Management</div>
+                <div class="reg-navy-banner-sub">Search, filter, inspect, add, edit, and delete registered autism student records (106 total registry baseline).</div>
+            </div>
+            <div class="puzzle-quad-box" aria-label="Green, Blue, Yellow, Red Puzzle Pieces">
+                <span class="p-piece p-green"></span>
+                <span class="p-piece p-blue"></span>
+                <span class="p-piece p-yellow"></span>
+                <span class="p-piece p-red"></span>
+            </div>
         </div>
         """,
         unsafe_allow_html=True,
