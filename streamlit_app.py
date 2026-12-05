@@ -9,7 +9,7 @@ import streamlit.components.v1 as components
 
 st.set_page_config(
     page_title="Kelantan Autism GIS Healthcare Service Management Platform",
-    page_icon="",
+    page_icon="🧩",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -572,12 +572,14 @@ def build_balanced_106_students_df() -> pd.DataFrame:
         + ["High-Function Autism"] * 35
         + ["Severe Autism"] * 35
     )
+
     services_pool = (
         ["Speech Therapy"] * 28
         + ["ABA Therapy"] * 26
         + ["Occupational Sensory"] * 26
         + ["Early Intervention"] * 26
     )
+
     sample_names = [
         "Aisyah Humaira", "Muhammad Adam", "Nurul Izzah", "Ahmad Danial", "Siti Khadijah",
         "Wan Amirul", "Nik Sofea", "Che Muhammad Hakim", "Tengku Zara", "Muhammad Rayyan",
@@ -587,6 +589,7 @@ def build_balanced_106_students_df() -> pd.DataFrame:
         "2026-01-15", "2026-02-15", "2026-03-15",
         "2026-04-15", "2026-05-15", "2026-06-15",
     ]
+
     rows = []
     for i in range(EXPECTED_TOTAL_STUDENTS):
         rec_id = f"KOD-{1000 + i}"
@@ -1257,9 +1260,7 @@ def render_diagnosis_donut_with_legend(diag_counts_df: pd.DataFrame, height: int
                     "color": "#000000",
                     "dy": -10,
                 },
-                "encoding": {
-                    "text": {"datum": str(total_students)},
-                },
+                "encoding": {"text": {"datum": str(total_students)}},
             },
             {
                 "mark": {
@@ -1271,9 +1272,7 @@ def render_diagnosis_donut_with_legend(diag_counts_df: pd.DataFrame, height: int
                     "color": "#475569",
                     "dy": 14,
                 },
-                "encoding": {
-                    "text": {"datum": "Students"},
-                },
+                "encoding": {"text": {"datum": "Students"}},
             },
         ],
         "config": _base_vl_config(),
@@ -1416,7 +1415,6 @@ def render_accessibility_donut_chart(
         "background": "#FFFFFF",
         "height": height,
         "padding": {"top": 10, "right": 14, "bottom": 10, "left": 14},
-        "data": {"values": donut_df.to_dict(orient="records")},
         "mark": {
             "type": "arc",
             "innerRadius": 62,
@@ -1454,7 +1452,7 @@ st.markdown(
     --text-color: #000000 !important;
     font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
     background-color: #F1F5F9 !important;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='140' viewBox='0 0 260 140'%3E%3Cg opacity='0.22'%3E%3Cg transform='translate(18,16) rotate(-14)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%230EA5E9'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%230EA5E9'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%230EA5E9'/%3E%3C/g%3E%3Cg transform='translate(74,42) rotate(12)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23EC4899'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%23EC4899'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23EC4899'/%3E%3C/g%3E%3Cg transform='translate(132,18) rotate(-8)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23F97316'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%23F97316'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23F97316'/%3E%3C/g%3E%3Cg transform='translate(188,52) rotate(18)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%2384CC16'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%2384CC16'/%3E%3Ccircle cx='0' cy='9' r='3.2' fill='%2384CC16'/%3E%3C/g%3E%3Cg transform='translate(42,88) rotate(-18)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23FACC15'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23FACC15'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%23FACC15'/%3E%3C/g%3E%3Cg transform='translate(115,96) rotate(9)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23A855F7'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%23A855F7'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23A855F7'/%3E%3C/g%3E%3Cg transform='translate(212,92) rotate(-11)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%2310B981'/%3E%3Ccircle cx='0' cy='9' r='3.2' fill='%2310B981'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%2310B981'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='140' viewBox='0 0 260 140'%3E%3Cg opacity='0.14'%3E%3Cg transform='translate(18,16) rotate(-14)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%230EA5E9'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%230EA5E9'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%230EA5E9'/%3E%3C/g%3E%3Cg transform='translate(74,42) rotate(12)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23EC4899'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%23EC4899'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23EC4899'/%3E%3C/g%3E%3Cg transform='translate(132,18) rotate(-8)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23F97316'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%23F97316'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23F97316'/%3E%3C/g%3E%3Cg transform='translate(188,52) rotate(18)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%2384CC16'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%2384CC16'/%3E%3Ccircle cx='0' cy='9' r='3.2' fill='%2384CC16'/%3E%3C/g%3E%3Cg transform='translate(42,88) rotate(-18)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23FACC15'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23FACC15'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%23FACC15'/%3E%3C/g%3E%3Cg transform='translate(115,96) rotate(9)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23A855F7'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%23A855F7'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23A855F7'/%3E%3C/g%3E%3Cg transform='translate(212,92) rotate(-11)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%2310B981'/%3E%3Ccircle cx='0' cy='9' r='3.2' fill='%2310B981'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%2310B981'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") !important;
     background-repeat: repeat !important;
     background-size: 260px 140px !important;
     color: #000000 !important;
@@ -1462,6 +1460,7 @@ st.markdown(
 [data-testid="stMain"] .block-container {
     background: transparent !important;
 }
+/* Solid white card surfaces */
 [data-testid="stVerticalBlockBorderWrapper"] {
     max-width: 100% !important;
     background-color: #FFFFFF !important;
@@ -1512,39 +1511,12 @@ st.markdown(
     line-height: 1.4;
     margin: 0 0 18px 0;
 }
-.dashboard-chart-canvas {
-    background: #FFFFFF;
-    border-radius: 10px;
-    padding: 12px 14px;
-    width: 100%;
-    min-height: 416px;
-}
+/* Top Header Border */
 header[data-testid="stHeader"] {
     background-color: #FFFFFF !important;
     border-bottom: 1px solid #CBD5E1 !important;
-    position: relative !important;
-    overflow: hidden !important;
 }
-header[data-testid="stHeader"] > * {
-    position: relative;
-    z-index: 2;
-}
-header[data-testid="stHeader"]::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    width: calc(100% - 230px);
-    height: 100%;
-    pointer-events: none;
-    z-index: 1;
-    background-color: #FFFFFF;
-    background-repeat: repeat-x;
-    background-position: left center;
-    background-size: auto 100%;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='52' viewBox='0 0 260 52'%3E%3Cg transform='translate(14,8) rotate(-14)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%230EA5E9'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%230EA5E9'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%230EA5E9'/%3E%3C/g%3E%3Cg transform='translate(48,4) rotate(12)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23EC4899'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%23EC4899'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23EC4899'/%3E%3C/g%3E%3Cg transform='translate(84,14) rotate(-8)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23F97316'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%23F97316'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23F97316'/%3E%3C/g%3E%3Cg transform='translate(122,5) rotate(18)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%2384CC16'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%2384CC16'/%3E%3Ccircle cx='0' cy='9' r='3.2' fill='%2384CC16'/%3E%3C/g%3E%3Cg transform='translate(160,12) rotate(-18)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23FACC15'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23FACC15'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%23FACC15'/%3E%3C/g%3E%3Cg transform='translate(198,6) rotate(9)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%23A855F7'/%3E%3Ccircle cx='9' cy='0' r='3.2' fill='%23A855F7'/%3E%3Ccircle cx='18' cy='9' r='3.2' fill='%23A855F7'/%3E%3C/g%3E%3Cg transform='translate(232,15) rotate(-11)'%3E%3Crect x='0' y='0' width='18' height='18' rx='3' fill='%2310B981'/%3E%3Ccircle cx='0' cy='9' r='3.2' fill='%2310B981'/%3E%3Ccircle cx='9' cy='18' r='3.2' fill='%2310B981'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-}
+/* Sidebar */
 [data-testid="stSidebar"] {
     background-color: #0F294A !important;
     border-right: 1px solid #1E3A5F !important;
@@ -1568,6 +1540,7 @@ header[data-testid="stHeader"]::before {
     color: #5EEAD4 !important;
     margin: 14px 0 6px 4px;
 }
+/* Unified High-Visibility Button Styling */
 [data-testid="stSidebar"] .stButton > button {
     width: 100% !important;
     text-align: left !important;
@@ -1609,6 +1582,7 @@ header[data-testid="stHeader"]::before {
     background-color: #0F766E !important;
     border-color: #FFFFFF !important;
 }
+/* Main Content Headings & Labels */
 [data-testid="stMain"] h1,
 [data-testid="stMain"] h2,
 [data-testid="stMain"] h3,
@@ -1624,6 +1598,7 @@ header[data-testid="stHeader"]::before {
     color: #000000 !important;
     opacity: 1 !important;
 }
+/* Base Main Buttons, Form Submit Buttons & Download Buttons */
 [data-testid="stMain"] .stButton > button,
 [data-testid="stMain"] .stFormSubmitButton > button,
 [data-testid="stMain"] [data-testid="stDownloadButton"] > button {
@@ -1645,6 +1620,7 @@ header[data-testid="stHeader"]::before {
     line-height: 1.3 !important;
     opacity: 1 !important;
 }
+/* Secondary Buttons */
 [data-testid="stMain"] .stButton > button[kind="secondary"] {
     background-color: #E2E8F0 !important;
     color: #0F172A !important;
@@ -1664,6 +1640,7 @@ header[data-testid="stHeader"]::before {
 [data-testid="stMain"] .stButton > button[kind="secondary"]:hover:not(:disabled) * {
     color: #000000 !important;
 }
+/* Primary Buttons & Download Buttons */
 [data-testid="stMain"] .stButton > button[kind="primary"],
 [data-testid="stMain"] .stFormSubmitButton > button,
 [data-testid="stMain"] [data-testid="stDownloadButton"] > button {
@@ -1685,6 +1662,7 @@ header[data-testid="stHeader"]::before {
     transform: translateY(-1px) !important;
     box-shadow: 0 4px 12px rgba(30, 64, 175, 0.3) !important;
 }
+/* Semantic Action Buttons */
 .btn-action-add [data-testid="stFormSubmitButton"] > button,
 .btn-action-add.stButton > button {
     background-color: #2563EB !important;
@@ -1739,6 +1717,7 @@ header[data-testid="stHeader"]::before {
     transform: translateY(-1px) !important;
     box-shadow: 0 4px 12px rgba(185, 28, 28, 0.38) !important;
 }
+/* Disabled Button State */
 button:disabled {
     background-color: #CBD5E1 !important;
     color: #475569 !important;
@@ -1837,6 +1816,7 @@ button:disabled * {
     color: #334155;
     line-height: 1.45;
 }
+/* Status Pill Badges */
 .status-badge {
     display: inline-block;
     padding: 3px 12px;
@@ -1861,42 +1841,192 @@ button:disabled * {
     color: #991B1B !important;
     border: 1px solid #FCA5A5 !important;
 }
-
-/* Force All Streamlit Tabs to Solid Black Arial */
-div[data-baseweb="tab-list"] {
-    background-color: #FFFFFF !important;
-    border-radius: 8px !important;
-    padding: 4px 8px !important;
-    border: 1px solid #E2E8F0 !important;
-}
-button[data-baseweb="tab"],
-button[data-baseweb="tab"] div,
-button[data-baseweb="tab"] p,
-button[data-baseweb="tab"] span,
-button[data-baseweb="tab"][aria-selected="false"],
-button[data-baseweb="tab"][aria-selected="false"] div,
-button[data-baseweb="tab"][aria-selected="false"] p,
-button[data-baseweb="tab"][aria-selected="false"] span,
-button[data-baseweb="tab"][aria-selected="true"],
-button[data-baseweb="tab"][aria-selected="true"] div,
-button[data-baseweb="tab"][aria-selected="true"] p,
-button[data-baseweb="tab"][aria-selected="true"] span {
-    font-family: Arial, Helvetica, sans-serif !important;
+/* Tabs Styling */
+[data-testid="stTabs"] [role="tablist"] button[role="tab"],
+[data-testid="stTabs"] [data-baseweb="tab-list"] button[role="tab"] {
     font-size: 14.5px !important;
     font-weight: 700 !important;
+    padding: 10px 14px !important;
+}
+[data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="false"],
+[data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="false"] *,
+[data-testid="stTabs"] [data-baseweb="tab-list"] button[role="tab"][aria-selected="false"],
+[data-testid="stTabs"] [data-baseweb="tab-list"] button[role="tab"][aria-selected="false"] * {
     color: #000000 !important;
     -webkit-text-fill-color: #000000 !important;
     opacity: 1 !important;
-    filter: none !important;
+    fill: #000000 !important;
 }
-button[data-baseweb="tab"] {
-    padding: 10px 14px !important;
+[data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="true"],
+[data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="true"] *,
+[data-testid="stTabs"] [data-baseweb="tab-list"] button[role="tab"][aria-selected="true"],
+[data-testid="stTabs"] [data-baseweb="tab-list"] button[role="tab"][aria-selected="true"] * {
+    color: #DC2626 !important;
+    -webkit-text-fill-color: #DC2626 !important;
+    opacity: 1 !important;
 }
-div[data-baseweb="tab-highlight"] {
-    background-color: #000000 !important;
-    height: 3px !important;
+[data-testid="stTabs"] [data-baseweb="tab-highlight"] {
+    background-color: #DC2626 !important;
 }
 
+/* Student Registry Management Specific Styling */
+.reg-navy-banner {
+    background: linear-gradient(135deg, #16375E 0%, #0F294A 100%);
+    border-radius: 16px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: 0 6px 18px rgba(15, 41, 74, 0.14);
+}
+.reg-navy-banner-title {
+    font-size: 24px;
+    font-weight: 800;
+    color: #FFFFFF !important;
+    margin: 0 0 4px 0;
+    line-height: 1.25;
+}
+.reg-navy-banner-sub {
+    font-size: 13.5px;
+    color: #CBD5E1 !important;
+    margin: 0;
+    line-height: 1.4;
+}
+.reg-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 8px;
+    border-radius: 10px;
+}
+table.reg-styled-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    color: #0F172A;
+    background: #FFFFFF;
+}
+table.reg-styled-table thead th {
+    background-color: #DCE6F1;
+    color: #0F294A;
+    font-weight: 700;
+    text-align: left;
+    padding: 12px 14px;
+    border-bottom: 1px solid #CBD5E1;
+    white-space: nowrap;
+}
+table.reg-styled-table tbody tr {
+    border-bottom: 1px solid #EEF2F6;
+    transition: background-color 0.12s ease;
+}
+table.reg-styled-table tbody tr:last-child {
+    border-bottom: none;
+}
+table.reg-styled-table tbody tr:hover {
+    background-color: #F8FAFC;
+}
+table.reg-styled-table tbody td {
+    padding: 12px 14px;
+    vertical-align: middle;
+    color: #1E293B;
+}
+table.reg-styled-table tbody td.reg-id-cell {
+    color: #64748B;
+    font-weight: 500;
+    white-space: nowrap;
+}
+table.reg-styled-table tbody td.reg-name-cell {
+    color: #0F172A;
+    font-weight: 700;
+}
+.pill-verified {
+    display: inline-block;
+    background-color: #DCFCE7;
+    color: #15803D;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+.pill-pending {
+    display: inline-block;
+    background-color: #FFEDD5;
+    color: #C2410C;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+.reg-mode-active button {
+    background-color: #16375E !important;
+    color: #FFFFFF !important;
+    border: 1.5px solid #16375E !important;
+    border-radius: 10px !important;
+    font-weight: 700 !important;
+    font-size: 13.5px !important;
+    padding: 9px 14px !important;
+    box-shadow: 0 2px 6px rgba(22, 55, 94, 0.22) !important;
+}
+.reg-mode-active button * {
+    color: #FFFFFF !important;
+}
+.reg-mode-inactive button {
+    background-color: #F1F5F9 !important;
+    color: #334155 !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+    font-size: 13.5px !important;
+    padding: 9px 14px !important;
+    box-shadow: none !important;
+}
+.reg-mode-inactive button * {
+    color: #334155 !important;
+}
+.reg-mode-inactive button:hover {
+    background-color: #E2E8F0 !important;
+    color: #0F172A !important;
+}
+.reg-info-card {
+    background-color: #F2F7F6;
+    border-radius: 12px;
+    padding: 16px 20px;
+    min-height: 92px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+.reg-info-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: #64748B;
+    margin-bottom: 6px;
+}
+.reg-info-value {
+    font-size: 18px;
+    font-weight: 800;
+    color: #0F172A;
+    line-height: 1.25;
+}
+.reg-meta-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid #E2E8F0;
+}
+.reg-meta-label {
+    font-size: 12px;
+    color: #64748B;
+    margin-bottom: 4px;
+}
+.reg-meta-val {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0F172A;
+}
+
+/* Mobile & Tablet Responsiveness */
 @media (max-width: 900px) {
     [data-testid="stHorizontalBlock"] {
         flex-direction: column !important;
@@ -1913,6 +2043,9 @@ div[data-baseweb="tab-highlight"] {
         padding: 11px 14px !important;
         font-size: 14.5px !important;
     }
+    .reg-meta-strip {
+        grid-template-columns: 1fr;
+    }
 }
 </style>
 """,
@@ -1927,14 +2060,8 @@ if "logged_out" not in st.session_state:
     st.session_state["logged_out"] = False
 if "analytics_selected_district" not in st.session_state:
     st.session_state["analytics_selected_district"] = "Kota Bharu"
-
-
-def load_centres_df_safe() -> pd.DataFrame:
-    return load_centres_df()
-
-
 if "latest_recommendation_context" not in st.session_state:
-    init_centres = load_centres_df_safe()
+    init_centres = load_centres_df()
     def_lat, def_lon = 6.1180, 102.2480
     def_top3 = compute_top_3_centres(
         def_lat, def_lon, ["Speech Therapy", "Occupational Sensory"], init_centres
@@ -1975,8 +2102,8 @@ with st.sidebar:
     st.markdown(
         f"""
         <div class="sidebar-brand">
-            <div style="font-size:15px;font-weight:800;line-height:1.25;color:#FFFFFF;">Kelantan Autism GIS Portal</div>
-            <div style="font-size:11.5px;color:#99F6E4;font-weight:600;margin-top:2px;">Healthcare Service Management</div>
+            <div style="font-size: 15px;font-weight:800;line-height:1.25;color:#FFFFFF;">Kelantan Autism GIS Portal</div>
+            <div style="font-size: 11.5px;color:#99F6E4;font-weight:600;margin-top:2px;">Healthcare Service Management</div>
             <div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.14);font-size:11.5px;color:#FFFFFF;">
                 Active Role: <strong>{html.escape(st.session_state['user_role'])}</strong>
             </div>
@@ -2023,7 +2150,7 @@ with st.sidebar:
             navigate_to(page_target, "Parent / Guardian")
             st.rerun()
 
-    st.markdown("<hr style='border-color:rgba(255,255,255,0.15);margin:14px 0 10px 0;'>", unsafe_allow_html=True)
+    st.markdown("<hr style='border-color:rgba(255,255,255,0.15); margin:14px 0 10px 0;'>", unsafe_allow_html=True)
     is_settings = (st.session_state["active_page"] == "Settings") and not st.session_state["logged_out"]
     if st.button(
         "Settings",
@@ -2037,13 +2164,14 @@ with st.sidebar:
         st.session_state["logged_out"] = True
         st.rerun()
 
+
 if st.session_state["logged_out"]:
     st.markdown(
         """
         <div class="gov-header-banner">
             <div>
                 <div style="font-size:20px;font-weight:800;color:#000000;">Kelantan Autism GIS Session Signed Out</div>
-                <div style="font-size:13px;color:#334155;">Select a portal role below to sign back into the Kelantan Healthcare GIS Management System.</div>
+                <div style="font-size: 13px;color:#334155;">Select a portal role below to sign back into the Kelantan Healthcare GIS Management System.</div>
             </div>
         </div>
         """,
@@ -2116,7 +2244,7 @@ html, body {{
         <div class="lg-item"><span class="lg-swatch" style="background:#0D9488;"></span>Green: Good Accessibility</div>
         <div class="lg-item"><span class="lg-swatch" style="background:#EAB308;"></span>Yellow: Moderate Accessibility</div>
         <div class="lg-item"><span class="lg-swatch" style="background:#DC2626;"></span>Red: Poor Accessibility</div>
-        <div class="lg-item"><span class="lg-swatch" style="background:#0F294A;border-radius:999px;"></span>Autism Centre</div>
+        <div class="lg-item"><span class="lg-swatch" style="background:#0F294A; border-radius:999px;"></span>Autism Centre</div>
     </div>
     <div style="color:#000000;">Scope: Kelantan State (10 Districts)</div>
 </div>
@@ -2135,7 +2263,6 @@ const map = L.map('map', {{
 L.tileLayer('https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{
     attribution: '&copy; OpenStreetMap contributors'
 }}).addTo(map);
-
 let targetLayer = null;
 const geoLayer = L.geoJSON(kelantanGeo, {{
     style: function(feature) {{
@@ -2157,8 +2284,8 @@ const geoLayer = L.geoJSON(kelantanGeo, {{
             targetLayer = layer;
         }}
         layer.bindPopup(
-            '<div style="font-family:Inter,sans-serif;min-width:210px;line-height:1.45;color:#000000;">' +
-            `<div style="font-size:14px;font-weight:800;border-bottom:1px solid #CBD5E1;padding-bottom:4px;margin-bottom:6px;">${{dName}} District</div>` +
+            '<div style="font-family:Inter,sans-serif; min-width: 210px; line-height: 1.45; color:#000000;">' +
+            `<div style="font-size: 14px; font-weight:800; border-bottom:1px solid #CBD5E1; padding-bottom:4px; margin-bottom: 6px;">${{dName}} District</div>` +
             `<div><strong>Accessibility:</strong> ${{info.status_label || "N/A"}}</div>` +
             `<div><strong>Registered Students:</strong> ${{info.students ?? 0}}</div>` +
             `<div><strong>Available Centres:</strong> ${{info.centres ?? 0}}</div>` +
@@ -2178,13 +2305,11 @@ const geoLayer = L.geoJSON(kelantanGeo, {{
         }}).addTo(map);
     }}
 }}).addTo(map);
-
 if (targetLayer) {{
     map.fitBounds(targetLayer.getBounds(), {{ padding: [35, 35] }});
 }} else {{
     map.fitBounds(geoLayer.getBounds(), {{ padding: [15, 15] }});
 }}
-
 centres.forEach(c => {{
     if (selectedDist !== "All Districts" && c.district !== selectedDist) return;
     const markerIcon = L.divIcon({{
@@ -2195,9 +2320,9 @@ centres.forEach(c => {{
     }});
     const m = L.marker([c.lat, c.lon], {{ icon: markerIcon }}).addTo(map);
     m.bindPopup(
-        '<div style="font-family:Inter,sans-serif;min-width:230px;line-height:1.45;color:#000000;">' +
-        `<div style="font-size:13.5px;font-weight:800;margin-bottom:4px;">${{c.centre_name}}</div>` +
-        `<div style="font-size:11.5px;font-weight:700;margin-bottom:6px;">${{c.category}} - ${{c.district}}</div>` +
+        '<div style="font-family:Inter,sans-serif; min-width: 230px; line-height: 1.45; color:#000000;">' +
+        `<div style="font-size: 13.5px; font-weight:800; margin-bottom:4px;">${{c.centre_name}}</div>` +
+        `<div style="font-size:11.5px; font-weight:700; margin-bottom:6px;">${{c.category}} - ${{c.district}}</div>` +
         `<div style="font-size:12px;"><strong>Address:</strong> ${{c.address}}</div>` +
         `<div style="font-size:12px;"><strong>Services:</strong> ${{c.services}}</div>` +
         `<div style="font-size:12px;"><strong>Hours:</strong> ${{c.hours}}</div>` +
@@ -2268,7 +2393,7 @@ html, body {{
 <body>
 <div id="recMap"></div>
 <div class="legend-strip">
-    <div style="display:flex;gap:14px;flex-wrap:wrap;color:#000000;">
+    <div style="display: flex; gap: 14px; flex-wrap: wrap; color:#000000;">
         <span><strong>H = Child's Home</strong></span>
         <span><span style="display:inline-block;width:12px;height:12px;border-radius:999px;background:#0D9488;vertical-align:middle;"></span> <strong>#1 Best Match</strong></span>
         <span><span style="display:inline-block;width:12px;height:12px;border-radius:999px;background:#0284C7;vertical-align:middle;"></span> <strong>#2 Second Match</strong></span>
@@ -2290,7 +2415,6 @@ const map = L.map('recMap', {{
 L.tileLayer('https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{
     attribution: '&copy; OpenStreetMap contributors'
 }}).addTo(map);
-
 L.geoJSON(kelantanGeo, {{
     style: function(feature) {{
         const dName = feature.properties.district;
@@ -2305,7 +2429,6 @@ L.geoJSON(kelantanGeo, {{
         }};
     }}
 }}).addTo(map);
-
 const homeLatLng = [ctx.home_lat, ctx.home_lon];
 const houseIcon = L.divIcon({{
     className: "",
@@ -2315,25 +2438,22 @@ const houseIcon = L.divIcon({{
 }});
 const homeMarker = L.marker(homeLatLng, {{ icon: houseIcon, zIndexOffset: 1000 }}).addTo(map);
 homeMarker.bindPopup(
-    '<div style="font-family:Inter,sans-serif;min-width:210px;line-height:1.45;color:#000000;">' +
-    '<div style="font-size:13.5px;font-weight:800;">Child\'s Residential Location</div>' +
-    `<div style="font-size:12.5px;font-weight:700;margin:3px 0;">${{ctx.child_name}} (Age ${{ctx.age}})</div>` +
+    '<div style="font-family:Inter,sans-serif; min-width: 210px; line-height: 1.45; color:#000000;">' +
+    '<div style="font-size: 13.5px; font-weight:800;">Child\'s Residential Location</div>' +
+    `<div style="font-size: 12.5px; font-weight:700; margin:3px 0;">${{ctx.child_name}} (Age ${{ctx.age}})</div>` +
     `<div style="font-size:12px;"><strong>District:</strong> ${{ctx.district}}</div>` +
     `<div style="font-size:12px;"><strong>Address:</strong> ${{ctx.residential_address}}</div>` +
     `<div style="font-size:12px;"><strong>Required:</strong> ${{(ctx.required_services || []).join(", ")}}</div>` +
     '</div>'
 );
-
 const rankColors = {{ 1: "#0D9488", 2: "#0284C7", 3: "#0F294A" }};
 const allPoints = [homeLatLng];
 const centreMarkers = {{}};
-
 (ctx.top3 || []).forEach(c => {{
     const cLatLng = [c.lat, c.lon];
     allPoints.push(cLatLng);
     const col = rankColors[c.rank] || "#0D9488";
     const isFocused = (ctx.focused_rank === c.rank);
-
     L.polyline([homeLatLng, cLatLng], {{
         color: col,
         weight: isFocused ? 4.5 : 3,
@@ -2341,19 +2461,17 @@ const centreMarkers = {{}};
         dashArray: "10, 8",
         className: "animated-route"
     }}).addTo(map);
-
     const midLat = (homeLatLng[0] + cLatLng[0]) / 2;
     const midLon = (homeLatLng[1] + cLatLng[1]) / 2;
     L.marker([midLat, midLon], {{
         interactive: false,
         icon: L.divIcon({{
             className: "",
-            html: `<div style="background:#FFFFFF;border:1.5px solid ${{col}};color:#000000;border-radius:999px;padding:1px 7px;font-size:10.5px;font-weight:800;white-space:nowrap;">#${{c.rank}}: ${{c.distance_km}} km</div>`,
+            html: `<div style="background:#FFFFFF; border:1.5px solid ${{col}}; color:#000000; border-radius:999px; padding:1px 7px; font-size:10.5px; font-weight:800; white-space:nowrap;">#${{c.rank}}: ${{c.distance_km}} km</div>`,
             iconSize: [78, 20],
             iconAnchor: [39, 10]
         }})
     }}).addTo(map);
-
     const focusClass = isFocused ? "active-focus" : "";
     const numIcon = L.divIcon({{
         className: "",
@@ -2363,10 +2481,10 @@ const centreMarkers = {{}};
     }});
     const m = L.marker(cLatLng, {{ icon: numIcon, zIndexOffset: 900 - c.rank }}).addTo(map);
     m.bindPopup(
-        '<div style="font-family:Inter,sans-serif;min-width:240px;line-height:1.45;color:#000000;">' +
+        '<div style="font-family:Inter,sans-serif; min-width: 240px; line-height: 1.45; color:#000000;">' +
         `<div style="display:inline-block;background:${{col}};color:#FFFFFF;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;margin-bottom:4px;">#${{c.rank}} - ${{c.suitability_pct}}% Suitability</div>` +
-        `<div style="font-size:14px;font-weight:800;">${{c.centre_name}}</div>` +
-        `<div style="font-size:12px;font-weight:700;margin:3px 0;">Distance from Home: ${{c.distance_km}} km</div>` +
+        `<div style="font-size:14px; font-weight:800;">${{c.centre_name}}</div>` +
+        `<div style="font-size:12px; font-weight:700; margin:3px 0;">Distance from Home: ${{c.distance_km}} km</div>` +
         `<div style="font-size:12px;"><strong>Address:</strong> ${{c.address}}</div>` +
         `<div style="font-size:12px;"><strong>Services:</strong> ${{c.services}}</div>` +
         `<div style="font-size:12px;"><strong>Operating Hours:</strong> ${{c.hours}}</div>` +
@@ -2375,7 +2493,6 @@ const centreMarkers = {{}};
     );
     centreMarkers[c.rank] = m;
 }});
-
 if (ctx.focused_rank && centreMarkers[ctx.focused_rank]) {{
     const targetC = ctx.top3.find(x => x.rank === ctx.focused_rank);
     map.setView(homeLatLng, 11);
@@ -2446,6 +2563,7 @@ if active_page == "Admin Dashboard":
         )
 
     st.markdown("<div style='height:18px;'></div>", unsafe_allow_html=True)
+
     r1_c1, r1_c2 = st.columns(2, gap="large")
     with r1_c1:
         st.markdown(
@@ -2598,20 +2716,34 @@ if active_page == "Admin Dashboard":
 elif active_page == "Student Registry":
     st.markdown(
         """
-        <div class="gov-header-banner">
-            <div>
-                <div style="font-size:21px;font-weight:800;color:#000000;">Student Registry Management</div>
-                <div style="font-size:13px;color:#334155;">Search, filter, inspect, add, edit, and delete registered autism student records.</div>
-            </div>
+        <div class="reg-navy-banner">
+            <div class="reg-navy-banner-title">Student Registry Management</div>
+            <div class="reg-navy-banner-sub">Search, filter, inspect, add, edit, and delete registered autism student records.</div>
         </div>
         """,
         unsafe_allow_html=True,
     )
+
+    if "registry_sub_tab" not in st.session_state:
+        st.session_state["registry_sub_tab"] = "View Individual Student Profile"
+
     with st.container(border=True):
         f1, f2, f3 = st.columns([2, 1.2, 1.2])
-        search_q = f1.text_input("Search Student by Name or Record ID", placeholder="Type name or KOD-1000...")
-        dist_filter = f2.selectbox("Filter by District", ["All Districts"] + KELANTAN_DISTRICTS)
-        diag_filter = f3.selectbox("Filter by Diagnosis Category", ["All Categories"] + DIAGNOSIS_CATEGORIES)
+        search_q = f1.text_input(
+            "Search Student by Name or Record ID",
+            placeholder="Type name or KOD-1000...",
+            key="reg_search_q",
+        )
+        dist_filter = f2.selectbox(
+            "Filter by District",
+            ["All Districts"] + KELANTAN_DISTRICTS,
+            key="reg_dist_filter",
+        )
+        diag_filter = f3.selectbox(
+            "Filter by Diagnosis Category",
+            ["All Categories"] + DIAGNOSIS_CATEGORIES,
+            key="reg_diag_filter",
+        )
 
         filtered_df = students_df.copy()
         if search_q.strip():
@@ -2625,59 +2757,131 @@ elif active_page == "Student Registry":
         if diag_filter != "All Categories":
             filtered_df = filtered_df[filtered_df["diagnosis"] == diag_filter]
 
-        st.markdown(f"**Showing {len(filtered_df)} of {len(students_df)} registered students**")
-        st.dataframe(
-            filtered_df.rename(
-                columns={
-                    "record_id": "Record ID",
-                    "student_name": "Student Name",
-                    "age": "Age",
-                    "district": "District",
-                    "diagnosis": "Diagnosis Category",
-                    "required_service": "Required Therapy",
-                    "registered_date": "Registered Date",
-                    "status": "Status",
-                }
-            ),
-            use_container_width=True,
-            hide_index=True,
+        st.markdown(
+            f"<div style='font-size:15px;font-weight:700;color:#0F172A;margin:12px 0 6px 0;'>"
+            f"Showing {len(filtered_df)} of {len(students_df)} registered students"
+            f"</div>",
+            unsafe_allow_html=True,
         )
 
-    tab_view, tab_add, tab_edit, tab_del = st.tabs([
-        "View Individual Student Profile",
-        "Add New Student Record",
-        "Edit Existing Record",
-        "Delete Record (With Confirmation)",
-    ])
+        if filtered_df.empty:
+            st.info("No student records match the current search or filter criteria.")
+        else:
+            body_rows = []
+            for _, row in filtered_df.iterrows():
+                status_str = str(row["status"])
+                if status_str == "Verified Active":
+                    pill_html = '<span class="pill-verified">Verified Active</span>'
+                else:
+                    pill_html = f'<span class="pill-pending">{html.escape(status_str)}</span>'
 
-    with tab_view:
-        with st.container(border=True):
+                body_rows.append(
+                    "<tr>"
+                    f"<td class='reg-id-cell'>{html.escape(str(row['record_id']))}</td>"
+                    f"<td class='reg-name-cell'>{html.escape(str(row['student_name']))}</td>"
+                    f"<td>{int(row['age'])}</td>"
+                    f"<td>{html.escape(str(row['district']))}</td>"
+                    f"<td>{html.escape(str(row['diagnosis']))}</td>"
+                    f"<td>{html.escape(str(row['required_service']))}</td>"
+                    f"<td>{html.escape(str(row['registered_date']))}</td>"
+                    f"<td>{pill_html}</td>"
+                    "</tr>"
+                )
+
+            table_html = (
+                "<div class='reg-table-wrap'><table class='reg-styled-table'>"
+                "<thead><tr>"
+                "<th>Record ID</th>"
+                "<th>Student Name</th>"
+                "<th>Age</th>"
+                "<th>District</th>"
+                "<th>Diagnosis Category</th>"
+                "<th>Required Therapy</th>"
+                "<th>Registered Date</th>"
+                "<th>Status</th>"
+                "</tr></thead>"
+                f"<tbody>{''.join(body_rows)}</tbody>"
+                "</table></div>"
+            )
+            st.markdown(table_html, unsafe_allow_html=True)
+
+    with st.container(border=True):
+        sub_tabs = [
+            "View Individual Student Profile",
+            "Add New Student Record",
+            "Edit Existing Record",
+            "Delete Record (With Confirmation)",
+        ]
+        t_cols = st.columns([1.45, 1.1, 1.05, 1.45], gap="small")
+        for idx, tab_label in enumerate(sub_tabs):
+            is_curr = st.session_state["registry_sub_tab"] == tab_label
+            wrapper_cls = "reg-mode-active" if is_curr else "reg-mode-inactive"
+            with t_cols[idx]:
+                st.markdown(f"<div class='{wrapper_cls}'>", unsafe_allow_html=True)
+                if st.button(tab_label, key=f"reg_mode_btn_{idx}", use_container_width=True):
+                    st.session_state["registry_sub_tab"] = tab_label
+                    st.rerun()
+                st.markdown("</div>", unsafe_allow_html=True)
+
+        st.markdown("<div style='height:12px;'></div>", unsafe_allow_html=True)
+        active_sub = st.session_state["registry_sub_tab"]
+
+        if active_sub == "View Individual Student Profile":
             if not filtered_df.empty:
+                rec_options = filtered_df["record_id"].tolist()
+                name_lookup = dict(zip(filtered_df["record_id"], filtered_df["student_name"]))
                 sel_rec_id = st.selectbox(
                     "Select Student Record to Inspect",
-                    options=filtered_df["record_id"].tolist(),
-                    format_func=lambda rid: f"{rid} - {filtered_df[filtered_df['record_id'] == rid]['student_name'].values[0]}",
+                    options=rec_options,
+                    format_func=lambda rid: f"{rid} - {name_lookup.get(rid, '')}",
+                    key="inspect_student_select",
                 )
                 s_row = filtered_df[filtered_df["record_id"] == sel_rec_id].iloc[0]
-                v1, v2, v3 = st.columns(3)
-                v1.metric("Student Name", s_row["student_name"])
-                v2.metric("District & Age", f"{s_row['district']} - Age {s_row['age']}")
-                v3.metric("Verification Status", s_row["status"])
+
+                s_status = str(s_row["status"])
+                if s_status == "Verified Active":
+                    s_badge = '<span class="pill-verified" style="font-size:13px;padding:5px 14px;">Verified Active</span>'
+                else:
+                    s_badge = f'<span class="pill-pending" style="font-size:13px;padding:5px 14px;">{html.escape(s_status)}</span>'
+
+                c_p1, c_p2, c_p3 = st.columns(3, gap="medium")
+                with c_p1:
+                    st.markdown(
+                        f"<div class='reg-info-card'>"
+                        f"<div class='reg-info-label'>Student Name</div>"
+                        f"<div class='reg-info-value'>{html.escape(str(s_row['student_name']))}</div>"
+                        f"</div>",
+                        unsafe_allow_html=True,
+                    )
+                with c_p2:
+                    st.markdown(
+                        f"<div class='reg-info-card'>"
+                        f"<div class='reg-info-label'>District &amp; Age</div>"
+                        f"<div class='reg-info-value'>{html.escape(str(s_row['district']))} - Age {int(s_row['age'])}</div>"
+                        f"</div>",
+                        unsafe_allow_html=True,
+                    )
+                with c_p3:
+                    st.markdown(
+                        f"<div class='reg-info-card'>"
+                        f"<div class='reg-info-label'>Verification Status</div>"
+                        f"<div>{s_badge}</div>"
+                        f"</div>",
+                        unsafe_allow_html=True,
+                    )
+
                 st.markdown(
-                    f"""
-                    <div class="dark-summary-banner">
-                        Diagnosis Category: {html.escape(str(s_row['diagnosis']))} &nbsp;|&nbsp;
-                        Required Therapy Service: {html.escape(str(s_row['required_service']))} &nbsp;|&nbsp;
-                        Date Registered: {html.escape(str(s_row['registered_date']))}
-                    </div>
-                    """,
+                    f"<div class='reg-meta-strip'>"
+                    f"<div><div class='reg-meta-label'>Diagnosis Category</div><div class='reg-meta-val'>{html.escape(str(s_row['diagnosis']))}</div></div>"
+                    f"<div><div class='reg-meta-label'>Required Therapy Service</div><div class='reg-meta-val'>{html.escape(str(s_row['required_service']))}</div></div>"
+                    f"<div><div class='reg-meta-label'>Date Registered</div><div class='reg-meta-val'>{html.escape(str(s_row['registered_date']))}</div></div>"
+                    f"</div>",
                     unsafe_allow_html=True,
                 )
             else:
                 st.warning("No student matches the current search/filter criteria.")
 
-    with tab_add:
-        with st.container(border=True):
+        elif active_sub == "Add New Student Record":
             with st.form("add_student_registry_form", clear_on_submit=True):
                 a1, a2, a3, a4 = st.columns(4)
                 next_num = 1000 + len(students_df)
@@ -2694,7 +2898,7 @@ elif active_page == "Student Registry":
 
                 st.markdown('<div class="btn-action-add">', unsafe_allow_html=True)
                 save_student_clicked = st.form_submit_button("Save New Student Record", type="primary")
-                st.markdown('</div>', unsafe_allow_html=True)
+                st.markdown("</div>", unsafe_allow_html=True)
 
                 if save_student_clicked:
                     if not new_sname.strip() or not new_rid.strip():
@@ -2709,10 +2913,14 @@ elif active_page == "Student Registry":
                                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                                 """,
                                 (
-                                    new_rid.strip(), new_sname.strip(), int(new_sage),
+                                    new_rid.strip(),
+                                    new_sname.strip(),
+                                    int(new_sage),
                                     normalize_district_name(new_sdist),
                                     normalize_diagnosis_name(new_sdiag),
-                                    normalize_service_name(new_sserv), new_sdate.strip(), new_sstat,
+                                    normalize_service_name(new_sserv),
+                                    new_sdate.strip(),
+                                    new_sstat,
                                 ),
                             )
                             conn.commit()
@@ -2723,19 +2931,21 @@ elif active_page == "Student Registry":
                         finally:
                             conn.close()
 
-    with tab_edit:
-        with st.container(border=True):
+        elif active_sub == "Edit Existing Record":
             if not students_df.empty:
+                all_ids = students_df["record_id"].tolist()
+                all_names = dict(zip(students_df["record_id"], students_df["student_name"]))
                 edit_rid = st.selectbox(
                     "Choose Record to Edit",
-                    options=students_df["record_id"].tolist(),
-                    format_func=lambda rid: f"{rid} - {students_df[students_df['record_id'] == rid]['student_name'].values[0]}",
+                    options=all_ids,
+                    format_func=lambda rid: f"{rid} - {all_names.get(rid, '')}",
                     key="edit_student_select",
                 )
                 cur_s = students_df[students_df["record_id"] == edit_rid].iloc[0]
+
                 with st.form("edit_student_form"):
                     e1, e2, e3 = st.columns(3)
-                    ed_name = e1.text_input("Student Name", value=cur_s["student_name"])
+                    ed_name = e1.text_input("Student Name", value=str(cur_s["student_name"]))
                     ed_age = e2.number_input("Age", min_value=1, max_value=21, value=int(cur_s["age"]))
                     ed_dist = e3.selectbox(
                         "District",
@@ -2763,7 +2973,7 @@ elif active_page == "Student Registry":
 
                     st.markdown('<div class="btn-action-edit">', unsafe_allow_html=True)
                     upd_student_clicked = st.form_submit_button("Update Student Record", type="primary")
-                    st.markdown('</div>', unsafe_allow_html=True)
+                    st.markdown("</div>", unsafe_allow_html=True)
 
                     if upd_student_clicked:
                         conn = get_conn()
@@ -2774,29 +2984,45 @@ elif active_page == "Student Registry":
                             WHERE record_id=?
                             """,
                             (
-                                ed_name.strip(), int(ed_age), normalize_district_name(ed_dist),
-                                normalize_diagnosis_name(ed_diag), normalize_service_name(ed_serv),
-                                ed_stat, edit_rid,
+                                ed_name.strip(),
+                                int(ed_age),
+                                normalize_district_name(ed_dist),
+                                normalize_diagnosis_name(ed_diag),
+                                normalize_service_name(ed_serv),
+                                ed_stat,
+                                edit_rid,
                             ),
                         )
                         conn.commit()
                         conn.close()
                         st.success(f"Updated record {edit_rid}!")
                         st.rerun()
+            else:
+                st.info("No student records available to edit.")
 
-    with tab_del:
-        with st.container(border=True):
+        elif active_sub == "Delete Record (With Confirmation)":
             if not students_df.empty:
+                all_ids = students_df["record_id"].tolist()
+                all_names = dict(zip(students_df["record_id"], students_df["student_name"]))
                 del_rid = st.selectbox(
                     "Select Student Record to Delete",
-                    options=students_df["record_id"].tolist(),
-                    format_func=lambda rid: f"{rid} - {students_df[students_df['record_id'] == rid]['student_name'].values[0]}",
+                    options=all_ids,
+                    format_func=lambda rid: f"{rid} - {all_names.get(rid, '')}",
                     key="del_student_select",
                 )
-                confirm_del = st.checkbox(f"I confirm that I want to permanently delete student record {del_rid}.")
+                confirm_del = st.checkbox(
+                    f"I confirm that I want to permanently delete student record {del_rid}.",
+                    key=f"confirm_del_{del_rid}",
+                )
                 st.markdown('<div class="btn-action-delete">', unsafe_allow_html=True)
-                del_student_clicked = st.button("Delete Selected Student Record", type="primary", disabled=not confirm_del)
-                st.markdown('</div>', unsafe_allow_html=True)
+                del_student_clicked = st.button(
+                    "Delete Selected Student Record",
+                    type="primary",
+                    disabled=not confirm_del,
+                    key="btn_delete_student_record",
+                )
+                st.markdown("</div>", unsafe_allow_html=True)
+
                 if del_student_clicked:
                     conn = get_conn()
                     conn.execute("DELETE FROM students WHERE record_id=?", (del_rid,))
@@ -2804,6 +3030,8 @@ elif active_page == "Student Registry":
                     conn.close()
                     st.success(f"Deleted record {del_rid}.")
                     st.rerun()
+            else:
+                st.info("No student records available to delete.")
 
 elif active_page == "Student Registration Records":
     st.markdown(
@@ -2851,25 +3079,8 @@ elif active_page == "Student Registration Records":
             """
             <div class="inspect-section-header">
                 <div class="inspect-header-left">
-                    <svg width="38" height="38" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M6 10h11a3 3 0 0 1 6 0h1v11a3 3 0 0 1 0 6v3H13a3 3 0 0 1-6 0H6V10z" fill="#3B82F6" opacity="0.85"/>
-                        <path d="M20 6h12v12h-4a3 3 0 0 0-6 0h-2V6z" fill="#EF4444" opacity="0.85"/>
-                        <path d="M20 20h14v14H20v-4a3 3 0 0 0 0-6v-4z" fill="#F59E0B" opacity="0.9"/>
-                        <path d="M8 22h12v12H8V22z" fill="#10B981" opacity="0.85"/>
-                    </svg>
                     <div class="inspect-header-title">Inspect Submission &amp; Update Approval Status</div>
                 </div>
-                <svg width="46" height="42" viewBox="0 0 48 44" xmlns="http://www.w3.org/2000/svg">
-                    <rect x="14" y="16" width="18" height="18" rx="4" fill="#3B82F6"/>
-                    <circle cx="23" cy="16" r="3.5" fill="#3B82F6"/>
-                    <circle cx="32" cy="25" r="3.5" fill="#FACC15"/>
-                    <path d="M10 22c-2 4-1 10 3 13l5 3v-6l-4-3c-2-2-2-5-1-7h-3z" fill="#F97316"/>
-                    <path d="M36 22c2 4 1 10-3 13l-5 3v-6l4-3c2-2 2-5 1-7h3z" fill="#EF4444"/>
-                    <line x1="15" y1="11" x2="12" y2="6" stroke="#3B82F6" stroke-width="2.2" stroke-linecap="round"/>
-                    <line x1="20" y1="9" x2="19" y2="4" stroke="#10B981" stroke-width="2.2" stroke-linecap="round"/>
-                    <line x1="26" y1="9" x2="27" y2="4" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round"/>
-                    <line x1="31" y1="11" x2="34" y2="6" stroke="#EF4444" stroke-width="2.2" stroke-linecap="round"/>
-                </svg>
             </div>
             """,
             unsafe_allow_html=True,
@@ -2883,19 +3094,11 @@ elif active_page == "Student Registration Records":
             )
             rec_list = []
             try:
-                rec_list = (
-                    json.loads(r["recommended_centres_json"])
-                    if r["recommended_centres_json"]
-                    else []
-                )
+                rec_list = json.loads(r["recommended_centres_json"]) if r["recommended_centres_json"] else []
             except Exception:
                 rec_list = []
             if not rec_list:
-                req_s = [
-                    x.strip()
-                    for x in str(r["required_services"]).split(",")
-                    if x.strip()
-                ]
+                req_s = [x.strip() for x in str(r["required_services"]).split(",") if x.strip()]
                 rec_list = compute_top_3_centres(
                     float(r["home_lat"]), float(r["home_lon"]), req_s, centres_df
                 )
@@ -2905,26 +3108,30 @@ elif active_page == "Student Registration Records":
                     for x in rec_list
                 ]
             )
+
             with st.container(border=True):
                 h1, h2 = st.columns([3.6, 1], vertical_alignment="center")
                 with h1:
                     st.markdown(
                         f"""
-                        <div style="font-size:15.5px;color:#0F172A;margin-bottom:10px;line-height:1.45;">
+                        <div style="font-size: 15.5px; color:#0F172A; margin-bottom: 10px; line-height:1.45;">
                             <strong>{html.escape(str(r['reg_code']))} - {html.escape(str(r['child_name']))}</strong>
                             (Age {int(r['age'])} - {html.escape(str(r['diagnosis']))})
                             <span class="status-badge {badge_cls}">{html.escape(str(r['status']))}</span>
                         </div>
-                        <div style="font-size:13.5px;color:#1E293B;margin-bottom:9px;line-height:1.45;">
-                            <strong>Parent:</strong> {html.escape(str(r['parent_name']))} ({html.escape(str(r['parent_contact']))}) &nbsp;|&nbsp;
+                        <div style="font-size: 13.5px; color:#1E293B; margin-bottom:9px; line-height:1.45;">
+                            <strong>Parent:</strong> {html.escape(str(r['parent_name']))}
+                            ({html.escape(str(r['parent_contact']))}) &nbsp;|&nbsp;
                             <strong>District:</strong> {html.escape(str(r['district']))} &nbsp;|&nbsp;
                             <strong>Address:</strong> {html.escape(str(r['residential_address']))}
                         </div>
-                        <div style="font-size:13.5px;color:#1E293B;margin-bottom:9px;line-height:1.45;">
-                            <strong>Required Therapy:</strong> {html.escape(str(r['required_services']))} &nbsp;&nbsp;
-                            <strong>Selected Preferred Centre:</strong> {html.escape(str(r['selected_centre'] or 'Not yet selected'))}
+                        <div style="font-size: 13.5px; color:#1E293B; margin-bottom:9px; line-height:1.45;">
+                            <strong>Required Therapy:</strong> {html.escape(str(r['required_services']))}
+                            &nbsp;&nbsp;
+                            <strong>Selected Preferred Centre:</strong>
+                            {html.escape(str(r['selected_centre'] or 'Not yet selected'))}
                         </div>
-                        <div style="font-size:12.5px;color:#475569;line-height:1.45;">
+                        <div style="font-size: 12.5px; color:#475569; line-height: 1.45;">
                             System Recommended Centres: {html.escape(rec_summary)}
                         </div>
                         """,
@@ -2933,10 +3140,13 @@ elif active_page == "Student Registration Records":
                 with h2:
                     st.markdown('<div class="btn-action-edit">', unsafe_allow_html=True)
                     app_clicked = st.button("Approve", key=f"app_{r['id']}", type="primary", use_container_width=True)
-                    st.markdown('</div>', unsafe_allow_html=True)
+                    st.markdown("</div>", unsafe_allow_html=True)
                     if app_clicked:
                         conn = get_conn()
-                        conn.execute("UPDATE parent_registrations SET status='Approved' WHERE id=?", (int(r["id"]),))
+                        conn.execute(
+                            "UPDATE parent_registrations SET status='Approved' WHERE id=?",
+                            (int(r["id"]),),
+                        )
                         rec_student_id = f"REG-{r['id']}"
                         cur = conn.cursor()
                         cur.execute("SELECT COUNT(*) FROM students WHERE record_id=?", (rec_student_id,))
@@ -2949,10 +3159,14 @@ elif active_page == "Student Registration Records":
                                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                                 """,
                                 (
-                                    rec_student_id, r["child_name"], int(r["age"]),
+                                    rec_student_id,
+                                    r["child_name"],
+                                    int(r["age"]),
                                     normalize_district_name(r["district"]),
                                     normalize_diagnosis_name(r["diagnosis"]),
-                                    primary_serv, datetime.now().strftime("%Y-%m-%d"), "Verified Active",
+                                    primary_serv,
+                                    datetime.now().strftime("%Y-%m-%d"),
+                                    "Verified Active",
                                 ),
                             )
                         conn.commit()
@@ -2963,10 +3177,13 @@ elif active_page == "Student Registration Records":
                     st.markdown("<div style='height:6px;'></div>", unsafe_allow_html=True)
                     st.markdown('<div class="btn-action-delete">', unsafe_allow_html=True)
                     rej_clicked = st.button("Reject", key=f"rej_{r['id']}", type="secondary", use_container_width=True)
-                    st.markdown('</div>', unsafe_allow_html=True)
+                    st.markdown("</div>", unsafe_allow_html=True)
                     if rej_clicked:
                         conn = get_conn()
-                        conn.execute("UPDATE parent_registrations SET status='Rejected' WHERE id=?", (int(r["id"]),))
+                        conn.execute(
+                            "UPDATE parent_registrations SET status='Rejected' WHERE id=?",
+                            (int(r["id"]),),
+                        )
                         conn.commit()
                         conn.close()
                         st.warning(f"{r['reg_code']} marked as Rejected.")
@@ -3053,15 +3270,18 @@ elif active_page == "Autism Centre Management":
             with st.form("add_centre_form", clear_on_submit=True):
                 r1a, r1b, r1c = st.columns(3)
                 cname = r1a.text_input("Centre Name", placeholder="e.g., Machang Pediatric Therapy Clinic")
-                ccat = r1b.selectbox("Centre Category", [
-                    "Government Specialist Hospital",
-                    "Government Hospital Rehab",
-                    "Government Health Clinic Rehab",
-                    "University Teaching Hospital",
-                    "NGO Special Education & Therapy",
-                    "Community-Based Rehabilitation (PDK)",
-                    "Private Therapy Clinic",
-                ])
+                ccat = r1b.selectbox(
+                    "Centre Category",
+                    [
+                        "Government Specialist Hospital",
+                        "Government Hospital Rehab",
+                        "Government Health Clinic Rehab",
+                        "University Teaching Hospital",
+                        "NGO Special Education & Therapy",
+                        "Community-Based Rehabilitation (PDK)",
+                        "Private Therapy Clinic",
+                    ],
+                )
                 cdist = r1c.selectbox("District", KELANTAN_DISTRICTS)
 
                 r2a, r2b, r2c = st.columns([2, 1, 1])
@@ -3077,7 +3297,7 @@ elif active_page == "Autism Centre Management":
 
                 st.markdown('<div class="btn-action-add">', unsafe_allow_html=True)
                 add_centre_submitted = st.form_submit_button("Add New Autism Centre", type="primary")
-                st.markdown('</div>', unsafe_allow_html=True)
+                st.markdown("</div>", unsafe_allow_html=True)
 
                 if add_centre_submitted:
                     if not cname.strip() or not caddr.strip() or not cservs:
@@ -3134,14 +3354,15 @@ elif active_page == "Autism Centre Management":
 
                     st.markdown('<div class="btn-action-edit">', unsafe_allow_html=True)
                     edit_centre_submitted = st.form_submit_button("Edit Centre Details", type="primary")
-                    st.markdown('</div>', unsafe_allow_html=True)
+                    st.markdown("</div>", unsafe_allow_html=True)
 
                     if edit_centre_submitted:
                         conn = get_conn()
                         conn.execute(
                             """
                             UPDATE autism_centres
-                            SET centre_name=?, category=?, address=?, district=?, lat=?, lon=?, contact=?, services=?, hours=?, capacity=?
+                            SET centre_name=?, category=?, address=?, district=?, lat=?, lon=?,
+                                contact=?, services=?, hours=?, capacity=?
                             WHERE id=?
                             """,
                             (
@@ -3167,7 +3388,7 @@ elif active_page == "Autism Centre Management":
                 confirm_cdel = st.checkbox(f"Confirm permanent deletion of Centre #{del_cid}")
                 st.markdown('<div class="btn-action-delete">', unsafe_allow_html=True)
                 del_centre_clicked = st.button("Delete Centre", type="primary", disabled=not confirm_cdel)
-                st.markdown('</div>', unsafe_allow_html=True)
+                st.markdown("</div>", unsafe_allow_html=True)
                 if del_centre_clicked:
                     conn = get_conn()
                     conn.execute("DELETE FROM autism_centres WHERE id=?", (int(del_cid),))
@@ -3213,6 +3434,7 @@ elif active_page == "Accessibility Analytics":
         )
 
     st.markdown("<div style='height:12px;'></div>", unsafe_allow_html=True)
+
     with st.container(border=True):
         sel_top_l, sel_top_r = st.columns([1.4, 2.6], vertical_alignment="center")
         with sel_top_l:
@@ -3319,7 +3541,6 @@ elif active_page == "Accessibility Analytics":
                 level=d_level,
                 height=285,
             )
-
     with analysis_col:
         with st.container(border=True):
             hdr_l, hdr_r = st.columns([2.2, 1.2], vertical_alignment="center")
