@@ -4942,9 +4942,10 @@ elif active_page == "Settings":
             use_container_width=True,
         )
         d4.download_button(
-            "Export Child Registrations (CSV)",
-            data=regs_df.to_csv(index=False).encode("utf-8"),
-            file_name="kelantan_parent_registrations.csv",
-            mime="text/csv",
-            use_container_width=True,
+    label="Download Data",
+    data=csv_data,
+    file_name="export.csv",
+    mime="text/csv",
+    key="download_d4",
+)
      
