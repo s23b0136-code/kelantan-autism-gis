@@ -607,7 +607,6 @@ def build_balanced_104_students_df() -> pd.DataFrame:
         + ["Occupational Sensory"] * 26
         + ["Early Intervention"] * 26
     )
-
     sample_names = [
         "Aisyah Humaira", "Muhammad Adam", "Nurul Izzah", "Ahmad Danial", "Siti Khadijah",
         "Wan Amirul", "Nik Sofea", "Che Muhammad Hakim", "Tengku Zara", "Muhammad Rayyan",
@@ -657,7 +656,6 @@ def normalize_students_df(raw_df: pd.DataFrame) -> pd.DataFrame:
 def init_database():
     conn = get_conn()
     cur = conn.cursor()
-
     cur.execute("""
         CREATE TABLE IF NOT EXISTS students (
             record_id TEXT PRIMARY KEY,
@@ -670,7 +668,6 @@ def init_database():
             status TEXT NOT NULL
         )
     """)
-
     cur.execute("""
         CREATE TABLE IF NOT EXISTS autism_centres (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -686,7 +683,6 @@ def init_database():
             capacity INTEGER NOT NULL
         )
     """)
-
     cur.execute("""
         CREATE TABLE IF NOT EXISTS parents (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -702,7 +698,6 @@ def init_database():
             registered_at TEXT NOT NULL
         )
     """)
-
     cur.execute("""
         CREATE TABLE IF NOT EXISTS parent_registrations (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -725,15 +720,12 @@ def init_database():
         )
     """)
 
-    # Schema migration for existing DBs that lack parent_id in parent_registrations
     cur.execute("PRAGMA table_info(parent_registrations)")
     existing_cols = {row[1] for row in cur.fetchall()}
     if "parent_id" not in existing_cols:
         cur.execute("ALTER TABLE parent_registrations ADD COLUMN parent_id INTEGER")
-
     conn.commit()
 
-    # Seed sample parents if empty
     cur.execute("SELECT COUNT(*) FROM parents")
     if cur.fetchone()[0] == 0:
         sample_parents = [
@@ -861,11 +853,9 @@ def init_database():
             )
         conn.commit()
     else:
-        # Backfill parent_id on legacy sample rows if missing
         cur.execute("UPDATE parent_registrations SET parent_id = 1 WHERE parent_id IS NULL AND reg_code = 'REG-2026-001'")
         cur.execute("UPDATE parent_registrations SET parent_id = 2 WHERE parent_id IS NULL AND reg_code = 'REG-2026-002'")
         conn.commit()
-
     conn.close()
 
 
@@ -1329,7 +1319,6 @@ def render_diagnosis_donut_with_legend(diag_counts_df: pd.DataFrame, height: int
                 rows.append({"category": cat, "count": cnt})
     else:
         rows = [{"category": cat, "count": 0} for cat in ordered_cats]
-
     df_d = pd.DataFrame(rows)
     total_students = int(df_d["count"].sum())
     legend_labels = []
@@ -1340,7 +1329,6 @@ def render_diagnosis_donut_with_legend(diag_counts_df: pd.DataFrame, height: int
         legend_labels.append(f"{c_name}: {c_val} ({pct:.1f}%)")
     df_d["legend_label"] = legend_labels
     color_range = [palette.get(c, "#64748B") for c in df_d["category"]]
-
     spec = {
         "width": "container",
         "height": height,
@@ -1534,11 +1522,9 @@ def render_accessibility_donut_chart(
             {"Segment": "Covered by Centre Capacity", "Slots": total_capacity, "Color": "#0F294A"},
             {"Segment": "Unmet Student Demand (Shortage)", "Slots": unmet_demand, "Color": "#DC2626"},
         ]
-
     donut_df = pd.DataFrame(donut_rows)
     domain_labels = donut_df["Segment"].tolist()
     range_colors = donut_df["Color"].tolist()
-
     spec = {
         "width": "container",
         "background": "#FFFFFF",
@@ -1572,744 +1558,707 @@ def render_accessibility_donut_chart(
 
 st.markdown(
     """
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
-*, *::before, *::after {
-    box-sizing: border-box;
-}
-
-:root, .stApp {
-    --text-color: #000000 !important;
-    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
-    background-color: #F4F7FB !important;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='120' viewBox='0 0 220 120'%3E%3Cg opacity='0.22'%3E%3Cg transform='translate(14,14) rotate(-12)'%3E%3Cpath d='M0 0 H14 V4.5 A2.5 2.5 0 0 1 14 9.5 V14 H9.5 A2.5 2.5 0 0 0 4.5 14 H0 V9.5 A2.5 2.5 0 0 1 0 4.5 Z' fill='%2322C55E'/%3E%3C/g%3E%3Cg transform='translate(66,34) rotate(15)'%3E%3Cpath d='M0 0 H14 V4.5 A2.5 2.5 0 0 1 14 9.5 V14 H9.5 A2.5 2.5 0 0 0 4.5 14 H0 V9.5 A2.5 2.5 0 0 1 0 4.5 Z' fill='%232563EB'/%3E%3C/g%3E%3Cg transform='translate(118,16) rotate(-8)'%3E%3Cpath d='M0 0 H14 V4.5 A2.5 2.5 0 0 1 14 9.5 V14 H9.5 A2.5 2.5 0 0 0 4.5 14 H0 V9.5 A2.5 2.5 0 0 1 0 4.5 Z' fill='%23EAB308'/%3E%3C/g%3E%3Cg transform='translate(168,42) rotate(18)'%3E%3Cpath d='M0 0 H14 V4.5 A2.5 2.5 0 0 1 14 9.5 V14 H9.5 A2.5 2.5 0 0 0 4.5 14 H0 V9.5 A2.5 2.5 0 0 1 0 4.5 Z' fill='%23EF4444'/%3E%3C/g%3E%3Cg transform='translate(38,76) rotate(-16)'%3E%3Cpath d='M0 0 H14 V4.5 A2.5 2.5 0 0 1 14 9.5 V14 H9.5 A2.5 2.5 0 0 0 4.5 14 H0 V9.5 A2.5 2.5 0 0 1 0 4.5 Z' fill='%232563EB'/%3E%3C/g%3E%3Cg transform='translate(94,82) rotate(10)'%3E%3Cpath d='M0 0 H14 V4.5 A2.5 2.5 0 0 1 14 9.5 V14 H9.5 A2.5 2.5 0 0 0 4.5 14 H0 V9.5 A2.5 2.5 0 0 1 0 4.5 Z' fill='%2322C55E'/%3E%3C/g%3E%3Cg transform='translate(148,78) rotate(-14)'%3E%3Cpath d='M0 0 H14 V4.5 A2.5 2.5 0 0 1 14 9.5 V14 H9.5 A2.5 2.5 0 0 0 4.5 14 H0 V9.5 A2.5 2.5 0 0 1 0 4.5 Z' fill='%23EF4444'/%3E%3C/g%3E%3Cg transform='translate(192,86) rotate(8)'%3E%3Cpath d='M0 0 H14 V4.5 A2.5 2.5 0 0 1 14 9.5 V14 H9.5 A2.5 2.5 0 0 0 4.5 14 H0 V9.5 A2.5 2.5 0 0 1 0 4.5 Z' fill='%23EAB308'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") !important;
-    background-repeat: repeat !important;
-    background-size: 220px 120px !important;
-    color: #000000 !important;
-}
-
-[data-testid="stMain"] .block-container {
-    background: transparent !important;
-    max-width: 100% !important;
-}
-
-[data-testid="stVerticalBlockBorderWrapper"] {
-    background-color: #FFFFFF !important;
-    border: 1px solid #E2E8F0 !important;
-    border-radius: 14px !important;
-    padding: 20px 22px !important;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04) !important;
-    margin-bottom: 14px !important;
-}
-
-.inspect-section-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-    margin: 18px 0 16px 0;
-}
-
-.inspect-header-left {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-}
-
-.inspect-header-title {
-    font-size: 22px;
-    font-weight: 800;
-    color: #0F172A !important;
-    letter-spacing: -0.3px;
-    margin: 0;
-}
-
-.dashboard-chart-card {
-    background: #F8FAFC;
-    border: 1px solid #334155;
-    border-radius: 14px;
-    padding: 24px 24px 22px 24px;
-    margin-bottom: 18px;
-    width: 100%;
-}
-
-.dashboard-chart-title {
-    font-size: clamp(26px, 2.2vw, 32px);
-    font-weight: 800;
-    color: #000000;
-    line-height: 1.2;
-    margin: 0 0 6px 0;
-}
-
-.dashboard-chart-subtitle {
-    font-size: 14px;
-    font-weight: 500;
-    color: #475569;
-    line-height: 1.4;
-    margin: 0 0 18px 0;
-}
-
-header[data-testid="stHeader"] {
-    background-color: #FFFFFF !important;
-    border-bottom: 1px solid #CBD5E1 !important;
-}
-
-[data-testid="stSidebar"] {
-    background-color: #0F294A !important;
-    border-right: 1px solid #1E3A5F !important;
-}
-[data-testid="stSidebar"] * {
-    color: #F8FAFC !important;
-    opacity: 1 !important;
-}
-.sidebar-brand {
-    background: #173761;
-    border: 1px solid #3B6291;
-    border-radius: 12px;
-    padding: 14px 12px;
-    margin-bottom: 14px;
-}
-.sidebar-section-label {
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    color: #5EEAD4 !important;
-    margin: 14px 0 6px 4px;
-}
-
-[data-testid="stSidebar"] .stButton > button {
-    width: 100% !important;
-    text-align: left !important;
-    justify-content: flex-start !important;
-    background-color: #1E3A5F !important;
-    color: #FFFFFF !important;
-    border: 1.5px solid #60A5FA !important;
-    border-radius: 8px !important;
-    font-size: 14.5px !important;
-    font-weight: 700 !important;
-    padding: 10px 14px !important;
-    min-height: 42px !important;
-    line-height: 1.3 !important;
-    opacity: 1 !important;
-    transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease !important;
-}
-[data-testid="stSidebar"] .stButton > button *,
-[data-testid="stSidebar"] .stButton > button p,
-[data-testid="stSidebar"] .stButton > button span,
-[data-testid="stSidebar"] .stButton > button div {
-    color: #FFFFFF !important;
-    font-size: 14.5px !important;
-    font-weight: 700 !important;
-    opacity: 1 !important;
-}
-[data-testid="stSidebar"] .stButton > button:hover:not(:disabled) {
-    background-color: #2563EB !important;
-    border-color: #FFFFFF !important;
-    transform: translateY(-1px) !important;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25) !important;
-}
-[data-testid="stSidebar"] .stButton > button[kind="primary"] {
-    background-color: #0D9488 !important;
-    color: #FFFFFF !important;
-    border: 1.5px solid #99F6E4 !important;
-    font-weight: 700 !important;
-}
-[data-testid="stSidebar"] .stButton > button[kind="primary"]:hover:not(:disabled) {
-    background-color: #0F766E !important;
-    border-color: #FFFFFF !important;
-}
-
-[data-testid="stMain"] h1,
-[data-testid="stMain"] h2,
-[data-testid="stMain"] h3,
-[data-testid="stMain"] h4,
-[data-testid="stMain"] [data-testid="stWidgetLabel"],
-[data-testid="stMain"] [data-testid="stWidgetLabel"] *,
-[data-testid="stMain"] [data-testid="stMetricLabel"],
-[data-testid="stMain"] [data-testid="stMetricLabel"] *,
-[data-testid="stMain"] [data-testid="stMetricValue"],
-[data-testid="stMain"] [data-testid="stMetricValue"] *,
-[data-testid="stMain"] [data-testid="stCaptionContainer"],
-[data-testid="stMain"] [data-testid="stCaptionContainer"] * {
-    color: #000000 !important;
-    opacity: 1 !important;
-}
-
-[data-testid="stMain"] .stButton > button,
-[data-testid="stMain"] .stFormSubmitButton > button,
-[data-testid="stMain"] [data-testid="stDownloadButton"] > button {
-    font-size: 15px !important;
-    font-weight: 700 !important;
-    padding: 11px 16px !important;
-    min-height: 44px !important;
-    border-radius: 8px !important;
-    line-height: 1.3 !important;
-    opacity: 1 !important;
-    cursor: pointer !important;
-    transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease !important;
-}
-[data-testid="stMain"] .stButton > button *,
-[data-testid="stMain"] .stFormSubmitButton > button *,
-[data-testid="stMain"] [data-testid="stDownloadButton"] > button * {
-    font-size: 15px !important;
-    font-weight: 700 !important;
-    line-height: 1.3 !important;
-    opacity: 1 !important;
-}
-
-[data-testid="stMain"] .stButton > button[kind="secondary"] {
-    background-color: #E2E8F0 !important;
-    color: #0F172A !important;
-    border: 1.5px solid #334155 !important;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12) !important;
-}
-[data-testid="stMain"] .stButton > button[kind="secondary"] * {
-    color: #0F172A !important;
-}
-[data-testid="stMain"] .stButton > button[kind="secondary"]:hover:not(:disabled) {
-    background-color: #CBD5E1 !important;
-    color: #000000 !important;
-    border-color: #0F172A !important;
-    transform: translateY(-1px) !important;
-    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18) !important;
-}
-[data-testid="stMain"] .stButton > button[kind="secondary"]:hover:not(:disabled) * {
-    color: #000000 !important;
-}
-
-[data-testid="stMain"] .stButton > button[kind="primary"],
-[data-testid="stMain"] .stFormSubmitButton > button,
-[data-testid="stMain"] [data-testid="stDownloadButton"] > button {
-    background-color: #0F294A !important;
-    color: #FFFFFF !important;
-    border: 1.5px solid #0F294A !important;
-    box-shadow: 0 2px 5px rgba(15, 41, 74, 0.22) !important;
-}
-[data-testid="stMain"] .stButton > button[kind="primary"] *,
-[data-testid="stMain"] .stFormSubmitButton > button *,
-[data-testid="stMain"] [data-testid="stDownloadButton"] > button * {
-    color: #FFFFFF !important;
-}
-[data-testid="stMain"] .stButton > button[kind="primary"]:hover:not(:disabled),
-[data-testid="stMain"] .stFormSubmitButton > button:hover:not(:disabled),
-[data-testid="stMain"] [data-testid="stDownloadButton"] > button:hover:not(:disabled) {
-    background-color: #1E40AF !important;
-    border-color: #1E3A8A !important;
-    transform: translateY(-1px) !important;
-    box-shadow: 0 4px 12px rgba(30, 64, 175, 0.3) !important;
-}
-
-.btn-action-add [data-testid="stFormSubmitButton"] > button,
-.btn-action-add .stButton > button {
-    background-color: #2563EB !important;
-    color: #FFFFFF !important;
-    border: 1.5px solid #1D4ED8 !important;
-    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28) !important;
-}
-.btn-action-add [data-testid="stFormSubmitButton"] > button *,
-.btn-action-add .stButton > button * {
-    color: #FFFFFF !important;
-}
-.btn-action-add [data-testid="stFormSubmitButton"] > button:hover:not(:disabled),
-.btn-action-add .stButton > button:hover:not(:disabled) {
-    background-color: #1D4ED8 !important;
-    border-color: #1E3A8A !important;
-    transform: translateY(-1px) !important;
-    box-shadow: 0 4px 12px rgba(29, 78, 216, 0.38) !important;
-}
-
-.btn-action-edit [data-testid="stFormSubmitButton"] > button,
-.btn-action-edit .stButton > button {
-    background-color: #16A34A !important;
-    color: #FFFFFF !important;
-    border: 1.5px solid #15803D !important;
-    box-shadow: 0 2px 6px rgba(22, 163, 74, 0.28) !important;
-}
-.btn-action-edit [data-testid="stFormSubmitButton"] > button *,
-.btn-action-edit .stButton > button * {
-    color: #FFFFFF !important;
-}
-.btn-action-edit [data-testid="stFormSubmitButton"] > button:hover:not(:disabled),
-.btn-action-edit .stButton > button:hover:not(:disabled) {
-    background-color: #15803D !important;
-    border-color: #166534 !important;
-    transform: translateY(-1px) !important;
-    box-shadow: 0 4px 12px rgba(21, 128, 61, 0.38) !important;
-}
-
-.btn-action-delete .stButton > button,
-.btn-action-delete [data-testid="stFormSubmitButton"] > button {
-    background-color: #DC2626 !important;
-    color: #FFFFFF !important;
-    border: 1.5px solid #B91C1C !important;
-    box-shadow: 0 2px 6px rgba(220, 38, 38, 0.28) !important;
-}
-.btn-action-delete .stButton > button *,
-.btn-action-delete [data-testid="stFormSubmitButton"] > button * {
-    color: #FFFFFF !important;
-}
-.btn-action-delete .stButton > button:hover:not(:disabled),
-.btn-action-delete [data-testid="stFormSubmitButton"] > button:hover:not(:disabled) {
-    background-color: #B91C1C !important;
-    border-color: #991B1B !important;
-    transform: translateY(-1px) !important;
-    box-shadow: 0 4px 12px rgba(185, 28, 28, 0.38) !important;
-}
-
-button:disabled {
-    background-color: #CBD5E1 !important;
-    color: #475569 !important;
-    border: 1.5px solid #94A3B8 !important;
-    opacity: 0.85 !important;
-    cursor: not-allowed !important;
-    transform: none !important;
-    box-shadow: none !important;
-}
-button:disabled * {
-    color: #475569 !important;
-}
-
-[data-testid="stMain"] [data-testid="stVegaLiteChart"],
-[data-testid="stMain"] [data-testid="stVegaLiteChart"] > div {
-    background-color: #FFFFFF !important;
-    border-radius: 8px;
-    width: 100% !important;
-    padding: 0 !important;
-}
-
-.gov-header-banner {
-    position: relative;
-    overflow: hidden;
-    background-color: #FFFFFF;
-    border: 1px solid #CBD5E1;
-    border-radius: 12px;
-    padding: 16px 20px;
-    margin-bottom: 14px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-}
-.gov-header-banner > div {
-    position: relative;
-    z-index: 2;
-}
-
-.saved-centre-pill {
-    background-color: #E6F4F1;
-    color: #0F766E;
-    border: 1px solid #0F766E;
-    border-radius: 8px;
-    padding: 10px 12px;
-    font-size: 14px;
-    font-weight: 700;
-    text-align: center;
-}
-
-.kpi-card {
-    background: #FFFFFF;
-    border: 1px solid #CBD5E1;
-    border-top: 4px solid #0F294A;
-    border-radius: 12px;
-    padding: 16px 18px;
-    max-width: 100%;
-    overflow-wrap: anywhere;
-}
-.kpi-card.teal { border-top-color: #0D9488; }
-.kpi-card.lblue { border-top-color: #0284C7; }
-.kpi-title { font-size: 12px; font-weight: 700; text-transform: uppercase; color: #000000; margin-bottom: 6px; }
-.kpi-num { font-size: 30px; font-weight: 800; color: #000000; line-height: 1.1; }
-.kpi-sub { font-size: 12px; color: #334155; font-weight: 600; margin-top: 5px; }
-
-.box6-kpi-card {
-    background: #FFFFFF;
-    border-radius: 10px;
-    padding: 36px 24px;
-    height: 400px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-}
-.box6-kpi-number {
-    font-size: clamp(54px, 5vw, 72px);
-    font-weight: 800;
-    color: #0F294A;
-    line-height: 1.05;
-    margin-bottom: 14px;
-}
-.box6-kpi-label {
-    font-size: 16px;
-    font-weight: 600;
-    color: #334155;
-    line-height: 1.45;
-}
-
-.status-badge {
-    display: inline-block;
-    padding: 3px 12px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 700;
-    margin-left: 8px;
-    vertical-align: middle;
-}
-.badge-approved {
-    background: #DCFCE7 !important;
-    color: #166534 !important;
-    border: 1px solid #86EFAC !important;
-}
-.badge-pending {
-    background: #FEF3C7 !important;
-    color: #92400E !important;
-    border: 1px solid #FCD34D !important;
-}
-.badge-rejected {
-    background: #FEE2E2 !important;
-    color: #991B1B !important;
-    border: 1px solid #FCA5A5 !important;
-}
-
-.parent-session-pill {
-    background: #CCFBF1;
-    color: #0F766E;
-    border: 1.5px solid #0D9488;
-    border-radius: 10px;
-    padding: 8px 14px;
-    font-size: 12.5px;
-    font-weight: 700;
-}
-
-[data-testid="stTabs"] [role="tablist"] button[role="tab"],
-[data-testid="stTabs"] [data-baseweb="tab-list"] button[role="tab"] {
-    font-size: 14.5px !important;
-    font-weight: 700 !important;
-    padding: 10px 14px !important;
-}
-[data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="false"],
-[data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="false"] *,
-[data-testid="stTabs"] [data-baseweb="tab-list"] button[role="tab"][aria-selected="false"],
-[data-testid="stTabs"] [data-baseweb="tab-list"] button[role="tab"][aria-selected="false"] * {
-    color: #000000 !important;
-    -webkit-text-fill-color: #000000 !important;
-    opacity: 1 !important;
-    fill: #000000 !important;
-}
-[data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="true"],
-[data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="true"] *,
-[data-testid="stTabs"] [data-baseweb="tab-list"] button[role="tab"][aria-selected="true"],
-[data-testid="stTabs"] [data-baseweb="tab-list"] button[role="tab"][aria-selected="true"] * {
-    color: #DC2626 !important;
-    -webkit-text-fill-color: #DC2626 !important;
-    opacity: 1 !important;
-}
-[data-testid="stTabs"] [data-baseweb="tab-highlight"] {
-    background-color: #DC2626 !important;
-}
-
-.reg-navy-banner {
-    background: linear-gradient(135deg, #16375E 0%, #0F294A 100%);
-    border-radius: 16px;
-    padding: 22px 26px;
-    margin-bottom: 18px;
-    box-shadow: 0 6px 18px rgba(15, 41, 74, 0.14);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    flex-wrap: wrap;
-}
-.reg-navy-banner-title {
-    font-size: 24px;
-    font-weight: 800;
-    color: #FFFFFF !important;
-    margin: 0 0 4px 0;
-    line-height: 1.25;
-}
-.reg-navy-banner-sub {
-    font-size: 13.5px;
-    color: #CBD5E1 !important;
-    margin: 0;
-    line-height: 1.4;
-}
-.puzzle-quad-box {
-    display: inline-grid;
-    grid-template-columns: repeat(2, 14px);
-    gap: 4px;
-    background: rgba(255, 255, 255, 0.12);
-    padding: 7px;
-    border-radius: 10px;
-}
-.p-piece {
-    width: 14px;
-    height: 14px;
-    border-radius: 3px;
-    display: inline-block;
-}
-.p-green { background-color: #22C55E; }
-.p-blue { background-color: #38BDF8; }
-.p-yellow { background-color: #FACC15; }
-.p-red { background-color: #F87171; }
-
-.reg-table-wrap {
-    width: 100%;
-    overflow-x: auto;
-    margin-top: 8px;
-    border-radius: 10px;
-}
-table.reg-styled-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13.5px;
-    color: #0F172A;
-    background: #FFFFFF;
-}
-table.reg-styled-table thead th {
-    background-color: #DCE6F1;
-    color: #0F294A;
-    font-weight: 700;
-    text-align: left;
-    padding: 12px 14px;
-    border-bottom: 1px solid #CBD5E1;
-    white-space: nowrap;
-}
-table.reg-styled-table tbody tr {
-    border-bottom: 1px solid #EEF2F6;
-    transition: background-color 0.12s ease;
-}
-table.reg-styled-table tbody tr:last-child {
-    border-bottom: none;
-}
-table.reg-styled-table tbody tr:hover {
-    background-color: #F8FAFC;
-}
-table.reg-styled-table tbody td {
-    padding: 12px 14px;
-    vertical-align: middle;
-    color: #1E293B;
-}
-table.reg-styled-table tbody td.reg-id-cell {
-    color: #64748B;
-    font-weight: 500;
-    white-space: nowrap;
-}
-table.reg-styled-table tbody td.reg-name-cell {
-    color: #0F172A;
-    font-weight: 700;
-}
-.pill-verified {
-    display: inline-block;
-    background-color: #DCFCE7;
-    color: #15803D;
-    font-size: 12px;
-    font-weight: 700;
-    padding: 4px 12px;
-    border-radius: 999px;
-    white-space: nowrap;
-}
-.pill-pending {
-    display: inline-block;
-    background-color: #FFEDD5;
-    color: #C2410C;
-    font-size: 12px;
-    font-weight: 700;
-    padding: 4px 12px;
-    border-radius: 999px;
-    white-space: nowrap;
-}
-
-.reg-mode-active button {
-    background-color: #16375E !important;
-    color: #FFFFFF !important;
-    border: 1.5px solid #16375E !important;
-    border-radius: 10px !important;
-    font-weight: 700 !important;
-    font-size: 13.5px !important;
-    padding: 9px 14px !important;
-    box-shadow: 0 2px 6px rgba(22, 55, 94, 0.22) !important;
-}
-.reg-mode-active button * {
-    color: #FFFFFF !important;
-}
-.reg-mode-inactive button {
-    background-color: #F1F5F9 !important;
-    color: #334155 !important;
-    border: 1px solid #E2E8F0 !important;
-    border-radius: 10px !important;
-    font-weight: 600 !important;
-    font-size: 13.5px !important;
-    padding: 9px 14px !important;
-    box-shadow: none !important;
-}
-.reg-mode-inactive button * {
-    color: #334155 !important;
-}
-.reg-mode-inactive button:hover {
-    background-color: #E2E8F0 !important;
-    color: #0F172A !important;
-}
-
-.reg-info-card {
-    background-color: #F2F7F6;
-    border-radius: 12px;
-    padding: 16px 20px;
-    min-height: 92px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-}
-.reg-info-label {
-    font-size: 12px;
-    font-weight: 500;
-    color: #64748B;
-    margin-bottom: 6px;
-}
-.reg-info-value {
-    font-size: 18px;
-    font-weight: 800;
-    color: #0F172A;
-    line-height: 1.25;
-}
-.reg-meta-strip {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
-    margin-top: 18px;
-    padding-top: 16px;
-    border-top: 1px solid #E2E8F0;
-}
-.reg-meta-label {
-    font-size: 12px;
-    color: #64748B;
-    margin-bottom: 4px;
-}
-.reg-meta-val {
-    font-size: 14px;
-    font-weight: 700;
-    color: #0F172A;
-}
-
-.ctr-table-wrap {
-    width: 100%;
-    overflow-x: auto;
-    margin-top: 8px;
-    border-radius: 10px;
-}
-table.ctr-styled-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
-    color: #0F172A;
-    background: #FFFFFF;
-}
-table.ctr-styled-table thead th {
-    background-color: #DCE6F1;
-    color: #0F294A;
-    font-weight: 700;
-    text-align: left;
-    padding: 11px 12px;
-    border-bottom: 1px solid #CBD5E1;
-    white-space: nowrap;
-}
-table.ctr-styled-table tbody tr {
-    border-bottom: 1px solid #EEF2F6;
-    transition: background-color 0.12s ease;
-}
-table.ctr-styled-table tbody tr:last-child {
-    border-bottom: none;
-}
-table.ctr-styled-table tbody tr:hover {
-    background-color: #F8FAFC;
-}
-table.ctr-styled-table tbody td {
-    padding: 11px 12px;
-    vertical-align: middle;
-    color: #1E293B;
-}
-table.ctr-styled-table tbody td.ctr-id-cell {
-    color: #64748B;
-    font-weight: 600;
-    white-space: nowrap;
-}
-table.ctr-styled-table tbody td.ctr-name-cell {
-    color: #0F294A;
-    font-weight: 700;
-}
-
-.ctr-mode-active button {
-    background-color: #16375E !important;
-    color: #FFFFFF !important;
-    border: 1.5px solid #16375E !important;
-    border-radius: 8px !important;
-    font-weight: 700 !important;
-    font-size: 13.5px !important;
-    padding: 9px 14px !important;
-    box-shadow: 0 2px 6px rgba(22, 55, 94, 0.22) !important;
-}
-.ctr-mode-active button * {
-    color: #FFFFFF !important;
-}
-.ctr-mode-inactive button {
-    background-color: #F1F5F9 !important;
-    color: #334155 !important;
-    border: 1px solid #E2E8F0 !important;
-    border-radius: 8px !important;
-    font-weight: 600 !important;
-    font-size: 13.5px !important;
-    padding: 9px 14px !important;
-    box-shadow: none !important;
-}
-.ctr-mode-inactive button * {
-    color: #334155 !important;
-}
-.ctr-mode-inactive button:hover {
-    background-color: #E2E8F0 !important;
-    color: #0F172A !important;
-}
-
-.ctr-submit-navy [data-testid="stFormSubmitButton"] > button {
-    background-color: #16375E !important;
-    color: #FFFFFF !important;
-    border: 1.5px solid #16375E !important;
-    border-radius: 8px !important;
-    font-weight: 700 !important;
-    font-size: 14px !important;
-    padding: 10px 18px !important;
-}
-.ctr-submit-navy [data-testid="stFormSubmitButton"] > button * {
-    color: #FFFFFF !important;
-}
-.ctr-submit-navy [data-testid="stFormSubmitButton"] > button:hover:not(:disabled) {
-    background-color: #0F294A !important;
-    border-color: #0F294A !important;
-}
-
-@media (max-width: 900px) {
-    [data-testid="stHorizontalBlock"] {
-        flex-direction: column !important;
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    *, *::before, *::after {
+        box-sizing: border-box;
     }
-    [data-testid="column"] {
+    :root, .stApp {
+        --text-color: #000000 !important;
+        font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+        background-color: #F4F7FB !important;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='120' viewBox='0 0 220 120'%3E%3Cg opacity='0.22'%3E%3Cg transform='translate(14,14) rotate(-12)'%3E%3Cpath d='M0 0 H14 V4.5 A2.5 2.5 0 0 1 14 9.5 V14 H9.5 A2.5 2.5 0 0 0 4.5 14 H0 V9.5 A2.5 2.5 0 0 1 0 4.5 Z' fill='%2322C55E'/%3E%3C/g%3E%3Cg transform='translate(66,34) rotate(15)'%3E%3Cpath d='M0 0 H14 V4.5 A2.5 2.5 0 0 1 14 9.5 V14 H9.5 A2.5 2.5 0 0 0 4.5 14 H0 V9.5 A2.5 2.5 0 0 1 0 4.5 Z' fill='%232563EB'/%3E%3C/g%3E%3Cg transform='translate(118,16) rotate(-8)'%3E%3Cpath d='M0 0 H14 V4.5 A2.5 2.5 0 0 1 14 9.5 V14 H9.5 A2.5 2.5 0 0 0 4.5 14 H0 V9.5 A2.5 2.5 0 0 1 0 4.5 Z' fill='%23EAB308'/%3E%3C/g%3E%3Cg transform='translate(168,42) rotate(18)'%3E%3Cpath d='M0 0 H14 V4.5 A2.5 2.5 0 0 1 14 9.5 V14 H9.5 A2.5 2.5 0 0 0 4.5 14 H0 V9.5 A2.5 2.5 0 0 1 0 4.5 Z' fill='%23EF4444'/%3E%3C/g%3E%3Cg transform='translate(38,76) rotate(-16)'%3E%3Cpath d='M0 0 H14 V4.5 A2.5 2.5 0 0 1 14 9.5 V14 H9.5 A2.5 2.5 0 0 0 4.5 14 H0 V9.5 A2.5 2.5 0 0 1 0 4.5 Z' fill='%232563EB'/%3E%3C/g%3E%3Cg transform='translate(94,82) rotate(10)'%3E%3Cpath d='M0 0 H14 V4.5 A2.5 2.5 0 0 1 14 9.5 V14 H9.5 A2.5 2.5 0 0 0 4.5 14 H0 V9.5 A2.5 2.5 0 0 1 0 4.5 Z' fill='%2322C55E'/%3E%3C/g%3E%3Cg transform='translate(148,78) rotate(-14)'%3E%3Cpath d='M0 0 H14 V4.5 A2.5 2.5 0 0 1 14 9.5 V14 H9.5 A2.5 2.5 0 0 0 4.5 14 H0 V9.5 A2.5 2.5 0 0 1 0 4.5 Z' fill='%23EF4444'/%3E%3C/g%3E%3Cg transform='translate(192,86) rotate(8)'%3E%3Cpath d='M0 0 H14 V4.5 A2.5 2.5 0 0 1 14 9.5 V14 H9.5 A2.5 2.5 0 0 0 4.5 14 H0 V9.5 A2.5 2.5 0 0 1 0 4.5 Z' fill='%23EAB308'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") !important;
+        background-repeat: repeat !important;
+        background-size: 220px 120px !important;
+        color: #000000 !important;
+    }
+    [data-testid="stMain"] .block-container {
+        background: transparent !important;
+        max-width: 100% !important;
+    }
+    [data-testid="stVerticalBlockBorderWrapper"] {
+        background-color: #FFFFFF !important;
+        border: 1px solid #E2E8F0 !important;
+        border-radius: 14px !important;
+        padding: 20px 22px !important;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04) !important;
+        margin-bottom: 14px !important;
+    }
+    .inspect-section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        margin: 18px 0 16px 0;
+    }
+    .inspect-header-left {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+    .inspect-header-title {
+        font-size: 22px;
+        font-weight: 800;
+        color: #0F172A !important;
+        letter-spacing: -0.3px;
+        margin: 0;
+    }
+    .dashboard-chart-card {
+        background: #F8FAFC;
+        border: 1px solid #334155;
+        border-radius: 14px;
+        padding: 24px 24px 22px 24px;
+        margin-bottom: 18px;
+        width: 100%;
+    }
+    .dashboard-chart-title {
+        font-size: clamp(26px, 2.2vw, 32px);
+        font-weight: 800;
+        color: #000000;
+        line-height: 1.2;
+        margin: 0 0 6px 0;
+    }
+    .dashboard-chart-subtitle {
+        font-size: 14px;
+        font-weight: 500;
+        color: #475569;
+        line-height: 1.4;
+        margin: 0 0 18px 0;
+    }
+    header[data-testid="stHeader"] {
+        background-color: #FFFFFF !important;
+        border-bottom: 1px solid #CBD5E1 !important;
+    }
+    [data-testid="stSidebar"] {
+        background-color: #0F294A !important;
+        border-right: 1px solid #1E3A5F !important;
+    }
+    [data-testid="stSidebar"] * {
+        color: #F8FAFC !important;
+        opacity: 1 !important;
+    }
+    .sidebar-brand {
+        background: #173761;
+        border: 1px solid #3B6291;
+        border-radius: 12px;
+        padding: 14px 12px;
+        margin-bottom: 14px;
+    }
+    .sidebar-section-label {
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: #5EEAD4 !important;
+        margin: 14px 0 6px 4px;
+    }
+    [data-testid="stSidebar"] .stButton > button {
         width: 100% !important;
-        flex: 1 1 100% !important;
+        text-align: left !important;
+        justify-content: flex-start !important;
+        background-color: #1E3A5F !important;
+        color: #FFFFFF !important;
+        border: 1.5px solid #60A5FA !important;
+        border-radius: 8px !important;
+        font-size: 14.5px !important;
+        font-weight: 700 !important;
+        padding: 10px 14px !important;
+        min-height: 42px !important;
+        line-height: 1.3 !important;
+        opacity: 1 !important;
+        transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease !important;
+    }
+    [data-testid="stSidebar"] .stButton > button *,
+    [data-testid="stSidebar"] .stButton > button p,
+    [data-testid="stSidebar"] .stButton > button span,
+    [data-testid="stSidebar"] .stButton > button div {
+        color: #FFFFFF !important;
+        font-size: 14.5px !important;
+        font-weight: 700 !important;
+        opacity: 1 !important;
+    }
+    [data-testid="stSidebar"] .stButton > button:hover:not(:disabled) {
+        background-color: #2563EB !important;
+        border-color: #FFFFFF !important;
+        transform: translateY(-1px) !important;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25) !important;
+    }
+    [data-testid="stSidebar"] .stButton > button[kind="primary"] {
+        background-color: #0D9488 !important;
+        color: #FFFFFF !important;
+        border: 1.5px solid #99F6E4 !important;
+        font-weight: 700 !important;
+    }
+    [data-testid="stSidebar"] .stButton > button[kind="primary"]:hover:not(:disabled) {
+        background-color: #0F766E !important;
+        border-color: #FFFFFF !important;
+    }
+    [data-testid="stMain"] h1,
+    [data-testid="stMain"] h2,
+    [data-testid="stMain"] h3,
+    [data-testid="stMain"] h4,
+    [data-testid="stMain"] [data-testid="stWidgetLabel"],
+    [data-testid="stMain"] [data-testid="stWidgetLabel"] *,
+    [data-testid="stMain"] [data-testid="stMetricLabel"],
+    [data-testid="stMain"] [data-testid="stMetricLabel"] *,
+    [data-testid="stMain"] [data-testid="stMetricValue"],
+    [data-testid="stMain"] [data-testid="stMetricValue"] *,
+    [data-testid="stMain"] [data-testid="stCaptionContainer"],
+    [data-testid="stMain"] [data-testid="stCaptionContainer"] * {
+        color: #000000 !important;
+        opacity: 1 !important;
     }
     [data-testid="stMain"] .stButton > button,
     [data-testid="stMain"] .stFormSubmitButton > button,
     [data-testid="stMain"] [data-testid="stDownloadButton"] > button {
-        width: 100% !important;
+        font-size: 15px !important;
+        font-weight: 700 !important;
+        padding: 11px 16px !important;
         min-height: 44px !important;
-        padding: 11px 14px !important;
+        border-radius: 8px !important;
+        line-height: 1.3 !important;
+        opacity: 1 !important;
+        cursor: pointer !important;
+        transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease !important;
+    }
+    [data-testid="stMain"] .stButton > button *,
+    [data-testid="stMain"] .stFormSubmitButton > button *,
+    [data-testid="stMain"] [data-testid="stDownloadButton"] > button * {
+        font-size: 15px !important;
+        font-weight: 700 !important;
+        line-height: 1.3 !important;
+        opacity: 1 !important;
+    }
+    [data-testid="stMain"] .stButton > button[kind="secondary"] {
+        background-color: #E2E8F0 !important;
+        color: #0F172A !important;
+        border: 1.5px solid #334155 !important;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12) !important;
+    }
+    [data-testid="stMain"] .stButton > button[kind="secondary"] * {
+        color: #0F172A !important;
+    }
+    [data-testid="stMain"] .stButton > button[kind="secondary"]:hover:not(:disabled) {
+        background-color: #CBD5E1 !important;
+        color: #000000 !important;
+        border-color: #0F172A !important;
+        transform: translateY(-1px) !important;
+        box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18) !important;
+    }
+    [data-testid="stMain"] .stButton > button[kind="secondary"]:hover:not(:disabled) * {
+        color: #000000 !important;
+    }
+    [data-testid="stMain"] .stButton > button[kind="primary"],
+    [data-testid="stMain"] .stFormSubmitButton > button,
+    [data-testid="stMain"] [data-testid="stDownloadButton"] > button {
+        background-color: #0F294A !important;
+        color: #FFFFFF !important;
+        border: 1.5px solid #0F294A !important;
+        box-shadow: 0 2px 5px rgba(15, 41, 74, 0.22) !important;
+    }
+    [data-testid="stMain"] .stButton > button[kind="primary"] *,
+    [data-testid="stMain"] .stFormSubmitButton > button *,
+    [data-testid="stMain"] [data-testid="stDownloadButton"] > button * {
+        color: #FFFFFF !important;
+    }
+    [data-testid="stMain"] .stButton > button[kind="primary"]:hover:not(:disabled),
+    [data-testid="stMain"] .stFormSubmitButton > button:hover:not(:disabled),
+    [data-testid="stMain"] [data-testid="stDownloadButton"] > button:hover:not(:disabled) {
+        background-color: #1E40AF !important;
+        border-color: #1E3A8A !important;
+        transform: translateY(-1px) !important;
+        box-shadow: 0 4px 12px rgba(30, 64, 175, 0.3) !important;
+    }
+    .btn-action-add [data-testid="stFormSubmitButton"] > button,
+    .btn-action-add.stButton > button {
+        background-color: #2563EB !important;
+        color: #FFFFFF !important;
+        border: 1.5px solid #1D4ED8 !important;
+        box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28) !important;
+    }
+    .btn-action-add [data-testid="stFormSubmitButton"] > button *,
+    .btn-action-add.stButton > button * {
+        color: #FFFFFF !important;
+    }
+    .btn-action-add [data-testid="stFormSubmitButton"] > button:hover:not(:disabled),
+    .btn-action-add.stButton > button:hover:not(:disabled) {
+        background-color: #1D4ED8 !important;
+        border-color: #1E3A8A !important;
+        transform: translateY(-1px) !important;
+        box-shadow: 0 4px 12px rgba(29, 78, 216, 0.38) !important;
+    }
+    .btn-action-edit [data-testid="stFormSubmitButton"] > button,
+    .btn-action-edit.stButton > button {
+        background-color: #16A34A !important;
+        color: #FFFFFF !important;
+        border: 1.5px solid #15803D !important;
+        box-shadow: 0 2px 6px rgba(22, 163, 74, 0.28) !important;
+    }
+    .btn-action-edit [data-testid="stFormSubmitButton"] > button *,
+    .btn-action-edit.stButton > button * {
+        color: #FFFFFF !important;
+    }
+    .btn-action-edit [data-testid="stFormSubmitButton"] > button:hover:not(:disabled),
+    .btn-action-edit.stButton > button:hover:not(:disabled) {
+        background-color: #15803D !important;
+        border-color: #166534 !important;
+        transform: translateY(-1px) !important;
+        box-shadow: 0 4px 12px rgba(21, 128, 61, 0.38) !important;
+    }
+    .btn-action-delete .stButton > button,
+    .btn-action-delete [data-testid="stFormSubmitButton"] > button {
+        background-color: #DC2626 !important;
+        color: #FFFFFF !important;
+        border: 1.5px solid #B91C1C !important;
+        box-shadow: 0 2px 6px rgba(220, 38, 38, 0.28) !important;
+    }
+    .btn-action-delete .stButton > button *,
+    .btn-action-delete [data-testid="stFormSubmitButton"] > button * {
+        color: #FFFFFF !important;
+    }
+    .btn-action-delete .stButton > button:hover:not(:disabled),
+    .btn-action-delete [data-testid="stFormSubmitButton"] > button:hover:not(:disabled) {
+        background-color: #B91C1C !important;
+        border-color: #991B1B !important;
+        transform: translateY(-1px) !important;
+        box-shadow: 0 4px 12px rgba(185, 28, 28, 0.38) !important;
+    }
+    button:disabled {
+        background-color: #CBD5E1 !important;
+        color: #475569 !important;
+        border: 1.5px solid #94A3B8 !important;
+        opacity: 0.85 !important;
+        cursor: not-allowed !important;
+        transform: none !important;
+        box-shadow: none !important;
+    }
+    button:disabled * {
+        color: #475569 !important;
+    }
+    [data-testid="stMain"] [data-testid="stVegaLiteChart"],
+    [data-testid="stMain"] [data-testid="stVegaLiteChart"] > div {
+        background-color: #FFFFFF !important;
+        border-radius: 8px;
+        width: 100% !important;
+        padding: 0 !important;
+    }
+    .gov-header-banner {
+        position: relative;
+        overflow: hidden;
+        background-color: #FFFFFF;
+        border: 1px solid #CBD5E1;
+        border-radius: 12px;
+        padding: 16px 20px;
+        margin-bottom: 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    .gov-header-banner > div {
+        position: relative;
+        z-index: 2;
+    }
+    .saved-centre-pill {
+        background-color: #E6F4F1;
+        color: #0F766E;
+        border: 1px solid #0F766E;
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 14px;
+        font-weight: 700;
+        text-align: center;
+    }
+    .kpi-card {
+        background: #FFFFFF;
+        border: 1px solid #CBD5E1;
+        border-top: 4px solid #0F294A;
+        border-radius: 12px;
+        padding: 16px 18px;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+    .kpi-card.teal { border-top-color: #0D9488; }
+    .kpi-card.lblue { border-top-color: #0284C7; }
+    .kpi-title { font-size: 12px; font-weight: 700; text-transform: uppercase; color: #000000; margin-bottom: 6px; }
+    .kpi-num { font-size: 30px; font-weight: 800; color: #000000; line-height: 1.1; }
+    .kpi-sub { font-size: 12px; color: #334155; font-weight: 600; margin-top: 5px; }
+    .box6-kpi-card {
+        background: #FFFFFF;
+        border-radius: 10px;
+        padding: 36px 24px;
+        height: 400px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+    }
+    .box6-kpi-number {
+        font-size: clamp(54px, 5vw, 72px);
+        font-weight: 800;
+        color: #0F294A;
+        line-height: 1.05;
+        margin-bottom: 14px;
+    }
+    .box6-kpi-label {
+        font-size: 16px;
+        font-weight: 600;
+        color: #334155;
+        line-height: 1.45;
+    }
+    .status-badge {
+        display: inline-block;
+        padding: 3px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        margin-left: 8px;
+        vertical-align: middle;
+    }
+    .badge-approved {
+        background: #DCFCE7 !important;
+        color: #166534 !important;
+        border: 1px solid #86EFAC !important;
+    }
+    .badge-pending {
+        background: #FEF3C7 !important;
+        color: #92400E !important;
+        border: 1px solid #FCD34D !important;
+    }
+    .badge-rejected {
+        background: #FEE2E2 !important;
+        color: #991B1B !important;
+        border: 1px solid #FCA5A5 !important;
+    }
+    .parent-session-pill {
+        background: #CCFBF1;
+        color: #0F766E;
+        border: 1.5px solid #0D9488;
+        border-radius: 10px;
+        padding: 8px 14px;
+        font-size: 12.5px;
+        font-weight: 700;
+    }
+    [data-testid="stTabs"] [role="tablist"] button[role="tab"],
+    [data-testid="stTabs"] [data-baseweb="tab-list"] button[role="tab"] {
         font-size: 14.5px !important;
+        font-weight: 700 !important;
+        padding: 10px 14px !important;
+    }
+    [data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="false"],
+    [data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="false"] *,
+    [data-testid="stTabs"] [data-baseweb="tab-list"] button[role="tab"][aria-selected="false"],
+    [data-testid="stTabs"] [data-baseweb="tab-list"] button[role="tab"][aria-selected="false"] * {
+        color: #000000 !important;
+        -webkit-text-fill-color: #000000 !important;
+        opacity: 1 !important;
+        fill: #000000 !important;
+    }
+    [data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="true"],
+    [data-testid="stTabs"] [role="tablist"] button[role="tab"][aria-selected="true"] *,
+    [data-testid="stTabs"] [data-baseweb="tab-list"] button[role="tab"][aria-selected="true"],
+    [data-testid="stTabs"] [data-baseweb="tab-list"] button[role="tab"][aria-selected="true"] * {
+        color: #DC2626 !important;
+        -webkit-text-fill-color: #DC2626 !important;
+        opacity: 1 !important;
+    }
+    [data-testid="stTabs"] [data-baseweb="tab-highlight"] {
+        background-color: #DC2626 !important;
+    }
+    .reg-navy-banner {
+        background: linear-gradient(135deg, #16375E 0%, #0F294A 100%);
+        border-radius: 16px;
+        padding: 22px 26px;
+        margin-bottom: 18px;
+        box-shadow: 0 6px 18px rgba(15, 41, 74, 0.14);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+    .reg-navy-banner-title {
+        font-size: 24px;
+        font-weight: 800;
+        color: #FFFFFF !important;
+        margin: 0 0 4px 0;
+        line-height: 1.25;
+    }
+    .reg-navy-banner-sub {
+        font-size: 13.5px;
+        color: #CBD5E1 !important;
+        margin: 0;
+        line-height: 1.4;
+    }
+    .puzzle-quad-box {
+        display: inline-grid;
+        grid-template-columns: repeat(2, 14px);
+        gap: 4px;
+        background: rgba(255, 255, 255, 0.12);
+        padding: 7px;
+        border-radius: 10px;
+    }
+    .p-piece {
+        width: 14px;
+        height: 14px;
+        border-radius: 3px;
+        display: inline-block;
+    }
+    .p-green { background-color: #22C55E; }
+    .p-blue { background-color: #38BDF8; }
+    .p-yellow { background-color: #FACC15; }
+    .p-red { background-color: #F87171; }
+    .reg-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        margin-top: 8px;
+        border-radius: 10px;
+    }
+    table.reg-styled-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13.5px;
+        color: #0F172A;
+        background: #FFFFFF;
+    }
+    table.reg-styled-table thead th {
+        background-color: #DCE6F1;
+        color: #0F294A;
+        font-weight: 700;
+        text-align: left;
+        padding: 12px 14px;
+        border-bottom: 1px solid #CBD5E1;
+        white-space: nowrap;
+    }
+    table.reg-styled-table tbody tr {
+        border-bottom: 1px solid #EEF2F6;
+        transition: background-color 0.12s ease;
+    }
+    table.reg-styled-table tbody tr:last-child {
+        border-bottom: none;
+    }
+    table.reg-styled-table tbody tr:hover {
+        background-color: #F8FAFC;
+    }
+    table.reg-styled-table tbody td {
+        padding: 12px 14px;
+        vertical-align: middle;
+        color: #1E293B;
+    }
+    table.reg-styled-table tbody td.reg-id-cell {
+        color: #64748B;
+        font-weight: 500;
+        white-space: nowrap;
+    }
+    table.reg-styled-table tbody td.reg-name-cell {
+        color: #0F172A;
+        font-weight: 700;
+    }
+    .pill-verified {
+        display: inline-block;
+        background-color: #DCFCE7;
+        color: #15803D;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 4px 12px;
+        border-radius: 999px;
+        white-space: nowrap;
+    }
+    .pill-pending {
+        display: inline-block;
+        background-color: #FFEDD5;
+        color: #C2410C;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 4px 12px;
+        border-radius: 999px;
+        white-space: nowrap;
+    }
+    .reg-mode-active button {
+        background-color: #16375E !important;
+        color: #FFFFFF !important;
+        border: 1.5px solid #16375E !important;
+        border-radius: 10px !important;
+        font-weight: 700 !important;
+        font-size: 13.5px !important;
+        padding: 9px 14px !important;
+        box-shadow: 0 2px 6px rgba(22, 55, 94, 0.22) !important;
+    }
+    .reg-mode-active button * {
+        color: #FFFFFF !important;
+    }
+    .reg-mode-inactive button {
+        background-color: #F1F5F9 !important;
+        color: #334155 !important;
+        border: 1px solid #E2E8F0 !important;
+        border-radius: 10px !important;
+        font-weight: 600 !important;
+        font-size: 13.5px !important;
+        padding: 9px 14px !important;
+        box-shadow: none !important;
+    }
+    .reg-mode-inactive button * {
+        color: #334155 !important;
+    }
+    .reg-mode-inactive button:hover {
+        background-color: #E2E8F0 !important;
+        color: #0F172A !important;
+    }
+    .reg-info-card {
+        background-color: #F2F7F6;
+        border-radius: 12px;
+        padding: 16px 20px;
+        min-height: 92px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    .reg-info-label {
+        font-size: 12px;
+        font-weight: 500;
+        color: #64748B;
+        margin-bottom: 6px;
+    }
+    .reg-info-value {
+        font-size: 18px;
+        font-weight: 800;
+        color: #0F172A;
+        line-height: 1.25;
     }
     .reg-meta-strip {
-        grid-template-columns: 1fr;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-top: 18px;
+        padding-top: 16px;
+        border-top: 1px solid #E2E8F0;
     }
-}
-</style>
-""",
+    .reg-meta-label {
+        font-size: 12px;
+        color: #64748B;
+        margin-bottom: 4px;
+    }
+    .reg-meta-val {
+        font-size: 14px;
+        font-weight: 700;
+        color: #0F172A;
+    }
+    .ctr-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        margin-top: 8px;
+        border-radius: 10px;
+    }
+    table.ctr-styled-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        color: #0F172A;
+        background: #FFFFFF;
+    }
+    table.ctr-styled-table thead th {
+        background-color: #DCE6F1;
+        color: #0F294A;
+        font-weight: 700;
+        text-align: left;
+        padding: 11px 12px;
+        border-bottom: 1px solid #CBD5E1;
+        white-space: nowrap;
+    }
+    table.ctr-styled-table tbody tr {
+        border-bottom: 1px solid #EEF2F6;
+        transition: background-color 0.12s ease;
+    }
+    table.ctr-styled-table tbody tr:last-child {
+        border-bottom: none;
+    }
+    table.ctr-styled-table tbody tr:hover {
+        background-color: #F8FAFC;
+    }
+    table.ctr-styled-table tbody td {
+        padding: 11px 12px;
+        vertical-align: middle;
+        color: #1E293B;
+    }
+    table.ctr-styled-table tbody td.ctr-id-cell {
+        color: #64748B;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    table.ctr-styled-table tbody td.ctr-name-cell {
+        color: #0F294A;
+        font-weight: 700;
+    }
+    .ctr-mode-active button {
+        background-color: #16375E !important;
+        color: #FFFFFF !important;
+        border: 1.5px solid #16375E !important;
+        border-radius: 8px !important;
+        font-weight: 700 !important;
+        font-size: 13.5px !important;
+        padding: 9px 14px !important;
+        box-shadow: 0 2px 6px rgba(22, 55, 94, 0.22) !important;
+    }
+    .ctr-mode-active button * {
+        color: #FFFFFF !important;
+    }
+    .ctr-mode-inactive button {
+        background-color: #F1F5F9 !important;
+        color: #334155 !important;
+        border: 1px solid #E2E8F0 !important;
+        border-radius: 8px !important;
+        font-weight: 600 !important;
+        font-size: 13.5px !important;
+        padding: 9px 14px !important;
+        box-shadow: none !important;
+    }
+    .ctr-mode-inactive button * {
+        color: #334155 !important;
+    }
+    .ctr-mode-inactive button:hover {
+        background-color: #E2E8F0 !important;
+        color: #0F172A !important;
+    }
+    .ctr-submit-navy [data-testid="stFormSubmitButton"] > button {
+        background-color: #16375E !important;
+        color: #FFFFFF !important;
+        border: 1.5px solid #16375E !important;
+        border-radius: 8px !important;
+        font-weight: 700 !important;
+        font-size: 14px !important;
+        padding: 10px 18px !important;
+    }
+    .ctr-submit-navy [data-testid="stFormSubmitButton"] > button * {
+        color: #FFFFFF !important;
+    }
+    .ctr-submit-navy [data-testid="stFormSubmitButton"] > button:hover:not(:disabled) {
+        background-color: #0F294A !important;
+        border-color: #0F294A !important;
+    }
+    @media (max-width: 900px) {
+        [data-testid="stHorizontalBlock"] {
+            flex-direction: column !important;
+        }
+        [data-testid="column"] {
+            width: 100% !important;
+            flex: 1 1 100% !important;
+        }
+        [data-testid="stMain"] .stButton > button,
+        [data-testid="stMain"] .stFormSubmitButton > button,
+        [data-testid="stMain"] [data-testid="stDownloadButton"] > button {
+            width: 100% !important;
+            min-height: 44px !important;
+            padding: 11px 14px !important;
+            font-size: 14.5px !important;
+        }
+        .reg-meta-strip {
+            grid-template-columns: 1fr;
+        }
+    }
+    </style>
+    """,
     unsafe_allow_html=True,
 )
 
@@ -2443,7 +2392,7 @@ with st.sidebar:
             navigate_to("Parent Login", "Parent / Guardian")
             st.rerun()
 
-    st.markdown("<hr style='border-color:rgba(255,255,255,0.15); margin:14px 0 10px 0;'>", unsafe_allow_html=True)
+    st.markdown("<hr style='border-color:rgba(255,255,255,0.15);margin:14px 0 10px 0;'>", unsafe_allow_html=True)
     is_settings = (st.session_state["active_page"] == "Settings") and not st.session_state["logged_out"]
     if st.button(
         "Settings",
@@ -2453,6 +2402,7 @@ with st.sidebar:
     ):
         navigate_to("Settings")
         st.rerun()
+
     if st.button("Logout", key="nav_Logout", type="secondary", use_container_width=True):
         st.session_state["logged_out"] = True
         st.session_state["logged_in_parent_id"] = None
@@ -2478,8 +2428,7 @@ def render_parent_login_box(banner_subtitle: str | None = None):
         """,
         unsafe_allow_html=True,
     )
-
-    col_spacer_l, col_card, col_spacer_r = st.columns([1, 1.5, 1])
+    _, col_card, _ = st.columns([1, 1.5, 1])
     with col_card:
         with st.container(border=True):
             st.subheader("Sign In to Your Parent Account")
@@ -2487,68 +2436,62 @@ def render_parent_login_box(banner_subtitle: str | None = None):
                 login_email = st.text_input("Email Address *", placeholder="e.g., azman.hassan@example.com")
                 login_pwd = st.text_input("Password *", type="password", placeholder="Enter your password")
                 login_submitted = st.form_submit_button("Sign In as Parent", type="primary", use_container_width=True)
-
-            if login_submitted:
-                clean_email = login_email.strip().lower()
-                if not clean_email or not login_pwd:
-                    st.error("Please enter both your registered email address and password.")
-                else:
-                    conn = get_conn()
-                    row = conn.execute(
-                        "SELECT * FROM parents WHERE LOWER(email) = ?",
-                        (clean_email,),
-                    ).fetchone()
-                    conn.close()
-                    if row is None or row["password_hash"] != hash_password(login_pwd):
-                        st.error("Invalid email address or password. Please verify your credentials or register as a new parent.")
+                if login_submitted:
+                    clean_email = login_email.strip().lower()
+                    if not clean_email or not login_pwd:
+                        st.error("Please enter both your registered email address and password.")
                     else:
-                        st.session_state["logged_in_parent_id"] = int(row["id"])
-                        st.session_state["user_role"] = "Parent / Guardian"
-                        # Load latest child context for this parent if available
                         conn = get_conn()
-                        latest_child = conn.execute(
-                            "SELECT * FROM parent_registrations WHERE parent_id = ? ORDER BY id DESC LIMIT 1",
-                            (int(row["id"]),),
+                        row = conn.execute(
+                            "SELECT * FROM parents WHERE LOWER(email) = ?",
+                            (clean_email,),
                         ).fetchone()
                         conn.close()
-                        if latest_child:
-                            c_df = load_centres_df()
-                            req_s = [x.strip() for x in str(latest_child["required_services"]).split(",") if x.strip()]
-                            top3 = compute_top_3_centres(
-                                float(latest_child["home_lat"]), float(latest_child["home_lon"]), req_s, c_df
-                            )
-                            st.session_state["latest_recommendation_context"] = {
-                                "reg_code": latest_child["reg_code"],
-                                "child_name": latest_child["child_name"],
-                                "age": int(latest_child["age"]),
-                                "diagnosis": latest_child["diagnosis"],
-                                "residential_address": latest_child["residential_address"],
-                                "district": latest_child["district"],
-                                "home_lat": float(latest_child["home_lat"]),
-                                "home_lon": float(latest_child["home_lon"]),
-                                "required_services": req_s,
-                                "parent_name": latest_child["parent_name"],
-                                "parent_contact": latest_child["parent_contact"],
-                                "top3": top3,
-                                "focused_rank": 0,
-                                "selected_centre": latest_child["selected_centre"],
-                                "just_submitted": False,
-                            }
-                        navigate_to("Parents Dashboard", "Parent / Guardian")
-                        st.rerun()
+                        if row is None or row["password_hash"] != hash_password(login_pwd):
+                            st.error("Invalid email address or password. Please verify your credentials or register as a new parent.")
+                        else:
+                            st.session_state["logged_in_parent_id"] = int(row["id"])
+                            st.session_state["user_role"] = "Parent / Guardian"
+                            conn = get_conn()
+                            latest_child = conn.execute(
+                                "SELECT * FROM parent_registrations WHERE parent_id = ? ORDER BY id DESC LIMIT 1",
+                                (int(row["id"]),),
+                            ).fetchone()
+                            conn.close()
+                            if latest_child:
+                                c_df = load_centres_df()
+                                req_s = [x.strip() for x in str(latest_child["required_services"]).split(",") if x.strip()]
+                                top3 = compute_top_3_centres(
+                                    float(latest_child["home_lat"]), float(latest_child["home_lon"]), req_s, c_df
+                                )
+                                st.session_state["latest_recommendation_context"] = {
+                                    "reg_code": latest_child["reg_code"],
+                                    "child_name": latest_child["child_name"],
+                                    "age": int(latest_child["age"]),
+                                    "diagnosis": latest_child["diagnosis"],
+                                    "residential_address": latest_child["residential_address"],
+                                    "district": latest_child["district"],
+                                    "home_lat": float(latest_child["home_lat"]),
+                                    "home_lon": float(latest_child["home_lon"]),
+                                    "required_services": req_s,
+                                    "parent_name": latest_child["parent_name"],
+                                    "parent_contact": latest_child["parent_contact"],
+                                    "top3": top3,
+                                    "focused_rank": 0,
+                                    "selected_centre": latest_child["selected_centre"],
+                                    "just_submitted": False,
+                                }
+                            navigate_to("Parents Dashboard", "Parent / Guardian")
+                            st.rerun()
 
             st.markdown("<hr style='margin:14px 0 10px 0;border-color:#E2E8F0;'>", unsafe_allow_html=True)
             l_txt, l_btn = st.columns([1.4, 1], vertical_alignment="center")
             with l_txt:
-                st.markdown(
-                    "<div style='font-size:13.5px;font-weight:700;color:#0F172A;'>New parent? Register here</div>",
-                    unsafe_allow_html=True,
-                )
+                st.markdown("<div style='font-size:13.5px;font-weight:700;color:#0F172A;'>New parent? Register here</div>", unsafe_allow_html=True)
             with l_btn:
                 if st.button("New parent? Register here", key="goto_parent_reg_link", type="secondary", use_container_width=True):
                     navigate_to("Parent Registration", "Parent / Guardian")
                     st.rerun()
-
             st.caption("Demo Parent Account: azman.hassan@example.com | Password: Parent@123")
 
 
@@ -2887,7 +2830,7 @@ const centreMarkers = {{}};
   const m = L.marker(cLatLng, {{ icon: numIcon, zIndexOffset: 900 - c.rank }}).addTo(map);
   m.bindPopup(
     '<div style="font-family:Inter,sans-serif; min-width:240px; line-height:1.45; color:#000000;">' +
-    `<div style="display:inline-block;background:${{col}};color:#FFFFFF;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;margin-bottom:4px;">Rank #${{c.rank}} - ${{c.suitability_pct}}% Suitability</div>` +
+    `<div style="display:inline-block;background:${{col}};color:#FFFFFF;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;margin-bottom:4px;">#${{c.rank}} - ${{c.suitability_pct}}% Suitability</div>` +
     `<div style="font-size:14px; font-weight:800;">${{c.centre_name}}</div>` +
     `<div style="font-size:12px; font-weight:700; margin:3px 0;">Distance from Home: ${{c.distance_km}} km</div>` +
     `<div style="font-size:12px;"><strong>Address:</strong> ${{c.address}}</div>` +
@@ -3086,7 +3029,6 @@ if active_page == "Admin Dashboard":
         )
 
     st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
-
     with st.expander("Inspect District Therapy Breakdown & Student Records", expanded=False):
         t_col1, t_col2 = st.columns([1.25, 1], gap="medium")
         with t_col1:
@@ -3123,7 +3065,6 @@ if active_page == "Admin Dashboard":
                     hide_index=True,
                     height=210,
                 )
-
 
 elif active_page == "Student Registry":
     st.markdown(
@@ -3260,7 +3201,6 @@ elif active_page == "Student Registry":
                     s_badge = '<span class="pill-verified" style="font-size:13px;padding:5px 14px;">Verified Active</span>'
                 else:
                     s_badge = f'<span class="pill-pending" style="font-size:13px;padding:5px 14px;">{html.escape(s_status)}</span>'
-
                 c_p1, c_p2, c_p3 = st.columns(3, gap="medium")
                 with c_p1:
                     st.markdown(
@@ -3367,6 +3307,7 @@ elif active_page == "Student Registry":
                         KELANTAN_DISTRICTS,
                         index=KELANTAN_DISTRICTS.index(cur_s["district"]) if cur_s["district"] in KELANTAN_DISTRICTS else 0,
                     )
+
                     e4, e5, e6 = st.columns(3)
                     stat_opts = ["Verified Active", "Pending Verification"]
                     ed_diag = e4.selectbox(
@@ -3384,6 +3325,7 @@ elif active_page == "Student Registry":
                         stat_opts,
                         index=stat_opts.index(cur_s["status"]) if cur_s["status"] in stat_opts else 0,
                     )
+
                     st.markdown('<div class="btn-action-edit">', unsafe_allow_html=True)
                     upd_student_clicked = st.form_submit_button("Update Student Record", type="primary")
                     st.markdown("</div>", unsafe_allow_html=True)
@@ -3435,6 +3377,7 @@ elif active_page == "Student Registry":
                     key="btn_delete_student_record",
                 )
                 st.markdown("</div>", unsafe_allow_html=True)
+
                 if del_student_clicked:
                     conn = get_conn()
                     conn.execute("DELETE FROM students WHERE record_id=?", (del_rid,))
@@ -3444,7 +3387,6 @@ elif active_page == "Student Registry":
                     st.rerun()
             else:
                 st.info("No student records available to delete.")
-
 
 # NEW ADMIN PAGE: PARENT RECORDS
 elif active_page == "Parent Records":
@@ -3599,7 +3541,6 @@ elif active_page == "Parent Records":
                     hide_index=True,
                 )
 
-
 elif active_page == "Student Registration Records":
     st.markdown(
         """
@@ -3612,7 +3553,6 @@ elif active_page == "Student Registration Records":
         """,
         unsafe_allow_html=True,
     )
-
     if regs_df.empty:
         st.info("No parent registration submissions found yet.")
     else:
@@ -3670,10 +3610,8 @@ elif active_page == "Student Registration Records":
                     float(r["home_lat"]), float(r["home_lon"]), req_s, centres_df
                 )
             rec_summary = " | ".join(
-                [
-                    f"#{x['rank']} {x['centre_name']} ({x['distance_km']} km, {x['suitability_pct']}%)"
-                    for x in rec_list
-                ]
+                f"#{x['rank']} {x['centre_name']} ({x['distance_km']} km, {x['suitability_pct']}%)"
+                for x in rec_list
             )
             with st.container(border=True):
                 h1, h2 = st.columns([3.6, 1], vertical_alignment="center")
@@ -3752,7 +3690,6 @@ elif active_page == "Student Registration Records":
                         st.warning(f"{r['reg_code']} marked as Rejected.")
                         st.rerun()
 
-
 elif active_page == "GIS Accessibility Map":
     st.markdown(
         """
@@ -3794,7 +3731,6 @@ elif active_page == "GIS Accessibility Map":
             hide_index=True,
         )
 
-
 elif active_page == "Autism Centre Management":
     st.markdown(
         """
@@ -3807,7 +3743,6 @@ elif active_page == "Autism Centre Management":
         """,
         unsafe_allow_html=True,
     )
-
     if "centre_sub_tab" not in st.session_state:
         st.session_state["centre_sub_tab"] = "Add New Autism Centre"
 
@@ -3889,14 +3824,15 @@ elif active_page == "Autism Centre Management":
                 cname = r1a.text_input("Centre Name", placeholder="e.g., Machang Pediatric Therapy Clinic")
                 ccat = r1b.selectbox("Centre Category", centre_categories)
                 cdist = r1c.selectbox("District", KELANTAN_DISTRICTS)
-
                 caddr = st.text_input("Full Address", placeholder="Street, Postcode, District, Kelantan")
+
                 r2a, r2b, r2c = st.columns(3)
                 clat = r2a.number_input("Latitude (Kelantan: 4.55 - 6.25)", min_value=4.50, max_value=6.30, value=6.12000, format="%.5f")
                 clon = r2b.number_input("Longitude (Kelantan: 101.45 - 102.55)", min_value=101.40, max_value=102.60, value=102.24000, format="%.5f")
                 ccontact = r2c.text_input("Contact Number", placeholder="+609-744 0000")
 
                 cservs = st.multiselect("Available Therapy Services", THERAPY_SERVICES, default=["Speech Therapy", "Early Intervention"])
+
                 r3a, r3b = st.columns(2)
                 ccap = r3a.number_input("Centre Capacity (Slots)", min_value=1, max_value=500, value=25)
                 chours = r3b.text_input("Operating Hours", value="Sun-Thu: 8:30 AM - 4:30 PM")
@@ -3957,6 +3893,7 @@ elif active_page == "Autism Centre Management":
                         index=KELANTAN_DISTRICTS.index(crow["district"]) if crow["district"] in KELANTAN_DISTRICTS else 0,
                     )
                     e_caddr = st.text_input("Full Address", value=str(crow["address"]))
+
                     ec4, ec5, ec6 = st.columns(3)
                     e_clat = ec4.number_input("Latitude (Kelantan: 4.55 - 6.25)", min_value=4.50, max_value=6.30, value=float(crow["lat"]), format="%.5f")
                     e_clon = ec5.number_input("Longitude (Kelantan: 101.45 - 102.55)", min_value=101.40, max_value=102.60, value=float(crow["lon"]), format="%.5f")
@@ -3964,6 +3901,7 @@ elif active_page == "Autism Centre Management":
 
                     cur_serv_list = [s.strip() for s in str(crow["services"]).split(",") if s.strip() in THERAPY_SERVICES]
                     e_cservs = st.multiselect("Available Therapy Services", THERAPY_SERVICES, default=cur_serv_list or ["Early Intervention"])
+
                     ec7, ec8 = st.columns(2)
                     e_ccap = ec7.number_input("Centre Capacity (Slots)", min_value=1, max_value=500, value=int(crow["capacity"]))
                     e_chours = ec8.text_input("Operating Hours", value=str(crow["hours"]))
@@ -3978,8 +3916,7 @@ elif active_page == "Autism Centre Management":
                         conn.execute(
                             """
                             UPDATE autism_centres
-                            SET centre_name=?, category=?, address=?, district=?, lat=?, lon=?,
-                                contact=?, services=?, hours=?, capacity=?
+                            SET centre_name=?, category=?, address=?, district=?, lat=?, lon=?, contact=?, services=?, hours=?, capacity=?
                             WHERE id=?
                             """,
                             (
@@ -4018,6 +3955,7 @@ elif active_page == "Autism Centre Management":
                 st.markdown('<div class="btn-action-delete">', unsafe_allow_html=True)
                 del_centre_clicked = st.button("Delete Centre", type="primary", disabled=not confirm_cdel)
                 st.markdown("</div>", unsafe_allow_html=True)
+
                 if del_centre_clicked:
                     conn = get_conn()
                     conn.execute("DELETE FROM autism_centres WHERE id=?", (int(del_cid),))
@@ -4027,7 +3965,6 @@ elif active_page == "Autism Centre Management":
                     st.rerun()
             else:
                 st.info("No autism centres available to delete.")
-
 
 elif active_page == "Accessibility Analytics":
     st.markdown(
@@ -4083,7 +4020,6 @@ elif active_page == "Accessibility Analytics":
             if chosen_dist != st.session_state["analytics_selected_district"]:
                 st.session_state["analytics_selected_district"] = chosen_dist
                 st.rerun()
-
         with sel_top_r:
             st.caption("Or click any district button below to dynamically update the donut chart, KPIs, classification badge, analytical explanation, and highlighted table row:")
             row1_cols = st.columns(5)
@@ -4123,7 +4059,6 @@ elif active_page == "Accessibility Analytics":
         coverage_pct = 100.0
     else:
         coverage_pct = 0.0
-
     utilization_pct = round((d_students / d_capacity) * 100.0, 1) if d_capacity > 0 else 0.0
     surplus_or_deficit = d_capacity - d_students
 
@@ -4281,6 +4216,7 @@ elif active_page == "Accessibility Analytics":
                 | tbl_df["Coverage Classification"].str.lower().str.contains(q_txt, na=False)
                 | tbl_df["gap_status"].str.lower().str.contains(q_txt, na=False)
             ]
+
         if tbl_sort == "Highest Registered Students":
             tbl_df = tbl_df.sort_values(by="students", ascending=False)
         elif tbl_sort == "Highest Centre Slot Capacity":
@@ -4321,7 +4257,6 @@ elif active_page == "Accessibility Analytics":
         })
         st.dataframe(styled_tbl, use_container_width=True, hide_index=True)
 
-
 # ==============================================================================
 # PARENTS PORTAL PAGES
 # ==============================================================================
@@ -4333,7 +4268,6 @@ elif active_page == "Parent Login":
             st.rerun()
     else:
         render_parent_login_box()
-
 
 elif active_page == "Parent Registration":
     st.markdown(
@@ -4353,7 +4287,6 @@ elif active_page == "Parent Registration":
         """,
         unsafe_allow_html=True,
     )
-
     if current_parent:
         st.info(
             f"You are currently signed in as **{current_parent['full_name']}** ({current_parent['email']}). "
@@ -4391,90 +4324,89 @@ elif active_page == "Parent Registration":
 
             reg_parent_submitted = st.form_submit_button("Register as New Parent", type="primary", use_container_width=True)
 
-        if reg_parent_submitted:
-            val_errors = []
-            clean_name = p_full_name.strip()
-            clean_ic = normalize_ic(p_ic_raw)
-            clean_email = p_email.strip().lower()
-            clean_phone = p_phone.strip()
-            clean_addr = p_address.strip()
+            if reg_parent_submitted:
+                val_errors = []
+                clean_name = p_full_name.strip()
+                clean_ic = normalize_ic(p_ic_raw)
+                clean_email = p_email.strip().lower()
+                clean_phone = p_phone.strip()
+                clean_addr = p_address.strip()
 
-            if not clean_name:
-                val_errors.append("Full Name is required.")
-            if len(clean_ic) != 12 or not clean_ic.isdigit():
-                val_errors.append("IC Number must contain exactly 12 digits (e.g., 880514035422 or 880514-03-5422).")
-            if not clean_email or not is_valid_email(clean_email):
-                val_errors.append("Please enter a valid Email Address.")
-            if not clean_phone or not is_valid_malaysian_phone(clean_phone):
-                val_errors.append("Please enter a valid Malaysian Phone Number (e.g., 012-987 6543).")
-            if not clean_addr:
-                val_errors.append("Home Address in Kelantan is required.")
-            if len(p_pass) < 8:
-                val_errors.append("Password must be at least 8 characters long.")
-            if p_pass != p_pass_confirm:
-                val_errors.append("Password and Confirm Password do not match.")
-            if not pdpa_agreed:
-                val_errors.append("You must agree to the data privacy / PDPA consent checkbox before registering.")
+                if not clean_name:
+                    val_errors.append("Full Name is required.")
+                if len(clean_ic) != 12 or not clean_ic.isdigit():
+                    val_errors.append("IC Number must contain exactly 12 digits (e.g., 880514035422 or 880514-03-5422).")
+                if not clean_email or not is_valid_email(clean_email):
+                    val_errors.append("Please enter a valid Email Address.")
+                if not clean_phone or not is_valid_malaysian_phone(clean_phone):
+                    val_errors.append("Please enter a valid Malaysian Phone Number (e.g., 012-987 6543).")
+                if not clean_addr:
+                    val_errors.append("Home Address in Kelantan is required.")
+                if len(p_pass) < 8:
+                    val_errors.append("Password must be at least 8 characters long.")
+                if p_pass != p_pass_confirm:
+                    val_errors.append("Password and Confirm Password do not match.")
+                if not pdpa_agreed:
+                    val_errors.append("You must agree to the data privacy / PDPA consent checkbox before registering.")
 
-            if not val_errors:
-                conn = get_conn()
-                cur = conn.cursor()
-                cur.execute("SELECT id FROM parents WHERE LOWER(email) = ?", (clean_email,))
-                if cur.fetchone():
-                    val_errors.append("This email address is already registered. Please log in or use a different email.")
-                cur.execute("SELECT id FROM parents WHERE ic_number = ?", (clean_ic,))
-                if cur.fetchone():
-                    val_errors.append("This 12-digit IC Number is already registered in the system.")
-                conn.close()
+                if not val_errors:
+                    conn = get_conn()
+                    cur = conn.cursor()
+                    cur.execute("SELECT id FROM parents WHERE LOWER(email) = ?", (clean_email,))
+                    if cur.fetchone():
+                        val_errors.append("This email address is already registered. Please log in or use a different email.")
+                    cur.execute("SELECT id FROM parents WHERE ic_number = ?", (clean_ic,))
+                    if cur.fetchone():
+                        val_errors.append("This 12-digit IC Number is already registered in the system.")
+                    conn.close()
 
-            if val_errors:
-                for err_msg in val_errors:
-                    st.error(err_msg)
-            else:
-                conn = get_conn()
-                cur = conn.cursor()
-                cur.execute("SELECT COUNT(*) FROM parents")
-                next_p_num = cur.fetchone()[0] + 1
-                parent_code = f"PAR-2026-{next_p_num:03d}"
-                now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
-                cur.execute(
-                    """
-                    INSERT INTO parents
-                    (parent_code, full_name, ic_number, email, phone_number, home_address, district, password_hash, pdpa_consent, registered_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
-                    """,
-                    (
-                        parent_code,
-                        clean_name,
-                        clean_ic,
-                        clean_email,
-                        clean_phone,
-                        clean_addr,
-                        normalize_district_name(p_district),
-                        hash_password(p_pass),
-                        now_str,
-                    ),
-                )
-                new_parent_id = cur.lastrowid
-                conn.commit()
-                conn.close()
+                if val_errors:
+                    for err_msg in val_errors:
+                        st.error(err_msg)
+                else:
+                    conn = get_conn()
+                    cur = conn.cursor()
+                    cur.execute("SELECT COUNT(*) FROM parents")
+                    next_p_num = cur.fetchone()[0] + 1
+                    parent_code = f"PAR-2026-{next_p_num:03d}"
+                    now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
+                    cur.execute(
+                        """
+                        INSERT INTO parents
+                        (parent_code, full_name, ic_number, email, phone_number, home_address, district, password_hash, pdpa_consent, registered_at)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
+                        """,
+                        (
+                            parent_code,
+                            clean_name,
+                            clean_ic,
+                            clean_email,
+                            clean_phone,
+                            clean_addr,
+                            normalize_district_name(p_district),
+                            hash_password(p_pass),
+                            now_str,
+                        ),
+                    )
+                    new_parent_id = cur.lastrowid
+                    conn.commit()
+                    conn.close()
 
-                st.session_state["logged_in_parent_id"] = int(new_parent_id)
-                st.session_state["user_role"] = "Parent / Guardian"
-                st.session_state["parent_reg_success_msg"] = (
-                    f"Registration successful! Welcome, {clean_name} (Account ID: {parent_code}). "
-                    f"You are now signed in and can register your child below."
-                )
-                navigate_to("Child Registration", "Parent / Guardian")
-                st.rerun()
+                    st.session_state["logged_in_parent_id"] = int(new_parent_id)
+                    st.session_state["user_role"] = "Parent / Guardian"
+                    st.session_state["parent_reg_success_msg"] = (
+                        f"Registration successful! Welcome, {clean_name} (Account ID: {parent_code}). "
+                        f"You are now signed in and can register your child below."
+                    )
+                    navigate_to("Child Registration", "Parent / Guardian")
+                    st.rerun()
 
-        st.markdown("<div style='height:6px;'></div>", unsafe_allow_html=True)
-        lg1, lg2 = st.columns([1.6, 1], vertical_alignment="center")
-        lg1.caption("Already have a registered parent account?")
-        if lg2.button("Go to Parent Login", key="reg_to_login_btn", type="secondary", use_container_width=True):
-            navigate_to("Parent Login", "Parent / Guardian")
-            st.rerun()
-
+    st.markdown("<div style='height:6px;'></div>", unsafe_allow_html=True)
+    lg1, lg2 = st.columns([1.6, 1], vertical_alignment="center")
+    lg1.caption("Already have a registered parent account?")
+    if lg2.button("Go to Parent Login", key="reg_to_login_btn", type="secondary", use_container_width=True):
+        navigate_to("Parent Login", "Parent / Guardian")
+        st.rerun()
 
 elif active_page == "Parents Dashboard":
     if not current_parent:
@@ -4482,7 +4414,6 @@ elif active_page == "Parents Dashboard":
         st.stop()
 
     my_regs_df = regs_df[regs_df["parent_id"] == int(current_parent["id"])] if not regs_df.empty else pd.DataFrame()
-
     st.markdown(
         f"""
         <div class="gov-header-banner">
@@ -4542,7 +4473,6 @@ elif active_page == "Parents Dashboard":
                 hide_index=True,
             )
 
-
 elif active_page == "Child Registration":
     if not current_parent:
         render_parent_login_box("Please log in or register as a parent before submitting a Child Registration.")
@@ -4601,72 +4531,70 @@ elif active_page == "Child Registration":
 
             submitted = st.form_submit_button("Submit and Find Suitable Centres", type="primary", use_container_width=True)
 
-        if submitted:
-            errors = []
-            if not child_name.strip():
-                errors.append("Child's full name is required.")
-            if not res_address.strip():
-                errors.append("Residential address is required.")
-            if not req_services:
-                errors.append("Please select at least one required therapy service.")
-            if not parent_name.strip():
-                errors.append("Parent's name is required.")
-            if not parent_contact.strip() or len(parent_contact.strip()) < 8:
-                errors.append("Please enter a valid parent contact number.")
+            if submitted:
+                errors = []
+                if not child_name.strip():
+                    errors.append("Child's full name is required.")
+                if not res_address.strip():
+                    errors.append("Residential address is required.")
+                if not req_services:
+                    errors.append("Please select at least one required therapy service.")
+                if not parent_name.strip():
+                    errors.append("Parent's name is required.")
+                if not parent_contact.strip() or len(parent_contact.strip()) < 8:
+                    errors.append("Please enter a valid parent contact number.")
 
-            if errors:
-                for err in errors:
-                    st.error(err)
-            elif centres_df.empty:
-                st.error("Insufficient autism centre data in the database. Please ask an administrator to add centre records first.")
-            else:
-                home_lat, home_lon = estimate_home_coordinates(district_in, res_address)
-                top3 = compute_top_3_centres(home_lat, home_lon, req_services, centres_df)
+                if errors:
+                    for err in errors:
+                        st.error(err)
+                elif centres_df.empty:
+                    st.error("Insufficient autism centre data in the database. Please ask an administrator to add centre records first.")
+                else:
+                    home_lat, home_lon = estimate_home_coordinates(district_in, res_address)
+                    top3 = compute_top_3_centres(home_lat, home_lon, req_services, centres_df)
 
-                conn = get_conn()
-                cur = conn.cursor()
-                cur.execute("SELECT COUNT(*) FROM parent_registrations")
-                next_reg_num = cur.fetchone()[0] + 1
-                reg_code = f"REG-2026-{next_reg_num:03d}"
-                now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
+                    conn = get_conn()
+                    cur = conn.cursor()
+                    cur.execute("SELECT COUNT(*) FROM parent_registrations")
+                    next_reg_num = cur.fetchone()[0] + 1
+                    reg_code = f"REG-2026-{next_reg_num:03d}"
+                    now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
+                    cur.execute(
+                        """
+                        INSERT INTO parent_registrations
+                        (reg_code, parent_id, child_name, age, diagnosis, residential_address, district, home_lat, home_lon,
+                         required_services, parent_name, parent_contact, recommended_centres_json, selected_centre, status, submitted_at)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', ?)
+                        """,
+                        (
+                            reg_code, int(current_parent["id"]), child_name.strip(), int(child_age), diagnosis_cat,
+                            res_address.strip(), district_in, home_lat, home_lon,
+                            ", ".join(req_services), parent_name.strip(), parent_contact.strip(),
+                            json.dumps(top3), top3[0]["centre_name"] if top3 else "", now_str,
+                        ),
+                    )
+                    conn.commit()
+                    conn.close()
 
-                cur.execute(
-                    """
-                    INSERT INTO parent_registrations
-                    (reg_code, parent_id, child_name, age, diagnosis, residential_address, district, home_lat, home_lon,
-                     required_services, parent_name, parent_contact, recommended_centres_json, selected_centre, status, submitted_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', ?)
-                    """,
-                    (
-                        reg_code, int(current_parent["id"]), child_name.strip(), int(child_age), diagnosis_cat,
-                        res_address.strip(), district_in, home_lat, home_lon,
-                        ", ".join(req_services), parent_name.strip(), parent_contact.strip(),
-                        json.dumps(top3), top3[0]["centre_name"] if top3 else "", now_str,
-                    ),
-                )
-                conn.commit()
-                conn.close()
-
-                st.session_state["latest_recommendation_context"] = {
-                    "reg_code": reg_code,
-                    "child_name": child_name.strip(),
-                    "age": int(child_age),
-                    "diagnosis": diagnosis_cat,
-                    "residential_address": res_address.strip(),
-                    "district": district_in,
-                    "home_lat": home_lat,
-                    "home_lon": home_lon,
-                    "required_services": req_services,
-                    "parent_name": parent_name.strip(),
-                    "parent_contact": parent_contact.strip(),
-                    "top3": top3,
-                    "focused_rank": 0,
-                    "selected_centre": top3[0]["centre_name"] if top3 else "",
-                    "just_submitted": True,
-                }
-                navigate_to("Find Suitable Centres", "Parent / Guardian")
-                st.rerun()
-
+                    st.session_state["latest_recommendation_context"] = {
+                        "reg_code": reg_code,
+                        "child_name": child_name.strip(),
+                        "age": int(child_age),
+                        "diagnosis": diagnosis_cat,
+                        "residential_address": res_address.strip(),
+                        "district": district_in,
+                        "home_lat": home_lat,
+                        "home_lon": home_lon,
+                        "required_services": req_services,
+                        "parent_name": parent_name.strip(),
+                        "parent_contact": parent_contact.strip(),
+                        "top3": top3,
+                        "focused_rank": 0,
+                        "selected_centre": top3[0]["centre_name"] if top3 else "",
+                        "just_submitted": True,
+                    }
+                    navigate_to("Find Suitable Centres", "Parent / Guardian")
+                    st.rerun()
 
 elif active_page == "Find Suitable Centres":
     rec_ctx = st.session_state["latest_recommendation_context"]
@@ -4685,8 +4613,7 @@ elif active_page == "Find Suitable Centres":
                 <div style="font-size:21px;font-weight:800;color:#000000;">Kelantan GIS Spatial Centre Recommendation</div>
                 <div style="font-size:13px;color:#334155;">
                     Showing residential location and Top 3 matched autism centres for
-                    <strong>{html.escape(rec_ctx['child_name'])}</strong>
-                    ({html.escape(rec_ctx['district'])})
+                    <strong>{html.escape(rec_ctx['child_name'])}</strong> ({html.escape(rec_ctx['district'])})
                 </div>
             </div>
             <div style="background:#CCFBF1;color:#000000;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;border:1px solid #0D9488;">
@@ -4776,7 +4703,6 @@ elif active_page == "Find Suitable Centres":
                             conn.close()
                             st.success(f"Saved **{c['centre_name']}** as your preferred centre for {rec_ctx['reg_code']}!")
                             st.rerun()
-
 
 elif active_page == "Learning Modules":
     st.markdown(
@@ -4876,12 +4802,12 @@ elif active_page == "Learning Modules":
 </style>
 </head>
 <body>
-<div class="book-page">
-  <div class="badge">{html.escape(page_sub)} - Page {cur_p + 1} of {total_p}</div>
-  <div class="p-title">{html.escape(page_title)}</div>
-  <div class="p-summary">{html.escape(page_body)}</div>
-  <div class="p-box">{bullets_html}</div>
-</div>
+  <div class="book-page">
+    <div class="badge">{html.escape(page_sub)} - Page {cur_p + 1} of {total_p}</div>
+    <div class="p-title">{html.escape(page_title)}</div>
+    <div class="p-summary">{html.escape(page_body)}</div>
+    <div class="p-box">{bullets_html}</div>
+  </div>
 </body>
 </html>"""
             components.html(flipbook_visual, height=295, scrolling=False)
@@ -4898,14 +4824,12 @@ elif active_page == "Learning Modules":
                 st.session_state[p_key] = cur_p + 1
                 st.rerun()
 
-
 elif active_page == "Registration History":
     if not current_parent:
         render_parent_login_box("Please log in to view your personal Child Registration History.")
         st.stop()
 
     my_regs_df = regs_df[regs_df["parent_id"] == int(current_parent["id"])] if not regs_df.empty else pd.DataFrame()
-
     st.markdown(
         f"""
         <div class="gov-header-banner">
@@ -4968,7 +4892,6 @@ elif active_page == "Registration History":
                         navigate_to("Find Suitable Centres", "Parent / Guardian")
                         st.rerun()
 
-
 elif active_page == "Settings":
     st.markdown(
         """
@@ -5024,4 +4947,4 @@ elif active_page == "Settings":
             file_name="kelantan_parent_registrations.csv",
             mime="text/csv",
             use_container_width=True,
-        )
+     
