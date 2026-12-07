@@ -588,9 +588,9 @@ def build_balanced_104_students_df() -> pd.DataFrame:
         ("Machang", 3),
         ("Tanah Merah", 3),
         ("Kuala Krai", 2),
-        ("Bachok", 1),
-        ("Jeli", 1),
-        ("Gua Musang", 1),
+        ("Bachok", 2),
+        ("Jeli", 2),
+        ("Gua Musang", 2),
     ]
     districts_pool = []
     for d_name, cnt in district_targets:
