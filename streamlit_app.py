@@ -2580,8 +2580,8 @@ def render_kelantan_choropleth_map(
 <html>
 <head>
   <meta charset="UTF-8" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
   <style>
     html, body {{
       margin: 0; padding: 0; font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
@@ -2619,6 +2619,12 @@ rgba(0,0,0,0.3); }}
     <div style="color:#000000;">Scope: Kelantan State (10 Districts)</div>
   </div>
   <script>
+    window.onerror = function(msg, src, line) {{
+      var d = document.createElement('div');
+      d.style.cssText = 'position:fixed;top:6px;left:6px;right:6px;z-index:99999;background:#FEE2E2;color:#7F1D1D;padding:8px;border-radius:6px;font:12px Arial;';
+      d.textContent = 'Map error: ' + msg + ' (line ' + line + ')';
+      document.body.appendChild(d);
+    }};
     const kelantanGeo = {geojson_str};
     const accessData = {access_json};
     const centres = {centres_json};
@@ -2631,9 +2637,11 @@ rgba(0,0,0,0.3); }}
       minZoom: 8,
       maxZoom: 16
     }});
+    map.setView([5.85, 102.1], 9);
 
-    L.tileLayer('https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{
-      attribution: '&copy; OpenStreetMap contributors'
+    L.tileLayer('https://{{s}}.basemaps.cartocdn.com/light_all/{{z}}/{{x}}/{{y}}{{r}}.png', {{
+      subdomains: 'abcd',
+      attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
     }}).addTo(map);
 
     let targetLayer = null;
@@ -2725,8 +2733,8 @@ def render_recommendation_gis_map(
 <html>
 <head>
   <meta charset="UTF-8" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
   <style>
     html, body {{
       margin: 0; padding: 0; font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
@@ -2793,6 +2801,12 @@ def render_recommendation_gis_map(
     <div style="color:#000000;">Kelantan GIS Spatial Matcher</div>
   </div>
   <script>
+    window.onerror = function(msg, src, line) {{
+      var d = document.createElement('div');
+      d.style.cssText = 'position:fixed;top:6px;left:6px;right:6px;z-index:99999;background:#FEE2E2;color:#7F1D1D;padding:8px;border-radius:6px;font:12px Arial;';
+      d.textContent = 'Map error: ' + msg + ' (line ' + line + ')';
+      document.body.appendChild(d);
+    }};
     const kelantanGeo = {geojson_str};
     const accessData = {access_json};
     const ctx = {ctx_json};
@@ -2804,9 +2818,11 @@ def render_recommendation_gis_map(
       minZoom: 8,
       maxZoom: 16
     }});
+    map.setView([5.85, 102.1], 9);
 
-    L.tileLayer('https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{
-      attribution: '&copy; OpenStreetMap contributors'
+    L.tileLayer('https://{{s}}.basemaps.cartocdn.com/light_all/{{z}}/{{x}}/{{y}}{{r}}.png', {{
+      subdomains: 'abcd',
+      attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
     }}).addTo(map);
 
     L.geoJSON(kelantanGeo, {{
