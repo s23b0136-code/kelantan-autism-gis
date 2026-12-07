@@ -376,6 +376,87 @@ INITIAL_CENTRES = [
     },
 ]
 
+MODULE_ANIM_CSS = """
+.lm-cover{position:relative;overflow:hidden;transition:transform .25s ease, box-shadow .25s ease;}
+.lm-cover:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(15,41,74,.30);}
+.lm-cover::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.16),transparent);transform:skewX(-18deg);animation:lm-sheen 6s ease-in-out infinite;pointer-events:none;}
+@keyframes lm-sheen{0%,55%{left:-60%}100%{left:130%}}
+.lm-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:14px;}
+.lm-scene{position:relative;width:176px;height:86px;flex:0 0 176px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);border-radius:12px;overflow:hidden;font-size:20px;line-height:1;box-sizing:border-box;}
+.lm-scene *{box-sizing:border-box;}
+/* MODULE AG: toilet training and handwashing */
+.lm-ag .lm-tap{position:absolute;left:54px;top:4px;font-size:22px;}
+.lm-ag .lm-drop{position:absolute;top:28px;font-size:12px;opacity:0;animation:lm-fall 1.8s ease-in infinite;}
+.lm-ag .lm-d1{left:62px;}
+.lm-ag .lm-d2{left:70px;animation-delay:.6s;}
+.lm-ag .lm-d3{left:58px;animation-delay:1.2s;}
+@keyframes lm-fall{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(26px);opacity:0}}
+.lm-ag .lm-soap{position:absolute;left:56px;bottom:6px;font-size:28px;transform-origin:50% 80%;animation:lm-wiggle 1.4s ease-in-out infinite;}
+@keyframes lm-wiggle{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
+.lm-ag .lm-b{position:absolute;bottom:14px;border-radius:50%;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.95);opacity:0;animation:lm-rise 3.2s ease-in infinite;}
+.lm-ag .lm-b1{left:90px;width:10px;height:10px;}
+.lm-ag .lm-b2{left:104px;width:7px;height:7px;animation-delay:.7s;}
+.lm-ag .lm-b3{left:118px;width:12px;height:12px;animation-delay:1.4s;}
+.lm-ag .lm-b4{left:134px;width:8px;height:8px;animation-delay:2s;}
+.lm-ag .lm-b5{left:148px;width:11px;height:11px;animation-delay:2.5s;}
+.lm-ag .lm-b6{left:24px;width:9px;height:9px;animation-delay:1s;}
+@keyframes lm-rise{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:.95}100%{transform:translateY(-66px) scale(1.15);opacity:0}}
+/* MODULE AH: countdown and first/then transition */
+.lm-ah .lm-clock{position:absolute;left:14px;top:16px;width:52px;height:52px;border-radius:50%;background:#FFFFFF;border:3px solid #0F294A;animation:lm-ringpulse 3s ease-in-out infinite;}
+.lm-ah .lm-clock::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#DC2626;}
+.lm-ah .lm-hand{position:absolute;left:50%;bottom:50%;border-radius:2px;background:#0F294A;transform-origin:50% 100%;}
+.lm-ah .lm-min{width:3px;height:19px;margin-left:-1.5px;animation:lm-rot 6s linear infinite;}
+.lm-ah .lm-hr{width:3px;height:12px;margin-left:-1.5px;animation:lm-rot 36s linear infinite;}
+@keyframes lm-rot{to{transform:rotate(360deg)}}
+@keyframes lm-ringpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}50%{box-shadow:0 0 0 7px rgba(255,255,255,0)}}
+.lm-ah .lm-ft{position:absolute;left:80px;right:8px;top:9px;display:flex;flex-direction:column;align-items:center;gap:2px;}
+.lm-ah .lm-first,.lm-ah .lm-then{display:block;width:100%;text-align:center;font-size:11px;font-weight:800;padding:4px 6px;border-radius:8px;background:rgba(255,255,255,.22);color:#FFFFFF;}
+.lm-ah .lm-first{animation:lm-first 6s ease-in-out infinite;}
+.lm-ah .lm-then{animation:lm-then 6s ease-in-out infinite;}
+.lm-ah .lm-arrow{font-size:12px;font-style:normal;color:#FFFFFF;animation:lm-bob 1.2s ease-in-out infinite;}
+@keyframes lm-first{0%,40%{background:#FFFFFF;color:#0F294A;transform:scale(1.06)}50%,100%{background:rgba(255,255,255,.22);color:#FFFFFF;transform:scale(1)}}
+@keyframes lm-then{0%,50%{background:rgba(255,255,255,.22);color:#FFFFFF;transform:scale(1)}60%,92%{background:#FFFFFF;color:#0F294A;transform:scale(1.06)}100%{background:rgba(255,255,255,.22);color:#FFFFFF;transform:scale(1)}}
+@keyframes lm-bob{0%,100%{transform:translateY(-1px)}50%{transform:translateY(2px)}}
+/* MODULE AI: morning walk and breathing */
+.lm-ai .lm-sun{position:absolute;right:8px;top:4px;font-size:22px;animation:lm-spin 14s linear infinite;}
+@keyframes lm-spin{to{transform:rotate(360deg)}}
+.lm-ai .lm-breath{position:absolute;left:12px;top:8px;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle,#FFFFFF 0%,rgba(255,255,255,.35) 70%);animation:lm-breathe 7s ease-in-out infinite;}
+@keyframes lm-breathe{0%,100%{transform:scale(.62)}43%{transform:scale(1)}}
+.lm-ai .lm-btxt{position:absolute;left:4px;bottom:5px;width:66px;height:11px;}
+.lm-ai .lm-btxt span{position:absolute;left:0;right:0;text-align:center;font-size:9px;font-weight:800;letter-spacing:.4px;color:#FFFFFF;}
+.lm-ai .lm-in{animation:lm-txt-in 7s linear infinite;}
+.lm-ai .lm-out{animation:lm-txt-out 7s linear infinite;}
+@keyframes lm-txt-in{0%,42%{opacity:1}46%,100%{opacity:0}}
+@keyframes lm-txt-out{0%,42%{opacity:0}46%,100%{opacity:1}}
+.lm-ai .lm-step{position:absolute;font-size:15px;opacity:0;animation:lm-stepin 5.6s ease-in-out infinite;}
+.lm-ai .lm-s1{left:82px;bottom:8px;}
+.lm-ai .lm-s2{left:102px;bottom:22px;animation-delay:.7s;}
+.lm-ai .lm-s3{left:122px;bottom:8px;animation-delay:1.4s;}
+.lm-ai .lm-s4{left:142px;bottom:22px;animation-delay:2.1s;}
+@keyframes lm-stepin{0%{opacity:0;transform:scale(.6)}8%{opacity:1;transform:scale(1)}70%{opacity:1}85%,100%{opacity:0}}
+/* MODULE SK: picture exchange communication */
+.lm-sk .lm-strip{position:absolute;left:8px;right:8px;bottom:8px;height:36px;border-radius:8px;background:rgba(255,255,255,.22);border:1px dashed rgba(255,255,255,.75);}
+.lm-sk .lm-card{position:absolute;bottom:12px;width:30px;height:28px;border-radius:6px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 2px 4px rgba(0,0,0,.25);opacity:0;}
+.lm-sk .lm-c1{left:16px;animation:lm-card1 6s ease-in-out infinite;}
+.lm-sk .lm-c2{left:52px;animation:lm-card2 6s ease-in-out infinite;}
+@keyframes lm-card1{0%,4%{opacity:0;transform:translateY(-30px) rotate(-12deg)}12%{opacity:1;transform:translateY(0) rotate(0)}90%{opacity:1;transform:translateY(0)}96%,100%{opacity:0;transform:translateY(0)}}
+@keyframes lm-card2{0%,22%{opacity:0;transform:translateY(-30px) rotate(10deg)}30%{opacity:1;transform:translateY(0) rotate(0)}90%{opacity:1;transform:translateY(0)}96%,100%{opacity:0;transform:translateY(0)}}
+.lm-sk .lm-bubble{position:absolute;left:92px;top:7px;padding:5px 8px;border-radius:10px;background:#FFFFFF;color:#0F294A;font-size:11px;font-weight:800;white-space:nowrap;transform-origin:0 100%;opacity:0;animation:lm-pop 6s ease-in-out infinite;}
+.lm-sk .lm-bubble::after{content:"";position:absolute;left:-5px;bottom:5px;border:5px solid transparent;border-right-color:#FFFFFF;border-left:0;}
+@keyframes lm-pop{0%,44%{opacity:0;transform:scale(.2)}54%{opacity:1;transform:scale(1.12)}60%,90%{opacity:1;transform:scale(1)}96%,100%{opacity:0;transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){
+  .lm-scene *,.lm-cover::after,.lm-cover{animation:none !important;transition:none !important;}
+  .lm-sk .lm-card,.lm-sk .lm-bubble,.lm-ai .lm-step{opacity:1 !important;}
+}
+"""
+
+MODULE_SCENES = {
+    "AG": '<div class="lm-scene lm-ag"><span class="lm-tap">&#128688;</span><span class="lm-drop lm-d1">&#128167;</span><span class="lm-drop lm-d2">&#128167;</span><span class="lm-drop lm-d3">&#128167;</span><span class="lm-soap">&#129532;</span><span class="lm-b lm-b1"></span><span class="lm-b lm-b2"></span><span class="lm-b lm-b3"></span><span class="lm-b lm-b4"></span><span class="lm-b lm-b5"></span><span class="lm-b lm-b6"></span></div>',
+    "AH": '<div class="lm-scene lm-ah"><div class="lm-clock"><i class="lm-hand lm-hr"></i><i class="lm-hand lm-min"></i></div><div class="lm-ft"><b class="lm-first">FIRST &#127890; Bag</b><i class="lm-arrow">&#9660;</i><b class="lm-then">THEN &#129528; Toy</b></div></div>',
+    "AI": '<div class="lm-scene lm-ai"><span class="lm-sun">&#9728;&#65039;</span><div class="lm-breath"></div><div class="lm-btxt"><span class="lm-in">BREATHE IN</span><span class="lm-out">BREATHE OUT</span></div><span class="lm-step lm-s1">&#128099;</span><span class="lm-step lm-s2">&#128099;</span><span class="lm-step lm-s3">&#128099;</span><span class="lm-step lm-s4">&#128099;</span></div>',
+    "SK": '<div class="lm-scene lm-sk"><div class="lm-strip"></div><span class="lm-card lm-c1">&#128587;</span><span class="lm-card lm-c2">&#127850;</span><span class="lm-bubble">Cookie, please!</span></div>',
+}
+
 MODULES_4 = [
     {
         "key": "AG",
@@ -2564,6 +2645,127 @@ if st.session_state["logged_out"]:
     st.stop()
 
 
+def _static_gis_svg(
+    access_df,
+    markers=None,
+    lines=None,
+    focus_pts=None,
+    selected_district=None,
+    label_districts=True,
+    width=800,
+    height=480,
+) -> str:
+    """Server-side SVG map. Needs no JavaScript, CDN or map tiles, so it always renders."""
+    markers = markers or []
+    lines = lines or []
+    fills = {}
+    try:
+        for _, r in access_df.iterrows():
+            fills[str(r["district"])] = str(r.get("fill_hex", "#94A3B8"))
+    except Exception:
+        pass
+
+    all_pts = []
+    for f in KELANTAN_GEOJSON["features"]:
+        for ring in f["geometry"]["coordinates"]:
+            all_pts.extend((pt[1], pt[0]) for pt in ring)  # (lat, lon)
+    view = [(a, b) for a, b in (focus_pts or []) if a == a and b == b] or all_pts
+
+    lats = [v[0] for v in view]
+    lons = [v[1] for v in view]
+    min_lat, max_lat, min_lon, max_lon = min(lats), max(lats), min(lons), max(lons)
+    dlat = max(max_lat - min_lat, 0.0)
+    dlon = max(max_lon - min_lon, 0.0)
+    if focus_pts:
+        dlat = max(dlat, 0.06)
+        dlon = max(dlon, 0.06)
+        cy, cx = (min_lat + max_lat) / 2, (min_lon + max_lon) / 2
+        min_lat, max_lat = cy - dlat / 2, cy + dlat / 2
+        min_lon, max_lon = cx - dlon / 2, cx + dlon / 2
+        pad_lat, pad_lon = dlat * 0.35, dlon * 0.35
+    else:
+        pad_lat, pad_lon = dlat * 0.04, dlon * 0.04
+    min_lat -= pad_lat
+    max_lat += pad_lat
+    min_lon -= pad_lon
+    max_lon += pad_lon
+    dlat = max_lat - min_lat
+    dlon = max_lon - min_lon
+    scale = min(width / dlon, height / dlat)
+    ox = (width - dlon * scale) / 2
+    oy = (height - dlat * scale) / 2
+
+    def px(lat, lon):
+        return ox + (lon - min_lon) * scale, oy + (max_lat - lat) * scale
+
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
+        f'width="100%" height="100%" preserveAspectRatio="xMidYMid meet" '
+        f'style="background:#E2E8F0;display:block;font-family:Arial,sans-serif;">'
+    ]
+    fs = max(9, width / 64)
+    for f in KELANTAN_GEOJSON["features"]:
+        name = f["properties"]["district"]
+        is_sel = bool(selected_district) and selected_district != "All Districts" and name == selected_district
+        fill = fills.get(name, "#94A3B8")
+        for ring in f["geometry"]["coordinates"]:
+            pts = " ".join("%.1f,%.1f" % px(pt[1], pt[0]) for pt in ring)
+            parts.append(
+                f'<polygon points="{pts}" fill="{fill}" fill-opacity="{0.65 if is_sel else 0.42}" '
+                f'stroke="{"#0F294A" if is_sel else "#FFFFFF"}" stroke-width="{3 if is_sel else 1.5}" '
+                f'stroke-linejoin="round"><title>{html.escape(name)}</title></polygon>'
+            )
+        if label_districts:
+            ring = f["geometry"]["coordinates"][0]
+            clat = sum(pt[1] for pt in ring) / len(ring)
+            clon = sum(pt[0] for pt in ring) / len(ring)
+            tx, ty = px(clat, clon)
+            parts.append(
+                f'<text x="{tx:.1f}" y="{ty:.1f}" text-anchor="middle" font-size="{fs:.1f}" '
+                f'font-weight="700" fill="#0F172A" style="paint-order:stroke;stroke:#FFFFFF;stroke-width:3px;">'
+                f'{html.escape(name)}</text>'
+            )
+    for (lat1, lon1, lat2, lon2, color) in lines:
+        x1, y1 = px(lat1, lon1)
+        x2, y2 = px(lat2, lon2)
+        parts.append(
+            f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{color}" '
+            f'stroke-width="4" stroke-dasharray="10 7" stroke-linecap="round"/>'
+        )
+    for m in markers:
+        try:
+            lat, lon = float(m["lat"]), float(m["lon"])
+        except Exception:
+            continue
+        if lat != lat or lon != lon:
+            continue
+        x, y = px(lat, lon)
+        r = m.get("r", 12)
+        title = html.escape(str(m.get("title", "")))
+        parts.append(
+            f'<g><title>{title}</title><circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" '
+            f'fill="{m.get("fill", "#0F294A")}" stroke="#FFFFFF" stroke-width="2.5"/>'
+        )
+        if m.get("text"):
+            parts.append(
+                f'<text x="{x:.1f}" y="{y + r * 0.36:.1f}" text-anchor="middle" font-size="{r * 1.1:.1f}" '
+                f'font-weight="800" fill="#FFFFFF">{html.escape(str(m["text"]))}</text>'
+            )
+        if m.get("label") and m.get("above"):
+            parts.append(
+                f'<text x="{x:.1f}" y="{y - r - 7:.1f}" text-anchor="middle" font-size="{fs:.1f}" font-weight="700" fill="#0F172A" '
+                f'style="paint-order:stroke;stroke:#FFFFFF;stroke-width:3px;">{html.escape(str(m["label"]))}</text>'
+            )
+        elif m.get("label"):
+            parts.append(
+                f'<text x="{x + r + 5:.1f}" y="{y + 4:.1f}" font-size="{fs:.1f}" font-weight="700" fill="#0F172A" '
+                f'style="paint-order:stroke;stroke:#FFFFFF;stroke-width:3px;">{html.escape(str(m["label"]))}</text>'
+            )
+        parts.append("</g>")
+    parts.append("</svg>")
+    return "".join(parts)
+
+
 def render_kelantan_choropleth_map(
     access_df: pd.DataFrame,
     centres_df: pd.DataFrame,
@@ -2575,6 +2777,18 @@ def render_kelantan_choropleth_map(
     access_json = json.dumps(access_map)
     centres_json = json.dumps(centres_df.to_dict(orient="records") if not centres_df.empty else [])
     sel_dist_json = json.dumps(selected_district)
+
+    _centre_markers = []
+    if centres_df is not None and not centres_df.empty:
+        for _, _c in centres_df.iterrows():
+            _centre_markers.append({
+                "lat": _c.get("lat"), "lon": _c.get("lon"), "r": 5, "fill": "#0F294A",
+                "title": str(_c.get("centre_name", "")),
+            })
+    static_svg = _static_gis_svg(
+        access_df, markers=_centre_markers, selected_district=selected_district,
+        label_districts=True, height=max(300, map_height - 56),
+    )
 
     html_code = f"""<!DOCTYPE html>
 <html>
@@ -2608,7 +2822,10 @@ rgba(0,0,0,0.3); }}
   </style>
 </head>
 <body>
-  <div id="map"></div>
+  <div style="position:relative;">
+    <div id="map"></div>
+    <div id="staticMap" style="position:absolute;top:0;left:0;right:0;bottom:0;z-index:1000;border-radius:10px;overflow:hidden;">{static_svg}</div>
+  </div>
   <div class="legend-bar">
     <div class="legend-items">
       <div class="lg-item"><span class="lg-swatch" style="background:#0D9488;"></span>Green: Good Accessibility</div>
@@ -2713,6 +2930,7 @@ rgba(0,0,0,0.3); }}
         '</div>'
       );
     }});
+    document.getElementById('staticMap').style.display = 'none';
   </script>
 </body>
 </html>"""
@@ -2728,6 +2946,31 @@ def render_recommendation_gis_map(
     access_map = {row["district"]: row.to_dict() for _, row in access_df.iterrows()}
     access_json = json.dumps(access_map)
     ctx_json = json.dumps(rec_ctx)
+
+    _rank_cols = {1: "#0D9488", 2: "#0284C7", 3: "#0F294A"}
+    _focus = rec_ctx.get("focused_rank")
+    _top3 = rec_ctx.get("top3") or []
+    _home = (float(rec_ctx.get("home_lat")), float(rec_ctx.get("home_lon")))
+    _markers = [{
+        "lat": _home[0], "lon": _home[1], "r": 13, "fill": "#0F294A", "text": "H",
+        "label": "Child's Home", "above": True, "title": "Child's Home",
+    }]
+    _lines = []
+    _pts = [_home]
+    for _c in _top3:
+        _col = _rank_cols.get(_c.get("rank"), "#0D9488")
+        _pts.append((float(_c["lat"]), float(_c["lon"])))
+        _markers.append({
+            "lat": _c["lat"], "lon": _c["lon"], "r": 13, "fill": _col, "text": str(_c.get("rank", "")),
+            "label": str(_c.get("centre_name", ""))[:34],
+            "title": f'{_c.get("centre_name", "")} - {_c.get("distance_km", "")} km',
+        })
+        if _focus and _c.get("rank") == _focus:
+            _lines.append((_home[0], _home[1], float(_c["lat"]), float(_c["lon"]), _col))
+    static_svg = _static_gis_svg(
+        access_df, markers=_markers, lines=_lines, focus_pts=_pts,
+        label_districts=False, height=max(300, map_height - 54),
+    )
 
     html_code = f"""<!DOCTYPE html>
 <html>
@@ -2789,7 +3032,10 @@ def render_recommendation_gis_map(
   </style>
 </head>
 <body>
-  <div id="recMap"></div>
+  <div style="position:relative;">
+    <div id="recMap"></div>
+    <div id="staticMap" style="position:absolute;top:0;left:0;right:0;bottom:0;z-index:1000;border-radius:10px;overflow:hidden;">{static_svg}</div>
+  </div>
   <div class="legend-strip">
     <div style="display:flex; gap:14px; flex-wrap:wrap; color:#000000;">
       <span><strong>🏠 = Child's Home</strong></span>
@@ -2947,6 +3193,7 @@ def render_recommendation_gis_map(
       map.fitBounds(groupBounds, {{ padding: [48, 48], maxZoom: 13 }});
       setTimeout(() => {{ homeMarker.openPopup(); }}, 450);
     }}
+    document.getElementById('staticMap').style.display = 'none';
   </script>
 </body>
 </html>"""
@@ -4808,6 +5055,8 @@ elif active_page == "Learning Modules":
 
     open_key = st.session_state["open_flipbook_key"]
 
+    st.markdown("<style>" + MODULE_ANIM_CSS + "</style>", unsafe_allow_html=True)
+
     if open_key is None:
         cols = st.columns(2, gap="large")
         for idx, mod in enumerate(MODULES_4):
@@ -4815,7 +5064,7 @@ elif active_page == "Learning Modules":
                 with st.container(border=True):
                     st.markdown(
                         f"""
-                        <div style="background:linear-gradient(135deg, {mod['color']} 0%, {mod['accent']} 100%);color:#FFFFFF;border-radius:10px;padding:22px 20px;margin-bottom:12px;">
+                        <div class="lm-cover" style="background:linear-gradient(135deg, {mod['color']} 0%, {mod['accent']} 100%);color:#FFFFFF;border-radius:10px;padding:22px 20px 16px 20px;margin-bottom:12px;">
                             <div style="font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#FFFFFF;">
                                 {html.escape(mod['code'])} - {html.escape(mod['domain'])}
                             </div>
@@ -4825,8 +5074,11 @@ elif active_page == "Learning Modules":
                             <div style="font-size:12.5px;color:#FFFFFF;line-height:1.45;">
                                 {html.escape(mod['cover_desc'])}
                             </div>
-                            <div style="margin-top:14px;font-size:11.5px;font-weight:700;background:rgba(255,255,255,0.2);color:#FFFFFF;display:inline-block;padding:4px 10px;border-radius:999px;">
-                                5 Interactive Pages: Cover + 4 Step Guides
+                            <div class="lm-foot">
+                                <div style="font-size:11.5px;font-weight:700;background:rgba(255,255,255,0.2);color:#FFFFFF;display:inline-block;padding:4px 10px;border-radius:999px;">
+                                    5 Interactive Pages: Cover + 4 Step Guides
+                                </div>
+                                {MODULE_SCENES.get(mod['key'], '')}
                             </div>
                         </div>
                         """,
@@ -4889,10 +5141,13 @@ elif active_page == "Learning Modules":
       background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px;
       padding: 14px 16px; font-size: 13.5px; color: #000000; line-height: 1.7;
     }}
+    .page-scene {{ float: right; margin: 0 0 10px 16px; background: linear-gradient(135deg, {mod['color']} 0%, {mod['accent']} 100%) !important; }}
+    {MODULE_ANIM_CSS}
   </style>
 </head>
 <body>
   <div class="book-page">
+    {MODULE_SCENES.get(mod['key'], '').replace('class="lm-scene ', 'class="page-scene lm-scene ')}
     <div class="badge">{html.escape(page_sub)} - Page {cur_p + 1} of {total_p}</div>
     <div class="p-title">{html.escape(page_title)}</div>
     <div class="p-summary">{html.escape(page_body)}</div>
