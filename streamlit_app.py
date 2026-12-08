@@ -2799,6 +2799,155 @@ def _static_gis_svg(
     return "".join(parts)
 
 
+KID_CSS = """
+.kid-wrap{display:flex;align-items:center;gap:12px;}
+.kid-box{width:78px;height:98px;flex:0 0 78px;}
+.kid{position:relative;width:96px;height:122px;transform:scale(.8);transform-origin:0 0;animation:kid-bob 2.4s ease-in-out infinite;}
+.kid *{box-sizing:border-box;}
+.kid-hair{position:absolute;left:19px;top:1px;width:58px;height:28px;border-radius:29px 29px 10px 10px;background:#3B2A20;z-index:3;}
+.kid-head{position:absolute;left:22px;top:8px;width:52px;height:54px;border-radius:50%;background:#FBD5B5;z-index:2;}
+.kid-eye{position:absolute;top:27px;width:6px;height:8px;border-radius:50%;background:#1F2937;animation:kid-blink 4s infinite;}
+.kid-eye.l{left:14px;}
+.kid-eye.r{left:32px;}
+.kid-cheek{position:absolute;top:36px;width:10px;height:6px;border-radius:50%;background:#F9A8A8;opacity:.7;}
+.kid-cheek.l{left:5px;}
+.kid-cheek.r{left:37px;}
+.kid-mouth{position:absolute;left:18px;top:38px;width:16px;height:9px;border-bottom:3px solid #B45309;border-radius:0 0 16px 16px;}
+.kid-body{position:absolute;left:24px;top:62px;width:48px;height:46px;border-radius:14px 14px 8px 8px;background:#0D9488;z-index:1;text-align:center;font-size:20px;line-height:46px;}
+.kid-leg{position:absolute;top:106px;width:15px;height:14px;border-radius:4px 4px 7px 7px;background:#1E3A8A;}
+.kid-leg.l{left:29px;}
+.kid-leg.r{left:52px;}
+.kid-arm{position:absolute;top:66px;width:12px;height:38px;border-radius:6px;background:linear-gradient(#0D9488 0 55%,#FBD5B5 55% 100%);transform-origin:50% 7px;z-index:4;}
+.kid-arm.l{left:12px;transform:rotate(8deg);}
+.kid-arm.r{left:72px;transform:rotate(-140deg);animation:kid-wave .7s ease-in-out infinite;}
+@keyframes kid-wave{0%,100%{transform:rotate(-132deg)}50%{transform:rotate(-170deg)}}
+@keyframes kid-bob{0%,100%{transform:scale(.8) translateY(0)}50%{transform:scale(.8) translateY(-4px)}}
+@keyframes kid-blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.kid-bubble{position:relative;background:#FFFFFF;border:2px solid #0D9488;border-radius:16px;padding:8px 14px;color:#0F294A;font-weight:800;line-height:1.25;box-shadow:0 4px 10px rgba(15,41,74,.12);animation:kid-pop .6s cubic-bezier(.22,1.4,.36,1) both;}
+.kid-bubble::before{content:"";position:absolute;left:-10px;top:50%;margin-top:-8px;border:8px solid transparent;border-right-color:#0D9488;border-left:0;}
+.kid-bubble::after{content:"";position:absolute;left:-6px;top:50%;margin-top:-6px;border:6px solid transparent;border-right-color:#FFFFFF;border-left:0;}
+.kid-hi{display:block;font-size:22px;animation:kid-hipulse 1.6s ease-in-out infinite;transform-origin:0 50%;}
+.kid-sub{display:block;font-size:12px;font-weight:700;color:#334155;}
+@keyframes kid-pop{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:scale(1)}}
+@keyframes kid-hipulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.kid-wrap:hover .kid{animation:kid-jump .45s ease-in-out infinite;}
+@keyframes kid-jump{0%,100%{transform:scale(.8) translateY(0)}50%{transform:scale(.8) translateY(-12px)}}
+@media (prefers-reduced-motion: reduce){.kid,.kid *,.kid-bubble,.kid-hi{animation:none !important;}}
+"""
+
+
+def kid_greeting_html(hi_text: str, sub_text: str) -> str:
+    """Cartoon kid (pure CSS) waving beside a speech bubble. Single line so Markdown keeps it as HTML."""
+    return (
+        '<div class="kid-wrap"><div class="kid-box"><div class="kid">'
+        '<i class="kid-hair"></i><div class="kid-head"><i class="kid-eye l"></i><i class="kid-eye r"></i>'
+        '<i class="kid-cheek l"></i><i class="kid-cheek r"></i><i class="kid-mouth"></i></div>'
+        '<div class="kid-body">&#129513;</div><i class="kid-leg l"></i><i class="kid-leg r"></i>'
+        '<i class="kid-arm l"></i><i class="kid-arm r"></i></div></div>'
+        f'<div class="kid-bubble"><span class="kid-hi">{html.escape(hi_text)}</span>'
+        f'<span class="kid-sub">{html.escape(sub_text)}</span></div></div>'
+    )
+
+
+def build_flipbook_html(mod: dict, cur_p: int, total_p: int) -> str:
+    if cur_p == 0:
+        page_title = f"Cover Page - {mod['title']}"
+        page_sub = mod["domain"]
+        page_body = mod["cover_desc"]
+        page_bullets = "- Click 'Next Page' below to turn to Step 1.\n- Designed for daily home practice alongside therapist guidance."
+    else:
+        heading, summary, steps = mod["pages"][cur_p - 1]
+        page_title = heading
+        page_sub = f"{mod['code']} - {mod['title']}"
+        page_body = summary
+        page_bullets = steps
+
+    bullets_html = "<br>".join(html.escape(line) for line in page_bullets.split("\n"))
+    flipbook_visual = f"""<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    body {{ margin:0; padding:4px; font-family: 'Inter', 'Segoe UI', Arial, sans-serif; background:transparent; }}
+    @keyframes pageTurnIn {{
+      0% {{ opacity: 0; transform: perspective(1000px) rotateY(-14deg) translateX(16px); }}
+      100% {{ opacity: 1; transform: perspective(1000px) rotateY(0deg) translateX(0); }}
+    }}
+    .book-page {{
+      animation: pageTurnIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-left: 8px solid {mod['color']};
+      border-radius: 12px;
+      padding: 24px 26px;
+    }}
+    .badge {{
+      display: inline-block; background: {mod['soft_bg']}; color: #000000;
+      font-size: 11.5px; font-weight: 800; padding: 4px 12px; border-radius: 999px;
+      margin-bottom: 10px;
+    }}
+    .p-title {{ font-size: 21px; font-weight: 800; color: #000000; margin: 0 0 8px 0; }}
+    .p-summary {{ font-size: 14.5px; color: #000000; line-height: 1.55; margin-bottom: 14px; }}
+    .p-box {{
+      background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px;
+      padding: 14px 16px; font-size: 13.5px; color: #000000; line-height: 1.7;
+    }}
+    .page-scene {{ float: right; margin: 0 0 10px 16px; background: linear-gradient(135deg, {mod['color']} 0%, {mod['accent']} 100%) !important; }}
+    {MODULE_ANIM_CSS}
+  </style>
+</head>
+<body>
+  <div class="book-page">
+    {MODULE_SCENES.get(mod['key'], '').replace('class="lm-scene ', 'class="page-scene lm-scene ')}
+    <div class="badge">{html.escape(page_sub)} - Page {cur_p + 1} of {total_p}</div>
+    <div class="p-title">{html.escape(page_title)}</div>
+    <div class="p-summary">{html.escape(page_body)}</div>
+    <div class="p-box">{bullets_html}</div>
+  </div>
+</body>
+</html>"""
+    return flipbook_visual
+
+
+def _fb_set_page(p_key: str, value: int) -> None:
+    st.session_state[p_key] = value
+
+
+@st.dialog("Let's Learn Together", width="large")
+def show_module_dialog(mod_key: str):
+    """Pop-up: the kid says hi, then the module flipbook (same animation as the cover) is shown."""
+    mod = next(m for m in MODULES_4 if m["key"] == mod_key)
+    p_key = f"fb_page_{mod['key']}"
+    if p_key not in st.session_state:
+        st.session_state[p_key] = 0
+    cur_p = int(st.session_state[p_key])
+    total_p = len(mod["pages"]) + 1
+
+    st.markdown(
+        "<style>" + MODULE_ANIM_CSS + KID_CSS + "</style>"
+        + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">'
+        + kid_greeting_html("Hi! \U0001F44B", f"Let's learn together: {mod['title']}")
+        + "</div>",
+        unsafe_allow_html=True,
+    )
+
+    components.html(build_flipbook_html(mod, cur_p, total_p), height=295, scrolling=False)
+
+    nav_l, nav_m, nav_r = st.columns([1, 1.5, 1])
+    nav_l.button(
+        "Previous Page", key=f"dlg_prev_{mod['key']}", disabled=(cur_p == 0), type="secondary",
+        use_container_width=True, on_click=_fb_set_page, args=(p_key, cur_p - 1),
+    )
+    nav_m.markdown(
+        f"<div style='text-align:center;padding-top:8px;font-weight:700;color:#000000;'>Page {cur_p + 1} of {total_p}</div>",
+        unsafe_allow_html=True,
+    )
+    nav_r.button(
+        "Next Page", key=f"dlg_next_{mod['key']}", disabled=(cur_p == total_p - 1), type="primary",
+        use_container_width=True, on_click=_fb_set_page, args=(p_key, cur_p + 1),
+    )
+
+
 def render_kelantan_choropleth_map(
     access_df: pd.DataFrame,
     centres_df: pd.DataFrame,
@@ -5079,8 +5228,9 @@ elif active_page == "Learning Modules":
         <div class="gov-header-banner">
             <div>
                 <div style="font-size:21px;font-weight:800;color:#000000;">Parents Learning Interactive Flipbooks</div>
-                <div style="font-size:13px;color:#334155;">Click any module cover to open its interactive page-turning flipbook guide for home routine support.</div>
+                <div style="font-size:13px;color:#334155;">Click any module to open its interactive page-turning flipbook guide in a pop-up.</div>
             </div>
+            """ + kid_greeting_html("Hi! \U0001F44B", "Pick a module and let's learn together!") + """
         </div>
         """,
         unsafe_allow_html=True,
@@ -5088,7 +5238,7 @@ elif active_page == "Learning Modules":
 
     open_key = st.session_state["open_flipbook_key"]
 
-    st.markdown("<style>" + MODULE_ANIM_CSS + "</style>", unsafe_allow_html=True)
+    st.markdown("<style>" + MODULE_ANIM_CSS + KID_CSS + "</style>", unsafe_allow_html=True)
 
     if open_key is None:
         cols = st.columns(2, gap="large")
@@ -5118,9 +5268,8 @@ elif active_page == "Learning Modules":
                         unsafe_allow_html=True,
                     )
                     if st.button(f"Open {mod['title']}", key=f"open_mod_{mod['key']}", type="primary", use_container_width=True):
-                        st.session_state["open_flipbook_key"] = mod["key"]
                         st.session_state[f"fb_page_{mod['key']}"] = 0
-                        st.rerun()
+                        show_module_dialog(mod["key"])
     else:
         mod = next(m for m in MODULES_4 if m["key"] == open_key)
         p_key = f"fb_page_{mod['key']}"
@@ -5132,62 +5281,7 @@ elif active_page == "Learning Modules":
             st.rerun()
 
         with st.container(border=True):
-            if cur_p == 0:
-                page_title = f"Cover Page - {mod['title']}"
-                page_sub = mod["domain"]
-                page_body = mod["cover_desc"]
-                page_bullets = "- Click 'Next Page' below to turn to Step 1.\n- Designed for daily home practice alongside therapist guidance."
-            else:
-                heading, summary, steps = mod["pages"][cur_p - 1]
-                page_title = heading
-                page_sub = f"{mod['code']} - {mod['title']}"
-                page_body = summary
-                page_bullets = steps
-
-            bullets_html = "<br>".join(html.escape(line) for line in page_bullets.split("\n"))
-            flipbook_visual = f"""<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="UTF-8" />
-  <style>
-    body {{ margin:0; padding:4px; font-family: 'Inter', 'Segoe UI', Arial, sans-serif; background:transparent; }}
-    @keyframes pageTurnIn {{
-      0% {{ opacity: 0; transform: perspective(1000px) rotateY(-14deg) translateX(16px); }}
-      100% {{ opacity: 1; transform: perspective(1000px) rotateY(0deg) translateX(0); }}
-    }}
-    .book-page {{
-      animation: pageTurnIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      background: #FFFFFF;
-      border: 1px solid #CBD5E1;
-      border-left: 8px solid {mod['color']};
-      border-radius: 12px;
-      padding: 24px 26px;
-    }}
-    .badge {{
-      display: inline-block; background: {mod['soft_bg']}; color: #000000;
-      font-size: 11.5px; font-weight: 800; padding: 4px 12px; border-radius: 999px;
-      margin-bottom: 10px;
-    }}
-    .p-title {{ font-size: 21px; font-weight: 800; color: #000000; margin: 0 0 8px 0; }}
-    .p-summary {{ font-size: 14.5px; color: #000000; line-height: 1.55; margin-bottom: 14px; }}
-    .p-box {{
-      background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px;
-      padding: 14px 16px; font-size: 13.5px; color: #000000; line-height: 1.7;
-    }}
-    .page-scene {{ float: right; margin: 0 0 10px 16px; background: linear-gradient(135deg, {mod['color']} 0%, {mod['accent']} 100%) !important; }}
-    {MODULE_ANIM_CSS}
-  </style>
-</head>
-<body>
-  <div class="book-page">
-    {MODULE_SCENES.get(mod['key'], '').replace('class="lm-scene ', 'class="page-scene lm-scene ')}
-    <div class="badge">{html.escape(page_sub)} - Page {cur_p + 1} of {total_p}</div>
-    <div class="p-title">{html.escape(page_title)}</div>
-    <div class="p-summary">{html.escape(page_body)}</div>
-    <div class="p-box">{bullets_html}</div>
-  </div>
-</body>
-</html>"""
+            flipbook_visual = build_flipbook_html(mod, cur_p, total_p)
             components.html(flipbook_visual, height=295, scrolling=False)
 
             nav_l, nav_m, nav_r = st.columns([1, 1.5, 1])
