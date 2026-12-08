@@ -665,8 +665,8 @@ def is_valid_malaysian_phone(phone_str: str) -> bool:
   digits = re.sub(r"[^0-9]", "", phone_str.strip())
   if digits.startswith("60"):
       digits = "0" + digits[2:]
-                                                                0
-  return bool(re.match(r"^01[0-9]{8,9}", 𝑑𝑖𝑔𝑖𝑡𝑠)𝑜𝑟𝑟𝑒. 𝑚𝑎𝑡𝑐ℎ(𝑟" [2 − 9][0 − 9]7, 8", digits))
+    return bool(re.match(r"^01[0-9]{8,9}$", digits) or re.match(r"^[2-9][0-9]{7,8}$", digits))
+
 def normalize_district_name(raw_dist: str) -> str:
   cleaned = " ".join(str(raw_dist or "").strip().split()).title()
   aliases = {
