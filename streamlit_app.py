@@ -1,4 +1,3 @@
-
 import hashlib
 import html
 import json
@@ -2477,8 +2476,7 @@ with st.sidebar:
             <div style="font-size:15px;font-weight:800;line-height:1.25;color:#FFFFFF;">Kelantan Autism GIS Portal</div>
             <div style="font-size:11.5px;color:#99F6E4;font-weight:600;margin-top:2px;">Healthcare Service Management</div>
             <div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.14);font-size:11.5px;color:#FFFFFF;">
-                Active Role: <strong>{html.escape(st.session_state['user_role'])}</strong>
-                {parent_badge_html}
+                Active Role: <strong>{html.escape(st.session_state['user_role'])}</strong>{parent_badge_html}
             </div>
         </div>
         """,
