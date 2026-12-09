@@ -3118,267 +3118,258 @@ rgba(0,0,0,0.3); }}
     components.html(html_code, height=map_height, scrolling=False)
 
 
+KELANTAN_BOUNDS = (4.5, 6.4, 101.4, 102.7)  # lat_min, lat_max, lon_min, lon_max
+_OSM_HEADERS = {"User-Agent": "kelantan-autism-gis/1.0 (community healthcare mapping project)"}
+
+
+@st.cache_data(ttl=86400, show_spinner=False)
+def _geocode_nominatim(address: str, district: str):
+    """OpenStreetMap geocoder. Returns (lat, lon, matched_name) or None when nothing matches.
+    Network problems raise, so a temporary failure is not cached."""
+    import requests
+
+    tries = [
+        f"{address}, {district}, Kelantan, Malaysia",
+        f"{address}, Kelantan, Malaysia",
+        f"{district}, Kelantan, Malaysia",
+    ]
+    for q in tries:
+        resp = requests.get(
+            "https://nominatim.openstreetmap.org/search",
+            params={
+                "q": q, "format": "jsonv2", "limit": 1, "countrycodes": "my",
+                "viewbox": "101.4,6.4,102.7,4.5", "bounded": 1,
+            },
+            headers=_OSM_HEADERS,
+            timeout=6,
+        )
+        resp.raise_for_status()
+        data = resp.json()
+        if data:
+            lat, lon = float(data[0]["lat"]), float(data[0]["lon"])
+            if KELANTAN_BOUNDS[0] <= lat <= KELANTAN_BOUNDS[1] and KELANTAN_BOUNDS[2] <= lon <= KELANTAN_BOUNDS[3]:
+                return lat, lon, str(data[0].get("display_name", ""))[:140], q == tries[2]
+    return None
+
+
+def locate_home(district: str, address_text: str) -> dict:
+    """Best available home location: OpenStreetMap address match, else the older area estimate."""
+    try:
+        hit = _geocode_nominatim(address_text.strip(), district)
+    except Exception:
+        hit = None
+    if hit and not hit[3]:
+        return {"lat": round(hit[0], 6), "lon": round(hit[1], 6), "source": "address", "label": hit[2]}
+    if hit and hit[3]:
+        return {"lat": round(hit[0], 6), "lon": round(hit[1], 6), "source": "district", "label": hit[2]}
+    lat, lon = estimate_home_coordinates(district, address_text)
+    return {"lat": lat, "lon": lon, "source": "estimate", "label": ""}
+
+
+LOCATION_SOURCE_TEXT = {
+    "address": ("#047857", "Home pin placed from your street address (OpenStreetMap)."),
+    "district": ("#B45309", "Pin placed at the centre of your area. Please use 'Adjust my home pin' below for a precise location."),
+    "estimate": ("#B45309", "Pin is an estimate for your district. Please use 'Adjust my home pin' below for a precise location."),
+    "manual": ("#047857", "Home pin set by you."),
+}
+
+
+def _osrm_fetch(lat1: float, lon1: float, lat2: float, lon2: float):
+    import requests
+
+    try:
+        r = requests.get(
+            f"https://router.project-osrm.org/route/v1/driving/{lon1:.6f},{lat1:.6f};{lon2:.6f},{lat2:.6f}",
+            params={"overview": "full", "geometries": "geojson"},
+            headers=_OSM_HEADERS,
+            timeout=5,
+        )
+        r.raise_for_status()
+        rt = r.json()["routes"][0]
+        return {
+            "km": round(rt["distance"] / 1000.0, 1),
+            "min": max(1, int(round(rt["duration"] / 60.0))),
+            "coords": rt["geometry"]["coordinates"],
+        }
+    except Exception:
+        return None
+
+
+def get_road_routes(home: tuple, centres: list) -> dict:
+    """Real driving route (distance, time, line) from home to each centre; {rank: dict or None}."""
+    import time as _time
+    from concurrent.futures import ThreadPoolExecutor
+
+    cache = st.session_state.setdefault("osrm_cache", {})
+    now = _time.time()
+    out, todo = {}, []
+    for c in centres:
+        key = f"{home[0]:.5f},{home[1]:.5f}>{c['lat']:.5f},{c['lon']:.5f}"
+        hit = cache.get(key)
+        if hit and (hit["data"] is not None or now - hit["t"] < 120):
+            out[c["rank"]] = hit["data"]
+        else:
+            todo.append((c["rank"], key, c))
+    if todo:
+        with ThreadPoolExecutor(max_workers=3) as ex:
+            results = list(ex.map(lambda t: _osrm_fetch(home[0], home[1], t[2]["lat"], t[2]["lon"]), todo))
+        for (rank, key, _c), data in zip(todo, results):
+            cache[key] = {"data": data, "t": now}
+            out[rank] = data
+    return out
+
+
+def _short_name(name: str, n: int) -> str:
+    name = str(name)
+    return name if len(name) <= n else name[: n - 1].rstrip() + "\u2026"
+
+
+def _fit_zoom(lats: list, lons: list, width_px: int = 720, height_px: int = 520) -> float:
+    dlat = max(max(lats) - min(lats), 0.004)
+    dlon = max(max(lons) - min(lons), 0.004)
+    mid = math.radians((max(lats) + min(lats)) / 2)
+    z_lon = math.log2(360.0 * width_px / (256.0 * dlon * 1.7))
+    z_lat = math.log2(360.0 * height_px * math.cos(mid) / (256.0 * dlat * 1.7))
+    return float(max(8.5, min(16.5, min(z_lon, z_lat))))
+
+
 def render_recommendation_gis_map(
     access_df: pd.DataFrame,
     rec_ctx: dict,
     map_height: int = 500,
+    routes: dict | None = None,
 ):
-    geojson_str = json.dumps(KELANTAN_GEOJSON)
-    access_map = {row["district"]: row.to_dict() for _, row in access_df.iterrows()}
-    access_json = json.dumps(access_map)
-    ctx_json = json.dumps(rec_ctx)
+    """Native, interactive map (Plotly + real map tiles). Needs no custom JavaScript or iframe."""
+    import plotly.graph_objects as go
 
-    _rank_cols = {1: "#0D9488", 2: "#0284C7", 3: "#0F294A"}
-    _focus = rec_ctx.get("focused_rank")
-    _top3 = rec_ctx.get("top3") or []
-    _home = (float(rec_ctx.get("home_lat")), float(rec_ctx.get("home_lon")))
-    _markers = [{
-        "lat": _home[0], "lon": _home[1], "r": 13, "fill": "#0F294A", "text": "H",
-        "label": "Child's Home", "above": True, "title": "Child's Home",
-    }]
-    _lines = []
-    _pts = [_home]
-    for _c in _top3:
-        _col = _rank_cols.get(_c.get("rank"), "#0D9488")
-        _pts.append((float(_c["lat"]), float(_c["lon"])))
-        _markers.append({
-            "lat": _c["lat"], "lon": _c["lon"], "r": 13, "fill": _col, "text": str(_c.get("rank", "")),
-            "label": str(_c.get("centre_name", ""))[:34],
-            "title": f'{_c.get("centre_name", "")} - {_c.get("distance_km", "")} km',
-        })
-        if _focus and _c.get("rank") == _focus:
-            _lines.append((_home[0], _home[1], float(_c["lat"]), float(_c["lon"]), _col))
-    static_svg = _static_gis_svg(
-        access_df, markers=_markers, lines=_lines, focus_pts=_pts,
-        label_districts=False, height=max(300, map_height - 54),
+    routes = routes or {}
+    home = (float(rec_ctx["home_lat"]), float(rec_ctx["home_lon"]))
+    top3 = rec_ctx.get("top3") or []
+    focus = int(rec_ctx.get("focused_rank") or 0)
+    colors = {1: "#0D9488", 2: "#0284C7", 3: "#0F294A"}
+
+    style_choice = st.radio(
+        "Map style", ["Street map", "Simple", "Satellite"], horizontal=True,
+        key="rec_map_style", label_visibility="collapsed",
+    )
+    base_style = {"Street map": "open-street-map", "Simple": "carto-voyager", "Satellite": "white-bg"}[style_choice]
+    layers = []
+    if style_choice == "Satellite":
+        layers = [{
+            "below": "traces", "sourcetype": "raster", "sourceattribution": "Imagery: Esri, Maxar, Earthstar Geographics",
+            "source": ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
+        }]
+    label_col = "#FFFFFF" if style_choice == "Satellite" else "#0F172A"
+
+    fig = go.Figure()
+
+    # Routes first so pins sit on top
+    for c in top3:
+        rt = routes.get(c["rank"])
+        is_focus = focus == c["rank"]
+        if rt and rt.get("coords"):
+            lons = [p[0] for p in rt["coords"]]
+            lats = [p[1] for p in rt["coords"]]
+        else:
+            lats, lons = [home[0], c["lat"]], [home[1], c["lon"]]
+        dimmed = focus > 0 and not is_focus
+        fig.add_trace(go.Scattermap(
+            lat=lats, lon=lons, mode="lines",
+            line=dict(width=7 if is_focus else 4, color=colors.get(c["rank"], "#0D9488")),
+            opacity=0.35 if dimmed else 0.9,
+            hoverinfo="skip", showlegend=False, name=f"Route to #{c['rank']}",
+        ))
+
+    # Centre pins with number inside + hover details
+    for c in top3:
+        rt = routes.get(c["rank"])
+        trip = f"{rt['km']} km by road, about {rt['min']} min drive" if rt else f"about {c['distance_km']} km straight-line"
+        hover = (
+            f"<b>#{c['rank']} {html.escape(c['centre_name'])}</b><br>{trip}<br>"
+            f"Suitability: {c['suitability_pct']}%<br>Services: {html.escape(c['services'])}<br>"
+            f"Hours: {html.escape(c['hours'])}<br>Tel: {html.escape(c['contact'])}"
+        )
+        is_focus = focus == c["rank"]
+        fig.add_trace(go.Scattermap(
+            lat=[c["lat"]], lon=[c["lon"]], mode="markers+text",
+            marker=dict(size=36 if is_focus else 30, color=colors.get(c["rank"], "#0D9488")),
+            text=[str(c["rank"])], textfont=dict(size=16, color="#FFFFFF"), textposition="middle center",
+            hovertext=[hover], hoverinfo="text", name=f"#{c['rank']} {_short_name(c['centre_name'], 24)}",
+        ))
+        fig.add_trace(go.Scattermap(
+            lat=[c["lat"]], lon=[c["lon"]], mode="text",
+            text=[_short_name(c["centre_name"], 30)], textfont=dict(size=12, color=label_col),
+            textposition="bottom center", hoverinfo="skip", showlegend=False,
+        ))
+
+    # Home pin
+    fig.add_trace(go.Scattermap(
+        lat=[home[0]], lon=[home[1]], mode="markers+text",
+        marker=dict(size=34, color="#F59E0B"),
+        text=["H"], textfont=dict(size=16, color="#FFFFFF"), textposition="middle center",
+        hovertext=[f"<b>{html.escape(str(rec_ctx.get('child_name', 'Child')))}'s home</b>"], hoverinfo="text",
+        name="My home",
+    ))
+    fig.add_trace(go.Scattermap(
+        lat=[home[0]], lon=[home[1]], mode="text", text=["My home"],
+        textfont=dict(size=12, color=label_col), textposition="top center", hoverinfo="skip", showlegend=False,
+    ))
+
+    # Camera
+    if focus == -1:
+        pts_lat, pts_lon = [home[0] + 0.004, home[0] - 0.004], [home[1] + 0.005, home[1] - 0.005]
+    else:
+        sel = [c for c in top3 if c["rank"] == focus] if focus > 0 else top3
+        pts_lat = [home[0]] + [c["lat"] for c in sel]
+        pts_lon = [home[1]] + [c["lon"] for c in sel]
+    center = {"lat": (max(pts_lat) + min(pts_lat)) / 2, "lon": (max(pts_lon) + min(pts_lon)) / 2}
+
+    fig.update_layout(
+        map=dict(style=base_style, center=center, zoom=_fit_zoom(pts_lat, pts_lon, height_px=map_height - 20), layers=layers),
+        margin=dict(l=0, r=0, t=0, b=0),
+        height=map_height,
+        uirevision=f"{focus}-{style_choice}-{home[0]:.5f}",
+        legend=dict(
+            orientation="h", yanchor="bottom", y=0.01, xanchor="left", x=0.01,
+            bgcolor="rgba(255,255,255,0.92)", font=dict(size=12, color="#0F172A"),
+        ),
+        hoverlabel=dict(bgcolor="#FFFFFF", font=dict(size=13, color="#0F172A")),
+        paper_bgcolor="#FFFFFF",
+    )
+    st.plotly_chart(
+        fig, width="stretch", key="rec_map_chart",
+        config={"scrollZoom": True, "displaylogo": False, "responsive": True,
+                "modeBarButtonsToRemove": ["select2d", "lasso2d"]},
     )
 
-    html_code = f"""<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="UTF-8" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-  <style>
-    html, body {{
-      margin: 0; padding: 0; font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
-      background: #FFFFFF; color: #000000;
-    }}
-    #recMap {{
-      width: 100%; height: {map_height - 54}px; border-radius: 10px;
-      border: 1px solid #CBD5E1; background: #E2E8F0;
-    }}
-    @keyframes dashFlow {{
-      to {{ stroke-dashoffset: -36; }}
-    }}
-    .house-pin {{
-      width: 34px; height: 34px; border-radius: 999px;
-      background: #FFFFFF; border: 3px solid #0F294A;
-      font-size: 18px; line-height: 1;
-      display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
-    }}
-    .hospital-pin {{
-      width: 38px; height: 38px; border-radius: 999px;
-      background: #FFFFFF; border: 3px solid #DC2626;
-      font-size: 20px; line-height: 1;
-      display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.32);
-    }}
-    .num-pin {{
-      width: 34px; height: 34px; border-radius: 999px;
-      border: 3px solid #FFFFFF; color: #FFFFFF;
-      font-size: 15px; font-weight: 800;
-      display: flex; align-items: center; justify-content: center;
-    }}
-    .num-pin.active-focus {{
-      transform: scale(1.22);
-      border: 3.5px solid #FACC15;
-    }}
-    .mid-dist-pill {{
-      background: #FFFFFF; border: 2px solid #0F294A;
-      color: #000000; border-radius: 999px;
-      padding: 2px 8px; font-size: 11px; font-weight: 800;
-      white-space: nowrap; text-align: center;
-      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.2);
-    }}
-    .animated-route {{
-      animation: dashFlow 1.2s linear infinite;
-    }}
-    .legend-strip {{
-      display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 10px; padding: 9px 4px 2px 4px;
-      font-size: 12px; font-weight: 600; color: #000000;
-    }}
-  </style>
-</head>
-<body>
-  <div style="position:relative;">
-    <div id="recMap"></div>
-    <div id="staticMap" style="position:absolute;top:0;left:0;right:0;bottom:0;z-index:1000;border-radius:10px;overflow:hidden;">{static_svg}</div>
-  </div>
-  <div class="legend-strip">
-    <div style="display:flex; gap:14px; flex-wrap:wrap; color:#000000;">
-      <span><strong>🏠 = Child's Home</strong></span>
-      <span><strong>🏥 = Selected Centre</strong></span>
-      <span><span style="display:inline-block;width:12px;height:12px;border-radius:999px;background:#0D9488;vertical-align:middle;"></span> <strong>#1 Best Match</strong></span>
-      <span><span style="display:inline-block;width:12px;height:12px;border-radius:999px;background:#0284C7;vertical-align:middle;"></span> <strong>#2 Second Match</strong></span>
-      <span><span style="display:inline-block;width:12px;height:12px;border-radius:999px;background:#0F294A;vertical-align:middle;"></span> <strong>#3 Third Match</strong></span>
-    </div>
-    <div style="color:#000000;">Kelantan GIS Spatial Matcher</div>
-  </div>
-  <script>
-    window.onerror = function(msg, src, line) {{
-      var d = document.createElement('div');
-      d.style.cssText = 'position:fixed;top:6px;left:6px;right:6px;z-index:99999;background:#FEE2E2;color:#7F1D1D;padding:8px;border-radius:6px;font:12px Arial;';
-      d.textContent = 'Map error: ' + msg + ' (line ' + line + ')';
-      document.body.appendChild(d);
-    }};
-    const kelantanGeo = {geojson_str};
-    const accessData = {access_json};
-    const ctx = {ctx_json};
-
-    const kelantanBounds = L.latLngBounds([4.50, 101.40], [6.32, 102.62]);
-    const map = L.map('recMap', {{
-      maxBounds: kelantanBounds,
-      maxBoundsViscosity: 0.9,
-      minZoom: 8,
-      maxZoom: 16
-    }});
-    map.setView([5.85, 102.1], 9);
-
-    L.tileLayer('https://{{s}}.basemaps.cartocdn.com/light_all/{{z}}/{{x}}/{{y}}{{r}}.png', {{
-      subdomains: 'abcd',
-      attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
-    }}).addTo(map);
-
-    L.geoJSON(kelantanGeo, {{
-      style: function(feature) {{
-        const dName = feature.properties.district;
-        const info = accessData[dName] || {{ fill_hex: "#94A3B8" }};
-        const isHomeDist = (dName === ctx.district);
-        return {{
-          fillColor: info.fill_hex,
-          weight: isHomeDist ? 2.5 : 1.2,
-          opacity: 1,
-          color: isHomeDist ? "#0F294A" : "#FFFFFF",
-          fillOpacity: isHomeDist ? 0.28 : 0.14
-        }};
-      }}
-    }}).addTo(map);
-
-    const homeLatLng = [ctx.home_lat, ctx.home_lon];
-    const houseIcon = L.divIcon({{
-      className: "",
-      html: '<div class="house-pin" title="Child\'s Home">🏠</div>',
-      iconSize: [34, 34],
-      iconAnchor: [17, 17]
-    }});
-    const homeMarker = L.marker(homeLatLng, {{ icon: houseIcon, zIndexOffset:
-1000 }}).addTo(map);
-    homeMarker.bindPopup(
-      '<div style="font-family:Inter,sans-serif; min-width: 210px; line-height:1.45; color:#000000;">' +
-      '<div style="font-size:13.5px; font-weight:800;">Child\'s Home</div>' +
-      `<div style="font-size:12.5px; font-weight:700; margin:3px 0;">${{ctx.child_name}} (Age ${{ctx.age}})</div>` +
-      `<div style="font-size:12px;"><strong>District:</strong> ${{ctx.district}}</div>` +
-      `<div style="font-size:12px;"><strong>Address:</strong> ${{ctx.residential_address}}</div>` +
-      `<div style="font-size:12px;"><strong>Required:</strong> ${{(ctx.required_services || []).join(", ")}}</div>` +
-      '</div>'
-    );
-
-    const rankColors = {{ 1: "#0D9488", 2: "#0284C7", 3: "#0F294A" }};
-    const allPoints = [homeLatLng];
-    const centreMarkers = {{}};
-    const selectedLineLayer = L.layerGroup().addTo(map);
-    const hasFocused = Boolean(ctx.focused_rank);
-
-    (ctx.top3 || []).forEach(c => {{
-      const cLatLng = [c.lat, c.lon];
-      allPoints.push(cLatLng);
-      const col = rankColors[c.rank] || "#0D9488";
-      const isFocused = (ctx.focused_rank === c.rank);
-
-      if (isFocused) {{
-        L.polyline([homeLatLng, cLatLng], {{
-          color: col,
-          weight: 4.5,
-          opacity: 0.95,
-          dashArray: "10, 8",
-          className: "animated-route"
-        }}).addTo(selectedLineLayer);
-
-        const midLat = (homeLatLng[0] + cLatLng[0]) / 2;
-        const midLon = (homeLatLng[1] + cLatLng[1]) / 2;
-        L.marker([midLat, midLon], {{
-          interactive: false,
-          icon: L.divIcon({{
-            className: "",
-            html: `<div class="mid-dist-pill" style="border-color:${{col}};">${{c.distance_km}} km</div>`,
-            iconSize: [84, 24],
-            iconAnchor: [42, 12]
-          }})
-        }}).addTo(selectedLineLayer);
-      }}
-
-      const markerIcon = isFocused
-        ? L.divIcon({{
-            className: "",
-            html: '<div class="hospital-pin" title="Selected Centre">🏥</div>',
-            iconSize: [38, 38],
-            iconAnchor: [19, 19]
-          }})
-        : L.divIcon({{
-            className: "",
-            html: `<div class="num-pin" style="background:${{col}};">${{c.rank}}</div>`,
-            iconSize: [34, 34],
-            iconAnchor: [17, 17]
-          }});
-
-      const m = L.marker(cLatLng, {{
-        icon: markerIcon,
-        zIndexOffset: isFocused ? 1100 : (900 - c.rank)
-      }}).addTo(map);
-
-      const popupHtml = isFocused
-        ? (
-            '<div style="font-family:Inter,sans-serif; min-width:220px; line-height:1.45; color:#000000;">' +
-            `<div style="font-size:14px; font-weight:800; margin-bottom:4px;">${{c.centre_name}}</div>` +
-            `<div style="font-size:12.5px; font-weight:700;">Distance from Home: ${{c.distance_km}} km</div>` +
-            '</div>'
-          )
-        : (
-            '<div style="font-family:Inter,sans-serif; min-width:240px; line-height:1.45; color:#000000;">' +
-            `<div style="display:inline-block;background:${{col}}; color:#FFFFFF; font-size:11px; font-weight:800; padding:2px 8px; border-radius:999px; margin-bottom:6px;">#${{c.rank}} - ${{c.suitability_pct}}% Suitability</div>` +
-            `<div style="font-size:14px; font-weight:800;">${{c.centre_name}}</div>` +
-            `<div style="font-size:12px; font-weight:700; margin:3px 0;">Distance from Home: ${{c.distance_km}} km</div>` +
-            `<div style="font-size:12px;"><strong>Address:</strong> ${{c.address}}</div>` +
-            `<div style="font-size:12px;"><strong>Services:</strong> ${{c.services}}</div>` +
-            `<div style="font-size:12px;"><strong>Operating Hours:</strong> ${{c.hours}}</div>` +
-            `<div style="font-size:12px;"><strong>Contact:</strong> ${{c.contact}}</div>` +
-            '</div>'
-          );
-
-      m.bindPopup(popupHtml);
-      centreMarkers[c.rank] = m;
-    }});
-
-    if (hasFocused && centreMarkers[ctx.focused_rank]) {{
-      const targetC = ctx.top3.find(x => x.rank === ctx.focused_rank);
-      map.flyTo([targetC.lat, targetC.lon], 15, {{ animate: true, duration: 1.2 }});
-      map.once("moveend", () => {{
-        centreMarkers[ctx.focused_rank].openPopup();
-      }});
-    }} else {{
-      selectedLineLayer.clearLayers();
-      const groupBounds = L.latLngBounds(allPoints);
-      map.fitBounds(groupBounds, {{ padding: [48, 48], maxZoom: 13 }});
-      setTimeout(() => {{ homeMarker.openPopup(); }}, 450);
-    }}
-    document.getElementById('staticMap').style.display = 'none';
-  </script>
-</body>
-</html>"""
-    components.html(html_code, height=map_height, scrolling=False)
+    # Directions for the centre being shown
+    shown = next((c for c in top3 if c["rank"] == focus), top3[0] if top3 else None)
+    if shown:
+        rt = routes.get(shown["rank"])
+        trip = (
+            f"<b>{rt['km']} km by road, about {rt['min']} minutes by car</b>" if rt
+            else f"<b>about {shown['distance_km']} km in a straight line</b> (road route not available right now)"
+        )
+        st.markdown(
+            f"<div style='font-size:13px;color:#000000;margin:6px 0 4px 0;'>Route to <b>#{shown['rank']} "
+            f"{html.escape(shown['centre_name'])}</b>: {trip}</div>",
+            unsafe_allow_html=True,
+        )
+        g_url = (
+            "https://www.google.com/maps/dir/?api=1"
+            f"&origin={home[0]},{home[1]}&destination={shown['lat']},{shown['lon']}&travelmode=driving"
+        )
+        w_url = f"https://waze.com/ul?ll={shown['lat']},{shown['lon']}&navigate=yes"
+        tel = "+" + re.sub(r"[^0-9]", "", str(shown["contact"]))
+        b1, b2, b3 = st.columns(3)
+        b1.link_button("Directions (Google Maps)", g_url, use_container_width=True)
+        b2.link_button("Directions (Waze)", w_url, use_container_width=True)
+        b3.markdown(
+            f"<a href='tel:{tel}' target='_self' style='display:block;text-align:center;padding:7px 10px;"
+            f"border:1px solid #0D9488;border-radius:8px;background:#E6F4F1;color:#0F294A;font-weight:700;"
+            f"font-size:14px;text-decoration:none;'>Call this centre</a>",
+            unsafe_allow_html=True,
+        )
 
 
 students_df = load_students_df()
@@ -5061,7 +5052,9 @@ elif active_page == "Child Registration":
                 elif centres_df.empty:
                     st.error("Insufficient autism centre data in the database. Please ask an administrator to add centre records first.")
                 else:
-                    home_lat, home_lon = estimate_home_coordinates(district_in, res_address)
+                    with st.spinner("Locating your home on the map..."):
+                        _loc = locate_home(district_in, res_address)
+                    home_lat, home_lon = _loc["lat"], _loc["lon"]
                     top3 = compute_top_3_centres(home_lat, home_lon, req_services, centres_df)
 
                     conn = get_conn()
@@ -5097,6 +5090,7 @@ elif active_page == "Child Registration":
                         "district": district_in,
                         "home_lat": home_lat,
                         "home_lon": home_lon,
+                        "location_source": _loc["source"],
                         "required_services": req_services,
                         "parent_name": parent_name.strip(),
                         "parent_contact": parent_contact.strip(),
@@ -5147,20 +5141,64 @@ elif active_page == "Find Suitable Centres":
     if not live_top3:
         st.warning("Insufficient autism centre data exists in the database to generate recommendations. Please contact an administrator.")
     else:
+        with st.spinner("Finding the best roads..."):
+            road_routes = get_road_routes((rec_ctx["home_lat"], rec_ctx["home_lon"]), live_top3)
+
         map_col, cards_col = st.columns([1.35, 1], gap="medium")
 
         with map_col:
             with st.container(border=True):
-                top_bar_l, top_bar_r = st.columns([3, 1.3], vertical_alignment="center")
+                top_bar_l, tb_a, tb_b = st.columns([2.1, 1.15, 1.15], vertical_alignment="center")
                 with top_bar_l:
                     st.subheader("Interactive Kelantan GIS Route & Centre Map")
-                with top_bar_r:
-                    if st.button("Reset Overview", type="secondary", use_container_width=True):
+                with tb_a:
+                    if st.button("Show all 3 centres", type="secondary", use_container_width=True):
                         rec_ctx["focused_rank"] = 0
                         st.session_state["latest_recommendation_context"] = rec_ctx
                         st.rerun()
+                with tb_b:
+                    if st.button("Zoom to my home", type="secondary", use_container_width=True):
+                        rec_ctx["focused_rank"] = -1
+                        st.session_state["latest_recommendation_context"] = rec_ctx
+                        st.rerun()
 
-                render_recommendation_gis_map(access_df, rec_ctx, map_height=540)
+                st.caption("Drag to move the map, scroll or pinch to zoom, and tap a numbered pin to see the centre's details.")
+                render_recommendation_gis_map(access_df, rec_ctx, map_height=540, routes=road_routes)
+
+                _src = rec_ctx.get("location_source")
+                if _src in LOCATION_SOURCE_TEXT:
+                    _col, _txt = LOCATION_SOURCE_TEXT[_src]
+                    st.markdown(
+                        f"<div style='font-size:12.5px;color:{_col};font-weight:700;margin:4px 0;'>{html.escape(_txt)}</div>",
+                        unsafe_allow_html=True,
+                    )
+                with st.expander("Adjust my home pin"):
+                    st.caption(
+                        "In Google Maps, right-click your house and click the numbers at the top of the menu to copy "
+                        "them, then paste them here (example: 6.12494, 102.24434)."
+                    )
+                    _coords_txt = st.text_input("Home coordinates", key="adjust_coords", placeholder="6.12494, 102.24434")
+                    if st.button("Update my home pin", key="adjust_btn", type="primary"):
+                        _m = re.match(r"^\s*(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)\s*$", _coords_txt or "")
+                        if not _m:
+                            st.error("Please enter two numbers like: 6.12494, 102.24434")
+                        else:
+                            _la, _lo = float(_m.group(1)), float(_m.group(2))
+                            if not (KELANTAN_BOUNDS[0] <= _la <= KELANTAN_BOUNDS[1] and KELANTAN_BOUNDS[2] <= _lo <= KELANTAN_BOUNDS[3]):
+                                st.error("Those coordinates are outside Kelantan. Please check them.")
+                            else:
+                                conn = get_conn()
+                                conn.execute(
+                                    "UPDATE parent_registrations SET home_lat=?, home_lon=? WHERE reg_code=?",
+                                    (_la, _lo, rec_ctx["reg_code"]),
+                                )
+                                conn.commit()
+                                conn.close()
+                                rec_ctx["home_lat"], rec_ctx["home_lon"] = _la, _lo
+                                rec_ctx["location_source"] = "manual"
+                                rec_ctx["focused_rank"] = 0
+                                st.session_state["latest_recommendation_context"] = rec_ctx
+                                st.rerun()
                 st.caption(
                     "Note: The suitability percentage is a system-generated spatial and service "
                     "matching score based on therapy availability, distance from home, and centre slot "
@@ -5172,6 +5210,11 @@ elif active_page == "Find Suitable Centres":
             rank_badge_colors = {1: "#0D9488", 2: "#0284C7", 3: "#0F294A"}
             for c in live_top3:
                 b_col = rank_badge_colors.get(c["rank"], "#0D9488")
+                _rt = road_routes.get(c["rank"])
+                dist_txt = (
+                    f"{_rt['km']} km by road &middot; about {_rt['min']} min"
+                    if _rt else f"{c['distance_km']} km (straight line)"
+                )
                 is_selected = (rec_ctx.get("selected_centre") == c["centre_name"])
                 with st.container(border=True):
                     st.markdown(
@@ -5181,7 +5224,7 @@ elif active_page == "Find Suitable Centres":
                                 Recommendation #{c['rank']} - {c['suitability_pct']}% Suitability
                             </span>
                             <span style="font-size:12.5px;font-weight:800;color:#000000;">
-                                {c['distance_km']} km
+                                {dist_txt}
                             </span>
                         </div>
                         <div style="font-size:15.5px;font-weight:800;color:#000000;margin-bottom:4px;overflow-wrap:anywhere;">
