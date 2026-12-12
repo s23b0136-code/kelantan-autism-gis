@@ -3037,10 +3037,23 @@ rgba(0,0,0,0.3); }}
     }});
     map.setView([5.85, 102.1], 9);
 
-    L.tileLayer('https://{{s}}.basemaps.cartocdn.com/light_all/{{z}}/{{x}}/{{y}}{{r}}.png', {{
-      subdomains: 'abcd',
-      attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
-    }}).addTo(map);
+    const osmTiles = L.tileLayer('https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors'
+    }});
+    const esriTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{{z}}/{{y}}/{{x}}', {{
+      maxZoom: 19,
+      attribution: 'Tiles &copy; Esri'
+    }});
+    let tileErrors = 0;
+    osmTiles.on('tileerror', function() {{
+      tileErrors += 1;
+      if (tileErrors === 3) {{
+        map.removeLayer(osmTiles);
+        esriTiles.addTo(map);
+      }}
+    }});
+    osmTiles.addTo(map);
 
     let targetLayer = null;
     const geoLayer = L.geoJSON(kelantanGeo, {{
@@ -3252,9 +3265,14 @@ def render_recommendation_gis_map(
         "Map style", ["Street map", "Simple", "Satellite"], horizontal=True,
         key="rec_map_style", label_visibility="collapsed",
     )
-    base_style = {"Street map": "open-street-map", "Simple": "carto-voyager", "Satellite": "white-bg"}[style_choice]
+    base_style = "open-street-map" if style_choice == "Street map" else "white-bg"
     layers = []
-    if style_choice == "Satellite":
+    if style_choice == "Simple":
+        layers = [{
+            "below": "traces", "sourcetype": "raster", "sourceattribution": "Tiles: Esri",
+            "source": ["https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"],
+        }]
+    elif style_choice == "Satellite":
         layers = [{
             "below": "traces", "sourcetype": "raster", "sourceattribution": "Imagery: Esri, Maxar, Earthstar Geographics",
             "source": ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
