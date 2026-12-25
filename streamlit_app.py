@@ -1846,6 +1846,21 @@ header[data-testid="stHeader"]::after {
     opacity: 1 !important;
 }
 
+/* Radio, checkbox and toggle labels sit on the light page, so they must be black (not white) in every browser theme */
+[data-testid="stMain"] [data-testid="stRadio"] label,
+[data-testid="stMain"] [data-testid="stRadio"] label *,
+[data-testid="stMain"] div[role="radiogroup"] label,
+[data-testid="stMain"] div[role="radiogroup"] label *,
+[data-testid="stMain"] [data-testid="stCheckbox"] label,
+[data-testid="stMain"] [data-testid="stCheckbox"] label *,
+[data-testid="stMain"] [data-testid="stToggle"] label,
+[data-testid="stMain"] [data-testid="stToggle"] label *,
+[data-testid="stDialog"] [data-testid="stRadio"] label *,
+[data-testid="stDialog"] [data-testid="stCheckbox"] label * {
+    color: #000000 !important;
+    opacity: 1 !important;
+}
+
 [data-testid="stMain"] .stButton > button,
 [data-testid="stMain"] .stFormSubmitButton > button,
 [data-testid="stMain"] [data-testid="stDownloadButton"] > button {
